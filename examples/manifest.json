@@ -935,5 +935,17 @@
     "segments identical: true; head 25 / 25; keys identical: true; fan-out 25 / 25"
    ]
   ]
+ },
+ {
+  "program": "vol06/seq_profile_assembly.patlang",
+  "kind": "benchmark",
+  "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
+  "args": []
+ },
+ {
+  "program": "vol06/seq_profile_validate.patlang",
+  "kind": "benchmark",
+  "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
+  "args": []
  }
 ]

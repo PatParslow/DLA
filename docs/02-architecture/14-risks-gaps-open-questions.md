@@ -132,7 +132,7 @@ Likelihood and impact are rated low, medium or high, over the life of the system
 
 ## 14.2 PatLang capability gaps
 
-The DLA's design assumes only capabilities PatLang has today, except where a gap is named. Volume 6, chapter 9 keeps the authoritative register (GAP-01 to GAP-25), with identifiers, evidence from the PatLang repository, workarounds and proposed upstream work. In summary:
+The DLA's design assumes only capabilities PatLang has today, except where a gap is named. Volume 6, chapter 9 keeps the authoritative register (GAP-01 to GAP-26), with identifiers, evidence from the PatLang repository, workarounds and proposed upstream work. In summary:
 
 | Gap | Effect on the DLA | Interim approach |
 |-----|-------------------|------------------|
@@ -147,6 +147,7 @@ The DLA's design assumes only capabilities PatLang has today, except where a gap
 | Tutorial-level logic syntax differs from current behaviour | Rule and query code must follow the current interpreter, not older documentation | Use `logic_var` for query variables; Volume 6 gives tested patterns |
 | Ollama and HTTP client libraries define clashing function names; the Ollama library omits token counts | The broker cannot use both libraries; token counts must be read from raw responses | Broker calls Ollama over HTTP through `http_client.patlang` (chapter 10) |
 | `json.patlang` can hang on truncated input and does not emit canonical JSON | Unsafe for validating model output and for hashing | The DLA's own total parser and canonical serialiser (Volume 6, chapter 3) |
+| Hashing, serialisation and queue primitives slow for the sequencer (GAP-26) | The compiled sequencer reaches about 280 events a second with batching, below DLA-PER-016's 1,000 | Commit batching; target kept as SHOULD; faster primitives proposed upstream |
 | No differential privacy primitives | Any statistic about people released outside the DLA must be protected by differential privacy (Volume 7, chapter 3), which needs custom code | The DLA implements the geometric mechanism over exact rationals and a privacy-budget ledger itself, recording each noise draw and the budget spent (Volume 7) |
 
 GAP-01 and GAP-25 are closed: PatLang provides listeners reachable from other machines, declared with `tcp_allow_incoming()`, and `file_sync` for putting files on stable storage. Volume 6, chapter 9 records how the DLA restricts the first and where it calls the second.

@@ -42,7 +42,7 @@ Several results reproduce published values exactly, which checks the code agains
 
 **[Chapter 8: Language Model Integration](08-language-model-integration.md).** The model broker in PatLang: prompt contracts as data, a real call to a local Qwen model through `ollama_chat_once`, validation with the total parser (a plausible but wrong extraction passes validation and becomes only a proposal; four faulty outputs are rejected without hanging), recording so that replay never calls the model, the effect journal for calls, degraded operation, and escalation to Claude over the TLS client, shown refused by the runtime in a world without `tcp_allow_remote()`.
 
-**[Chapter 9: PatLang Capability Gaps](09-capability-gaps.md).** The authoritative register, GAP-01 to GAP-25: for each, the need, what PatLang has with file references, the impact, the workaround and the proposed change. It also lists practices that avoid known traps, capabilities older documentation describes as missing (notably randomness), and the mapping from the ADD's gap summary.
+**[Chapter 9: PatLang Capability Gaps](09-capability-gaps.md).** The authoritative register, GAP-01 to GAP-26: for each, the need, what PatLang has with file references, the impact, the workaround and the proposed change. It also lists practices that avoid known traps, capabilities older documentation describes as missing (notably randomness), and the mapping from the ADD's gap summary.
 
 ## Gap register summary
 
@@ -73,6 +73,7 @@ Several results reproduce published values exactly, which checks the code agains
 | GAP-23 | No cycle-safe recursion in rule stores |
 | GAP-24 | Actions and goals belong to the world; no store-scoped numeric planning |
 | GAP-25 | No call to flush a file to stable storage (closed) |
+| GAP-26 | Hashing, serialisation and queue primitives too slow for the sequencer's throughput target |
 
 The gaps with the largest effect after their workarounds are GAP-02 (a transport bridge is needed for inbound TLS) and GAP-08 (erasure must rewrite segments, and federation messages cannot be sealed, until PatLang's authenticated-encryption package is published). GAP-01 and GAP-25 are closed: PatLang now provides listeners reachable from other machines, behind an explicit declaration, and `file_sync`. PatLang provides a random source, `random_bytes`.
 

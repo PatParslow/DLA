@@ -2,7 +2,7 @@
 
 This chapter is the authoritative register of what the DLA needs and PatLang does not provide today. ADD chapter 14, section 14.2 summarises it; every other volume cites gaps by the identifiers given here. Each entry states the need, what PatLang has (with file references in the PatLang repository, [github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang), checked out at `D:\PatLang` for the runs in this volume), the impact on the DLA, the workaround the design adopts, and the change that would close the gap. Statements about PatLang are about the v2 toolchain as checked for this volume; where a statement rests on a test run in this volume, the chapter and section are given.
 
-The register is numbered GAP-01 to GAP-25. Volume 7 used GAP-04 to GAP-10 and GAP-13 to GAP-15 as working numbers for federation gaps; this register adopts those numbers for the same gaps, so Volume 7's citations remain valid. Section 9.4 lists what is not a gap, including capabilities older documentation describes as missing. GAP-01 and GAP-25 are closed; their entries are kept, with their numbers, so that citations elsewhere stay valid, and each says what closed it and how the DLA uses the new capability.
+The register is numbered GAP-01 to GAP-26. Volume 7 used GAP-04 to GAP-10 and GAP-13 to GAP-15 as working numbers for federation gaps; this register adopts those numbers for the same gaps, so Volume 7's citations remain valid. Section 9.4 lists what is not a gap, including capabilities older documentation describes as missing. GAP-01 and GAP-25 are closed; their entries are kept, with their numbers, so that citations elsewhere stay valid, and each says what closed it and how the DLA uses the new capability.
 
 ## 9.1 Summary
 
@@ -33,6 +33,7 @@ The register is numbered GAP-01 to GAP-25. Volume 7 used GAP-04 to GAP-10 and GA
 | GAP-23 | No cycle-safe recursion in rule stores | medium (workaround in place) | P2 | — |
 | GAP-24 | Actions and goals belong to the world; no store-scoped numeric planning | low (workaround in place) | P3 | — |
 | GAP-25 | No call to flush a file to stable storage | closed | | [PatLang#290](https://github.com/PatParslow/PatLang/issues/290) |
+| GAP-26 | Hashing, serialisation and queue primitives too slow for the sequencer's throughput target | medium | P1 (DLA-PER-016) | — |
 
 The upstream column links the issue on PatLang's public tracker ([github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang/issues)) where one exists; "—" means none has been filed. When an upstream issue is filed or closed, this table is updated with it. Severity reflects the gap's effect after the workaround: "high" means the workaround leaves a real limitation or risk; "low" means the design has absorbed it; "closed" means PatLang now provides the capability.
 
@@ -362,6 +363,26 @@ The cost is linear: about 1.1 ms for each sync. A commit makes three syncs (the 
 
 **Former workaround.** Before the capability existed, durability after acknowledgement rested on the operating system's write-back. The restart procedure's tolerance of a segment shorter than `head`, and the producers' new epoch when a counter file is older than their last journal entry, are kept as defences against storage that does not honour a flush.
 
+### GAP-26. Hashing, serialisation and queue primitives too slow for the sequencer's throughput target
+
+**Need.** DLA-PER-016 asks the compiled sequencer to sustain 1,000 events a second on SSD storage.
+
+**What PatLang has.** SHA-256 in the `sha256` package and canonical JSON in the DLA's own `cj.patlang`, both written in PatLang, and the file-based queue library. Compiled, per 600-byte event (Volume 6, chapter 3, section 3.9):
+- SHA-256: about 0.4 to 0.6 ms, about 1 MB/s;
+- queue consume and acknowledgement: about 0.6 ms;
+- serialising the record to bytes: about 0.2 to 0.4 ms, done twice (to validate and to commit);
+- parsing: about 0.2 ms.
+
+**Impact.** With commit batching the compiled sequencer reaches about 280 events a second, a quarter of the target. That covers the reference average and the lower end of the bursts, with little headroom.
+
+**Workaround.** Commit batching (section 3.5.4), which removes the sync and write costs entirely, and keeping the target as a SHOULD.
+
+**Proposed change.** In PatLang:
+- a native or runtime-level SHA-256 over `bytes`;
+- a cheaper queue consume and acknowledge path that returns the message identifier (with GAP-12).
+
+In the DLA: one serialisation per event, splicing the sequencer's four fields into the validated canonical text.
+
 ## 9.3 Practices that avoid traps
 
 Some PatLang properties are not gaps but cost time when forgotten. They are listed so that code review can check for them.
@@ -395,7 +416,7 @@ Some PatLang properties are not gaps but cost time when forgotten. They are list
 
 ## 9.5 Mapping from the ADD's summary
 
-ADD chapter 14, section 14.2 lists twelve gaps. Their entries here:
+ADD chapter 14, section 14.2 lists thirteen gaps. Their entries here:
 
 | ADD chapter 14 entry | Register |
 |---|---|
@@ -410,6 +431,7 @@ ADD chapter 14, section 14.2 lists twelve gaps. Their entries here:
 | Tutorial-level logic syntax differs from current behaviour | GAP-22 |
 | Ollama and HTTP client libraries clash; no token counts | GAP-17, GAP-18 |
 | `json.patlang` can hang and is not canonical | GAP-05 |
+| Hashing, serialisation and queue primitives slow for the sequencer | GAP-26 |
 | No differential privacy primitives | GAP-09 |
 
 The ADD's summary also notes that GAP-01 and GAP-25 are closed, and does not list a random source as a gap (section 9.4).

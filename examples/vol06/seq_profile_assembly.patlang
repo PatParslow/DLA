@@ -1,0 +1,83 @@
+include "seq.patlang"
+make a function called mk takes n returns env
+  return ["obj", [
+    ["actor", cj_s("dla.pat-01/dla/0000000001")], ["category", cj_s("proposal")],
+    ["disclosure", cj_s("personal")], ["occurred_at", cj_n(1794049262000 + n)],
+    ["payload", ["obj", [["claimant", cj_s("dla.pat-01/person/0000000219")], ["text", cj_s("If I do b = a and change b.name, a changes too? I thought b was a copy. Message " + n)]]]],
+    ["producer", ["obj", [["instance", cj_s("pg-1")], ["service", cj_s("perception-gateway")]]]],
+    ["producer_event_key", cj_s("perception-gateway/pg-1.e1/" + pad_n(n, 12))],
+    ["provenance", ["obj", [["origin", cj_s("proposed")], ["sources", ["arr", [cj_s("dla.pat-01/person/0000000219")]]]]]],
+    ["subjects", ["arr", [cj_s("dla.pat-01/activity/0000020510"), cj_s("dla.pat-01/person/0000000219")]]],
+    ["type", cj_s("ClaimProposed")], ["type_version", cj_s("1.0")]]]
+end
+
+make a function called ap takes n returns done
+  let sq = seq_new("ap-" + n, ["perception-gateway"])
+  let envs = []
+  let i = 1
+  while i <= n do
+    let envs = list_push(envs, cj_parse(canonical(mk(i)))[1])
+    let i = i + 1
+  end
+  let t0 = clock_ms()
+  let recs = []
+  let i = 0
+  while i < n do
+    let seq = i + 1
+    let rec = cj_with(cj_with(cj_with(cj_with(envs[i], "seq", cj_n(seq)), "event_id", cj_s(sq.dla + "/event/" + pad_n(seq, 10))), "recorded_at", cj_n(1794049263000)), "prev_hash", cj_s(zeros64()))
+    let recs = list_push(recs, rec)
+    let i = i + 1
+  end
+  let t1 = clock_ms()
+  let bs = []
+  let i = 0
+  while i < n do
+    let bs = list_push(bs, cj_bytes(recs[i]))
+    let i = i + 1
+  end
+  let t2 = clock_ms()
+  let i = 0
+  while i < n do
+    let line = bytes_to_str(bs[i])
+    let i = i + 1
+  end
+  let t3 = clock_ms()
+  let i = 0
+  while i < n do
+    let l = bytes_to_list(bs[i])
+    let i = i + 1
+  end
+  let t4 = clock_ms()
+  let ls = []
+  let i = 0
+  while i < n do
+    let ls = list_push(ls, bytes_to_list(bs[i]))
+    let i = i + 1
+  end
+  let t5 = clock_ms()
+  let i = 0
+  while i < n do
+    let h = sha256_hex(ls[i])
+    let i = i + 1
+  end
+  let t6 = clock_ms()
+  let i = 0
+  while i < n do
+    let s = segment_for(sq, i + 1)
+    let p = pad_n(i, 10)
+    let i = i + 1
+  end
+  let t7 = clock_ms()
+  let xs = []
+  let i = 0
+  while i < n do
+    let xs = list_push(xs, [i, "x"])
+    let i = i + 1
+  end
+  let t8 = clock_ms()
+  print("n=" + n + " us: cj_with x4 " + floor((t1-t0)*1000/n) + " cj_bytes " + floor((t2-t1)*1000/n) + " bytes_to_str " + floor((t3-t2)*1000/n) + " bytes_to_list " + floor((t4-t3)*1000/n) + " sha256_hex(list) " + floor((t6-t5)*1000/n) + " segment_for+pad " + floor((t7-t6)*1000/n) + " list_push " + floor((t8-t7)*1000/n))
+  return true
+end
+ap(1000)
+ap(2000)
+ap(4000)
