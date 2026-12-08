@@ -1,0 +1,18 @@
+# Operating system and editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+
+# Office lock files and temporary files (Word, LibreOffice)
+~$*
+.~lock.*#
+*.tmp
+
+# Generated output (for example .docx or PDF exports made with pandoc)
+build/
+
+# Python caches, if helper scripts are added
+__pycache__/
+*.pyc
