@@ -92,3 +92,7 @@ The DLA adopts **option D**, as specified in [Ontology chapter 4](../04-ontology
 - **Requirements areas:** TRU, EPI, PRV, FED, AUD.
 - **ADRs:** ADR-002 (claimants to weigh), ADR-012 (opinions and the deferral of embeddings), ADR-014 (trust gates learning), ADR-018 (exact arithmetic for trust values).
 - **Anti-patterns:** ANTI-04 trust collapse, ANTI-08 unattributed knowledge, ANTI-14 ungated learning.
+
+## Notes since acceptance
+
+*2026-12-08.* ADR-021 refines where integrity is held. Integrity is recorded in the domain where conduct occurred, with the `general` record as prior, and combined into effective integrity per domain. It now discounts testimony in the confidence algorithm, as this record's decision item 3 intended. Where this record speaks of integrity held "generally", read effective integrity.

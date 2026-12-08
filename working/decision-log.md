@@ -112,3 +112,16 @@ Judgement calls made without a question:
 
 - **Decision.** The gap register's summary table (Volume 6 §9.1) gains an "Upstream issue" column. It links PatLang#291 (authenticated encryption as its own package, GAP-08) and PatLang#290 (`file_sync`, GAP-25, closed on the DLA side). Every other gap has no upstream issue ("—").
 - **Not done.** No new issues were filed on PatLang's public GitHub repository. Filing is the owner's call, since the issues would be posted publicly under the owner's account. The DLA issue comment lists the candidate upstream issues in priority order, so the owner can file them; the register column is then updated.
+
+## #15 Accepted ADRs describe PatLang as it was (2026-12-08)
+
+- **Decision.** Accepted ADR text stays unchanged. When facts in its Context change, or a later ADR replaces part of it, a dated **Notes since acceptance** section is appended, stating what changed and where. This rule is now in the ADR README's controlled-change paragraph.
+- **Notes added:**
+  - ADR-011: Linux builds, README on `random_bytes`, incoming listeners, `file_sync`, the encryption package;
+  - ADR-015: README on `random_bytes`;
+  - ADR-016: listeners, and compliance check 1 replaced by ADR-019;
+  - ADR-014: gating integrity term replaced by ADR-021;
+  - ADR-003: integrity refined by ADR-021;
+  - ADR-007: rounded investigation figure;
+  - ADR-008: per-context detection and OQ-14.
+- **Rejected alternatives.** Editing the Context in place, which loses the record of what was believed when the decision was taken. Superseding ADRs, which is disproportionate for factual drift that leaves the decision standing.

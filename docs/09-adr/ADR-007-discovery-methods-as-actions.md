@@ -76,3 +76,7 @@ The DLA adopts **option C** ([Ontology chapter 5, sections 5.4 and 5.5](../04-on
 - **Requirements areas:** DIS, GOL, TRU, INT.
 - **ADRs:** ADR-006 (the Gaps discovery acts on), ADR-003 (method trust), ADR-009, ADR-011 (PatLang's planner).
 - **Anti-patterns:** ANTI-01 chatbot drift, ANTI-06 goal amnesia, ANTI-10 LM as decision-maker.
+
+## Notes since acceptance
+
+*2026-12-08.* The Consequences quote the spaced-practice investigation's result as roughly `(0.78, 0.01, 0.21)`. Under ADR-021 it is `(0.786, 0.005, 0.209)`, roughly `(0.79, 0.01, 0.21)` (Ontology chapter 5, section 5.5.4). The decision is unaffected.

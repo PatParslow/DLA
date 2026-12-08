@@ -81,3 +81,7 @@ The DLA adopts **option C** ([ADD chapter 12](../02-architecture/12-deployment.m
 - **Requirements areas:** FED, DEP, PRV, PER.
 - **ADRs:** ADR-005, ADR-010, ADR-011 (PatLang networking), ADR-015, ADR-003.
 - **Anti-patterns:** ANTI-07 service coupling.
+
+## Notes since acceptance
+
+*2026-12-08.* PatLang listeners can now take connections from other machines after `tcp_allow_incoming()` (Volume 6, GAP-01, closed), so the Context's "cannot be connected to" no longer holds. Compliance check 1 is replaced by ADR-019's check 1. The rest of this decision stands: one host, one log, federation in P7.

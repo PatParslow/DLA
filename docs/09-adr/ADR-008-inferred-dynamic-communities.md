@@ -80,3 +80,9 @@ The DLA adopts **option C**, specified in [Ontology chapter 6, sections 6.6 and 
 - **Requirements areas:** COM, IDN, PRV, FED.
 - **ADRs:** ADR-003 (community trust), ADR-014 (gated vocabulary), ADR-017 (participation is contestable), ADR-016.
 - **Anti-patterns:** ANTI-05 static communities, ANTI-14 ungated learning.
+
+## Notes since acceptance
+
+*2026-12-08.*
+- Community detection runs per observation context (Volume 7, chapter 5, section 5.2; DLA-COM-017), so a person can belong to communities in different settings.
+- A hybrid this record did not consider, in which declared groups seed or label inferred communities, is open question OQ-14 (ADD chapter 14).

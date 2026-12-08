@@ -107,3 +107,7 @@ true
 - **Requirements areas:** EVT, FED, AUD.
 - **ADRs:** ADR-004, ADR-005, ADR-011 (randomness for secrets only), ADR-018 (determinism), ADR-002.
 - **Anti-patterns:** ANTI-08 unattributed knowledge.
+
+## Notes since acceptance
+
+*2026-12-08.* PatLang's README now documents `random_bytes(n)`. The Context's remark that the README predates it no longer applies. The decision is unaffected: identifiers stay deterministic so that replay reproduces them.

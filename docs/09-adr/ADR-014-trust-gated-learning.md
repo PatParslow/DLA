@@ -140,3 +140,7 @@ Five hundred statements from fresh accounts carry total weight 0; three statemen
 - **Requirements areas:** SAF, TRU, AUD, EVT, COM.
 - **ADRs:** ADR-003, ADR-012 (belief mass), ADR-004 (checkpoints and history), ADR-008 (gated vocabulary), ADR-013.
 - **Anti-patterns:** ANTI-14 ungated learning, ANTI-12 transparency/audit conflation, ANTI-04 trust collapse.
+
+## Notes since acceptance
+
+*2026-12-08.* The integrity term of the gating formula is replaced by ADR-021: `ω_gate = ω_I(X, D) ⊗ ω_A(X, D)`, with effective integrity in the domain rather than the general relation. For sources whose integrity record is all in `general`, the value is unchanged. The rest of this decision stands.

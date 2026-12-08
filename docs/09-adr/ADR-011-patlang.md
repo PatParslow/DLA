@@ -86,3 +86,12 @@ The DLA adopts **option C** (constraint C1 in [ADD chapter 1, section 1.6](../02
 - **Requirements areas:** DEP, EVT, AUD, PER.
 - **ADRs:** ADR-005 (queue), ADR-007 (planner), ADR-015 (deterministic identifiers), ADR-016 (loopback-only listeners), ADR-018 (rationals).
 - **Anti-patterns:** ANTI-07 service coupling, ANTI-10 LM as decision-maker.
+
+## Notes since acceptance
+
+*2026-12-08.* Facts in the Context that have since changed; the decision is unaffected.
+- Native builds also exist for Linux (`--linux`), not only Windows x64.
+- PatLang's README now documents `random_bytes(n)`.
+- A program that declares `tcp_allow_incoming()` can take connections from other machines (Volume 6, GAP-01, closed). See ADR-019.
+- `file_sync(path)` puts files on stable storage (GAP-25, closed). See ADR-020.
+- The authenticated-encryption primitives are moving to a package of their own (GAP-08; PatLang#291). See ADR-022.
