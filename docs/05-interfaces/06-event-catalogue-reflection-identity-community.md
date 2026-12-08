@@ -193,7 +193,7 @@ Example (committed as seq 20539):
 }
 ```
 
-Ben is named in `subjects` though no payload field names him, because the prediction the event closes is about him; erasure of Ben's data must find it.
+Ben is named in `subjects` though no payload field names Ben, because the prediction the event closes is about Ben; erasure of Ben's data must find it.
 
 ## 6.3 Identity events
 
@@ -359,7 +359,7 @@ Example (committed as seq 21010): Ama's monthly review.
 
 **EVT-RIC-07.** The identity-service MUST answer every contest with at least one recorded consequence (testimony `EvidenceProposed`, a `StanceRevised`, a `LearnerModelRevised` with reason `contest`, or a probe proposal) and MUST make the outcome visible to the learner, whatever it is (ADD chapter 9, section 9.3.3).
 
-Example (committed as seq 21020): Ben contests the inferred Stance that he accepts copy-on-assignment.
+Example (committed as seq 21020): Ben contests the inferred Stance that they accept copy-on-assignment.
 
 ```json
 {

@@ -194,7 +194,7 @@ Feature: DLA-LMI Language model integration and escalation
 
 ```gherkin
   @DLA-LMI-010 @P4 @negative
-  Scenario: Ama's essay is not escalated without her consent
+  Scenario: Ama's essay is not escalated without their consent
     Given "Ama" has not consented to external processing
     When a phrasing task including Ama's essay paragraph meets the escalation conditions
     Then the log contains "EscalationDenied" with failed condition "disclosure"
@@ -387,7 +387,7 @@ Feature: DLA-INT Interaction with people
 
 ```gherkin
   @DLA-INT-002 @P4
-  Scenario: Ben's reply is planned from his learner model
+  Scenario: Ben's reply is planned from their learner model
     Given Ben's misconception Gap on copy-on-assignment is open
     When the interaction-service responds to Ben's question
     Then the "ResponseDelivered" carries a plan with a move "explain" referring to "holds_reference(concept/java-object-variable)" and a move "ask" offering a tracing exercise
@@ -422,7 +422,7 @@ Feature: DLA-INT Interaction with people
 ```gherkin
   @DLA-INT-004 @P4
   Scenario: A suspended Claim is presented as open
-    Given the DLA's Belief on the spaced-practice Claim is "suspend" at confidence "(0.253, 0.030, 0.717)"
+    Given the DLA's Belief on the spaced-practice Claim is "suspend" at confidence "(0.233, 0.018, 0.748)"
     When "Rowan" asks whether spaced practice improves retention
     Then the response plan marks the Claim "open" with its sources, and the delivered text does not assert it as settled
 ```
@@ -586,7 +586,7 @@ Feature: DLA-INT Interaction with people
 ```gherkin
   @DLA-INT-014 @P5 @negative
   Scenario: Sam cannot see Dara's inferred stances without a grant
-    Given "Dara" has granted "Sam" her progress summary only
+    Given "Dara" has granted "Sam" their progress summary only
     When "Sam" opens Dara's model in the owner view
     Then the progress summary is shown and no Stance of Dara's is shown
 ```

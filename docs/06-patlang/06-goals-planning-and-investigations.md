@@ -249,7 +249,7 @@ The example's `execute` stands for the discovery-service's step executor. In the
 
 ### 6.4.5 Evidence and the Gap's resolution
 
-Each `desk_study` of the primary studies yields `EvidenceProposed` events, one per study, which the model-service attaches and from which it recomputes confidence. Chapter 4, section 4.4 computed the result under the stated trust assumptions: `(0.785, 0.009, 0.207)`, which crosses the belief policy's thresholds, so the reflection-service's Belief moves to `accept`. The `low-confidence` gap rule of chapter 5, section 5.6 then no longer holds for Claim 1790, and the discovery-service emits `GapResolved`; the goal's condition is met, and the goal-service emits `GoalSatisfied` (chapter 5, sections 5.6 and 5.7 ran both).
+Each `desk_study` of the primary studies yields `EvidenceProposed` events, one per study, which the model-service attaches and from which it recomputes confidence. Chapter 4, section 4.4 computed the result under the stated trust assumptions: `(0.786, 0.005, 0.209)`, which crosses the belief policy's thresholds, so the reflection-service's Belief moves to `accept`. The `low-confidence` gap rule of chapter 5, section 5.6 then no longer holds for Claim 1790, and the discovery-service emits `GapResolved`; the goal's condition is met, and the goal-service emits `GoalSatisfied` (chapter 5, sections 5.6 and 5.7 ran both).
 
 ### 6.4.6 Method trust feedback
 

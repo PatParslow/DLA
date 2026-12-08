@@ -12,7 +12,7 @@ The DLA does not store facts. It stores Claims, reified propositions attributed 
 
 The requirements in this area fall into five groups. EPI-001 to EPI-008 fix what a Claim and a Stance are and what the model-service must check before recording one. EPI-009 states the belief policy. EPI-010 to EPI-017 fix how Evidence is recorded and how confidence is computed from it, including the treatment of dependent sources, unknown sources, rejected evidence and the DLA's own echoed suggestions. EPI-018 to EPI-021 fix classification and migration. EPI-022 to EPI-027 cover contradictions, revision and the lifecycle.
 
-Two properties run through the area. First, everything is attributed and nothing is overwritten: a change in knowledge is a new Claim, a revised confidence or a changed Stance, and the old state remains in the log. Second, every computed value is reproducible: given the same events, the same confidence results on any machine, which is what makes the explanation records trustworthy and the acceptance scenarios exact. The worked example of Ontology chapter 3, section 3.5.2 (the spaced-practice Claim) is used throughout as a regression fixture, because its expected value, `(0.253, 0.030, 0.717)`, was computed by hand from the algorithm and has been recomputed independently.
+Two properties run through the area. First, everything is attributed and nothing is overwritten: a change in knowledge is a new Claim, a revised confidence or a changed Stance, and the old state remains in the log. Second, every computed value is reproducible: given the same events, the same confidence results on any machine, which is what makes the explanation records trustworthy and the acceptance scenarios exact. The worked example of Ontology chapter 3, section 3.5.2 (the spaced-practice Claim) is used throughout as a regression fixture, because its expected value, `(0.233, 0.018, 0.748)`, was computed by hand from the algorithm and has been recomputed independently.
 
 Most requirements are owned by the model-service. Beliefs and contradiction detection are owned by the reflection-service, and learners' Stances by the identity-service; the requirements name the service where ownership matters for verification.
 
@@ -226,20 +226,20 @@ Feature: DLA-EPI Claims, stances, evidence, confidence, classification and contr
 
 ### DLA-EPI-011: Confidence is computed by the specified algorithm
 
-**Statement.** The model-service SHALL compute each Claim's confidence by the algorithm of Ontology chapter 3, section 3.5.1: per-item evidence opinions with `W = 2`; discount by trust in the source (ability facet, Claim's domain); discount by trust in the Method; averaging fusion within independence groups and cumulative fusion across them; combination with the Claim's base rate; quantisation; and an explanation record listing every item, discount, fusion and parameter. It SHALL recompute whenever Evidence is attached or rejected, when a relevant Trust relation changes beyond the recomputation threshold, and on scheduled review, emitting `ConfidenceUpdated` when the opinion changes beyond the emission threshold. The value SHALL be the same after the DLA is stopped and restarted.
+**Statement.** The model-service SHALL compute each Claim's confidence by the algorithm of Ontology chapter 3, section 3.5.1: per-item evidence opinions with `W = 2`; discount by trust in the source (ability in the Claim's domain, discounted by effective integrity in that domain: in full for testimony and unreviewed documents, on doubt only for reviewed publications; self-trust alone for the DLA's own observations); discount by trust in the Method; averaging fusion within independence groups and cumulative fusion across them; combination with the Claim's base rate; quantisation; and an explanation record listing every item, discount, fusion and parameter. It SHALL recompute whenever Evidence is attached or rejected, when a relevant Trust relation changes beyond the recomputation threshold, and on scheduled review, emitting `ConfidenceUpdated` when the opinion changes beyond the emission threshold. The value SHALL be the same after the DLA is stopped and restarted.
 
 **Rationale.** A fixed, reproducible algorithm is what makes confidence explainable and testable, and what lets learners and reviewers trust the explanation they are shown.
 
 **Priority:** Must. **Phase:** P1. **Verification:** Test. **Gate:** P0-AC1, P1-AC1.
-**Sources:** Ontology 3.5.1, 3.5.2, 1.5.3, 1.5.4, 1.5.5; ADD 7.3.2, 7.3.4; ADR-012, ADR-018. **Interfaces:** `EvidenceAttached`, `ConfidenceUpdated`; EVT-TYP-15, EVT-TYP-16. **Scenarios:** SCN-07, SCN-02.
+**Sources:** Ontology 3.5.1, 3.5.2, 1.5.3, 1.5.4, 1.5.5, 4.4.3, 4.5.1; ADD 7.3.2, 7.3.4; ADR-012, ADR-018, ADR-021. **Interfaces:** `EvidenceAttached`, `ConfidenceUpdated`; EVT-TYP-15, EVT-TYP-16. **Scenarios:** SCN-07, SCN-02.
 
 ```gherkin
   @DLA-EPI-011 @P1
   Scenario: The spaced-practice worked example is reproduced exactly
     Given the DLA "dla.pat-01" has replayed the fixture log "spaced-practice"
     When the confidence of "Spaced practice improves retention compared with massed practice" is read
-    Then it is "(0.253, 0.030, 0.717; 0.5)" to three decimal places
-    And its explanation record lists evidence items "e1", "e2", "e3" and "e4" with their source and method discounts
+    Then it is "(0.233, 0.018, 0.748; 0.5)" to three decimal places
+    And its explanation record lists evidence items "e1", "e2", "e3" and "e4" with their integrity, ability and method discounts
     And the explanation record states that "e1" and "e2" share an independence group
 
   @DLA-EPI-011 @P1
@@ -288,7 +288,7 @@ Feature: DLA-EPI Claims, stances, evidence, confidence, classification and contr
 
 ### DLA-EPI-014: Rejected evidence contributes nothing and is traced
 
-**Statement.** When Evidence is rejected, the model-service SHALL emit `EvidenceRejected` with a reason, keep the item in the Claim's history, exclude it from every later confidence computation, and recompute the Claim's confidence. If the reason implicates the source's integrity (fabrication or misattribution), a `TrustObserved` with negative outcome, facet `integrity`, domain `general` and weight 2 SHALL be emitted for the source, naming the rejection as its cause.
+**Statement.** When Evidence is rejected, the model-service SHALL emit `EvidenceRejected` with a reason, keep the item in the Claim's history, exclude it from every later confidence computation, and recompute the Claim's confidence. If the reason implicates the source's integrity (fabrication or misattribution), a `TrustObserved` with negative outcome, facet `integrity`, the Claim's domain and weight 2 SHALL be emitted for the source, naming the rejection as its cause.
 
 **Rationale.** Rejection must undo the evidence's influence and must also teach the DLA something about the source (Ontology chapter 3, section 3.4.2; ADD chapter 7, Table in section 7.4.2).
 
@@ -298,11 +298,11 @@ Feature: DLA-EPI Claims, stances, evidence, confidence, classification and contr
 ```gherkin
   @DLA-EPI-014 @P2
   Scenario: A fabricated quotation is rejected and damages the source's integrity trust
-    Given evidence "e7" from source "forum-user-17" supports a Claim with a quotation attributed to "R1"
+    Given evidence "e7" from source "forum-user-17" supports a Claim in domain "learning-science" with a quotation attributed to "R1"
     When a reviewer rejects "e7" with reason "misattribution"
     Then the log contains an "EvidenceRejected" for "e7"
     And a "ConfidenceUpdated" for the Claim computed without "e7"
-    And a "TrustObserved" for "forum-user-17" with outcome "negative", facet "integrity", domain "general" and weight "2"
+    And a "TrustObserved" for "forum-user-17" with outcome "negative", facet "integrity", domain "learning-science" and weight "2"
 ```
 
 ### DLA-EPI-015: Recomputation is prompt and proportionate
@@ -515,7 +515,7 @@ Feature: DLA-EPI Claims, stances, evidence, confidence, classification and contr
 
 Trust in the DLA is a directed relation from a trustor to a trustee, scoped by a domain (a Concept or a Role) and a facet (ability, integrity or benevolence), holding a subjective-logic opinion computed from evidence, with a derivation and an explanation record (Ontology chapter 4; AP3; ADR-003). There is no global trust score. Trust applies to people, Resources, Methods, Communities, Organisations, peer DLAs and the DLA itself.
 
-The requirements fall into four groups. TRU-001 to TRU-005 fix the representation and how direct trust is updated and decayed. TRU-006 to TRU-013 fix derived trust: propagation through recommenders, domain transfer, the query interface, assignment during bootstrapping and attestation. TRU-014 to TRU-020 fix the properties that keep trust contextual and explainable and the special categories (self, method, resource, community, modelled trust between others). TRU-021 to TRU-025 fix review, the withdrawal of a discredited source's influence, and the separation of trust from confidence.
+The requirements fall into four groups. TRU-001 to TRU-005 fix the representation and how direct trust is updated and decayed. TRU-006 to TRU-013 fix derived trust: propagation through recommenders, domain transfer, the query interface, assignment during bootstrapping and attestation. TRU-014 to TRU-020 fix the properties that keep trust contextual and explainable and the special categories (self, method, resource, community, modelled trust between others). TRU-021 to TRU-025 fix review, the withdrawal of a discredited source's influence, and the separation of trust from confidence. TRU-026 fixes how integrity is held per domain and combined (ADR-021).
 
 The phase P2 exit gate is written into this area. Its six criteria (P2-AC1 to P2-AC6) are: every trust value's explanation recomputes to the same value; domain specificity; asymmetry (one refutation offsets two corroborations); the propagation worked example, without double counting through a shared intermediary; withdrawal of a discredited source's influence from exactly the Claims that depended on it; and a flood of zero-history claimants leaving a Claim ephemeral. The last is in area SAF (DLA-SAF-008) because it is a safety property, but it is tested with the trust-service.
 
@@ -552,7 +552,7 @@ Feature: DLA-TRU Trust representation, update, propagation, review and explanati
 
 ### DLA-TRU-002: The three facets are kept distinct and used as specified
 
-**Statement.** The trust-service SHALL maintain the facets `ability`, `integrity` and `benevolence` as separate relations, and decisions SHALL use them as in Ontology chapter 4, section 4.3.1: ability in the domain (discounted by integrity) for weighing evidence; ability and integrity for gating; integrity and benevolence for disclosure to a party; integrity for relying on commitments. Where a decision uses two facets, their opinions SHALL be combined by discounting, never by averaging.
+**Statement.** The trust-service SHALL maintain the facets `ability`, `integrity` and `benevolence` as separate relations, and decisions SHALL use them as in Ontology chapter 4, section 4.3.1: ability in the domain (discounted by effective integrity in the domain) for weighing evidence; ability and effective integrity in the domain for gating; integrity and benevolence for disclosure to a party; integrity for relying on commitments. Where a decision uses two facets, their opinions SHALL be combined by discounting, never by averaging.
 
 **Rationale.** Facets fail independently: a brilliant source who fabricates citations has high ability and low integrity, and collapsing facets would make that case invisible.
 
@@ -950,4 +950,43 @@ Feature: DLA-TRU Trust representation, update, propagation, review and explanati
     When "Sam" asserts a Claim in domain "employment-law", which is unrelated to "java"
     Then the evidence item's contribution after the source discount has b "0" and d "0"
     And the Claim's confidence has b no greater than it had before Sam's evidence was attached
+```
+
+### DLA-TRU-026: Integrity is held per domain and combined into effective integrity
+
+**Statement.** The trust-service SHALL record each integrity observation once: in the domain where the conduct occurred, or in `general` when the conduct is not tied to a subject. The effective integrity of a source X in domain D SHALL be computed from evidence weights. D's own evidence and the `general` record count in full; each other domain's evidence is weighted by 1/2 if it lies within two concept-graph steps of D and by 1/4 otherwise. The resulting opinion (`W = 2`) is fused cumulatively with integrity propagated through recommender relations or attested by peers. With no integrity evidence at all, the effective integrity SHALL be `(0, 0, 1)` for gating and the presumption of good faith `(1/2, 0, 1/2)` for weighing testimony. Endorsing a Claim, or recommending a source, that is later shown fabricated SHALL be negative integrity evidence for the endorser in the Claim's domain, with weight 1/2. No rule SHALL derive integrity evidence about X from the conduct of parties X is merely connected to.
+
+**Rationale.** A person can be scrupulous in one setting and careless in another, and inferring honesty from association is unfair and spreads one person's misconduct through a network (Ontology chapter 4, sections 4.4.1, 4.4.3 and 4.6.1; ADR-021).
+
+**Priority:** Must. **Phase:** P2. **Verification:** Test. **Gate:** —.
+**Sources:** Ontology 4.4.1, 4.4.3, 4.5.1, 4.6.1, 4.9; ADD 7.4.2, 7.4.5; ADR-021, ADR-003. **Interfaces:** `TrustObserved`, `TrustRevised`; SVC-TRU-01. **Scenarios:** —.
+
+```gherkin
+  @DLA-TRU-026 @P2
+  Scenario: A lapse in one domain weighs mainly on that domain
+    Given the DLA has six positive integrity observations of "Ben" in domain "general"
+    And one negative integrity observation of "Ben" in domain "java"
+    When the effective integrity of "Ben" is computed in "java" and in "learning-science"
+    Then it is "(3/5, 1/5, 1/5)" in "java"
+    And it is "(12/17, 1/17, 4/17)" in "learning-science"
+
+  @DLA-TRU-026 @P2
+  Scenario: Vouching for a fabrication is integrity evidence against the voucher
+    Given "Chen" asserted without attribution a Claim in domain "java" that "forum-user-17" had made
+    When the Claim is rejected with reason "fabrication"
+    Then the log contains a negative "TrustObserved" for "Chen" with facet "integrity", domain "java" and weight "1/2"
+
+  @DLA-TRU-026 @P2 @negative
+  Scenario: Association alone is not integrity evidence
+    Given "Dara" is in a Community with "forum-user-17"
+    And "forum-user-17" has negative integrity evidence in domain "java"
+    When the effective integrity of "Dara" in "java" is computed
+    Then it is "(0, 0, 1)" for gating and the explanation record cites no evidence about "forum-user-17"
+
+  @DLA-TRU-026 @P2
+  Scenario: A source with no integrity record is presumed in good faith only for weighing testimony
+    Given the DLA has no integrity evidence about "forum-user-77" and trusts its ability in "java" at "(0.60, 0.10, 0.30)"
+    When its testimony is weighed and its gating weight is computed in "java"
+    Then its source trust for weighing is "(0.30, 0.05, 0.65)"
+    And its gating weight is "0"
 ```

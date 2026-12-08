@@ -1,0 +1,21 @@
+# Decision log
+
+Decisions taken while resolving the csgitlab issues, with the reasoning, so they can be audited later. Design decisions are also recorded as ADRs in `docs/09-adr`; this log points to them and records the smaller judgement calls made along the way.
+
+## #1 Confidence algorithm omits the integrity discount on testimony (2026-12-08)
+
+Decided with the owner (questions answered in session):
+- Integrity is domain-scoped. `general` holds subject-independent conduct and acts as a fallback prior. Recorded in ADR-021.
+- Social connections influence integrity only explicitly: recommendation, attestation, vouching. No inference from association.
+- Documents are integrity-discounted through their authors and publishers. After the effect on SCN-07 was shown, the owner chose discounting on doubt only for documents. The owner then clarified that this rests on the assumption that peer review confers trust. So doubt-only applies to `peer-reviewed` and `edited` publications only, and unreviewed documents are weighed as their author's testimony. The assumption is recorded as OQ-13.
+
+Judgement calls made without a question:
+- **Effective integrity formula.** Evidence-space weighting: D's own evidence and `general` count in full; other domains count 1/2 if within two concept-graph steps of D, otherwise 1/4. Fusing a discounted prior was chosen over a pure fallback, because a pure fallback lets one domain-specific observation replace a long general record entirely.
+- **Presumption of good faith** `(1/2, 0, 1/2)` for weighing testimony with no integrity record; `(0, 0, 1)` for gating. Without it, every able source of unknown character would contribute nothing to confidence.
+- **The DLA's own observations and instruments** (checkers, quiz engines, JDK builds, the isolated runner, Rowan's simulation run in it) take ability only. Integrity concerns conduct, and these have none. This also keeps SCN-02 resolving, since the simulation's discriminating weight is needed for the 3/2 threshold.
+- **Scenario inputs:**
+  - SCN-06's tutorial site T is marked `edited`, which keeps Part A an ability failure.
+  - SCN-02 integrity records: Rowan and Pat (0.90, 0.02, 0.08); the regulars (1/2, 0, 1/2), matching the existing gating value; the calculus manuscript uses its author's integrity.
+  - SCN-01: Ama's self-reports are discounted by their assigned integrity (1/2, 0, 1/2).
+- **Vouching weight 1/2.** Weaker than direct fabrication (weight 2), because the voucher was deceived or careless rather than the author.
+- **Accepted ADRs are not edited** (ADR-007 kept its old rounded figure); ADR-021 supersedes where they differ.

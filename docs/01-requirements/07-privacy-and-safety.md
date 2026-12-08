@@ -14,7 +14,7 @@ Learners' data is personal data under UK GDPR and the Data Protection Act 2018 (
 
 Erasure is the hardest obligation for an event-sourced design, because the log is append-only and hash-chained. The DLA resolves the conflict explicitly: an immediate person-scoped restriction, then a rewrite of affected closed segments replacing personal payload fields with erasure markers, regeneration of snapshots, purging of derived stores, and an `ErasureCompleted` record carrying chain repair information and no personal data, with an erasure register so that restored backups re-apply erasures (ADD chapter 11, section 11.4.4).
 
-The worked example used in this area is Eli. In the spaced-practice fixture, Eli's conversational refutation is evidence item e4. If Eli withdraws consent and requests erasure, e4 disappears on replay and the Claim's confidence is recomputed without it: from `(0.253, 0.030, 0.717)` to `(0.261, 0, 0.739)`. The figure was computed for this volume from the Ontology's inputs: the remaining groups {e1, e2} and {e3} contribute evidence weights of about 0.380 and 0.326, giving `r ≈ 0.706`, `s = 0` and `b = 0.706/2.706`.
+The worked example used in this area is Eli. In the spaced-practice fixture, Eli's conversational refutation is evidence item e4. If Eli withdraws consent and requests erasure, e4 disappears on replay and the Claim's confidence is recomputed without it: from `(0.233, 0.018, 0.748)` to `(0.238, 0, 0.762)`. The figure follows from the Ontology's inputs: the remaining groups {e1, e2} and {e3} contribute evidence weights of about 0.335 and 0.288, giving `r ≈ 0.623`, `s = 0` and `b = 0.623/2.623`.
 
 **Feature header for area PRV.**
 
@@ -87,8 +87,8 @@ Feature: DLA-PRV Privacy, consent, disclosure and data subject rights
 
 ```gherkin
   @DLA-PRV-004 @P5
-  Scenario: Ama revokes Sam's access to her progress summary
-    Given "Ama" granted "Sam" her progress summary for purpose "teaching"
+  Scenario: Ama revokes Sam's access to their progress summary
+    Given "Ama" granted "Sam" their progress summary for purpose "teaching"
     When "Ama" revokes the grant
     Then the next request by "Sam" for Ama's summary is denied
 ```
@@ -121,7 +121,7 @@ Feature: DLA-PRV Privacy, consent, disclosure and data subject rights
 
 ```gherkin
   @DLA-PRV-006 @P5 @negative
-  Scenario: Dara's assessment results are not used after she declined them
+  Scenario: Dara's assessment results are not used after they declined them
     Given "Dara" declined "assessment results"
     When Dara's coursework mark is ingested from the institution's export
     Then no evidence about Dara is proposed or recorded from it
@@ -194,7 +194,7 @@ Feature: DLA-PRV Privacy, consent, disclosure and data subject rights
   Scenario: The spaced-practice Claim loses Eli's refutation
     Given the DLA has replayed the fixture log "spaced-practice" in which evidence "e4" came from "Eli"
     When Eli's erasure completes
-    Then the spaced-practice Claim's confidence is "(0.261, 0, 0.739)" to three decimal places
+    Then the spaced-practice Claim's confidence is "(0.238, 0, 0.762)" to three decimal places
     And a search of the log, every snapshot and a point-in-time workspace for Eli's name, identifier and utterance text finds nothing
 ```
 
@@ -209,7 +209,7 @@ Feature: DLA-PRV Privacy, consent, disclosure and data subject rights
 
 ```gherkin
   @DLA-PRV-011 @P5
-  Scenario: Ama exports her data
+  Scenario: Ama exports their data
     When "Ama" requests an export from the Data view
     Then the export contains every element of Ama's learner model with explanations and no other person's personal data
 ```
@@ -412,12 +412,12 @@ Feature: DLA-SAF Safety, claims discipline, trust-gated learning and human inter
 
 ### DLA-SAF-005: Learning from open input is weighted by trust
 
-**Statement.** For contributions from open input, the gating weight SHALL be `g(X, D) = b(ω_DLA→X(integrity, general) ⊗ ω_DLA→X(ability, D))`, and it SHALL govern acceptance into operational or foundational classification, promotion, label counts towards Concepts and Roles, community vocabulary and norms, and any compiled response rules. Every gated decision SHALL record `g` and its explanation.
+**Statement.** For contributions from open input, the gating weight SHALL be `g(X, D) = b(ω_I(X, D) ⊗ ω_DLA→X(ability, D))`, where `ω_I(X, D)` is X's effective integrity in D without the presumption of good faith (DLA-TRU-026), and it SHALL govern acceptance into operational or foundational classification, promotion, label counts towards Concepts and Roles, community vocabulary and norms, and any compiled response rules. Every gated decision SHALL record `g` and its explanation.
 
 **Rationale.** Belief mass, not projected probability, so a source with no history contributes nothing however often it repeats itself (Ontology chapter 4, section 4.9; ADR-014; ANTI-14).
 
 **Priority:** Must. **Phase:** P2. **Verification:** Test. **Gate:** P2-AC6.
-**Sources:** Ontology 4.9, 7.9.4; ADD 7.6, 6.7.1 (step 6); ADR-014; ANTI-14. **Interfaces:** `ClaimRecorded`, `ClaimClassified`; EVT-EPI-08. **Scenarios:** SCN-06.
+**Sources:** Ontology 4.9, 7.9.4; ADD 7.6, 6.7.1 (step 6); ADR-014, ADR-021; ANTI-14. **Interfaces:** `ClaimRecorded`, `ClaimClassified`; EVT-EPI-08. **Scenarios:** SCN-06.
 
 ```gherkin
   @DLA-SAF-005 @P2

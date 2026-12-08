@@ -17,6 +17,10 @@ whose doc changed is reported.
 
 Usage (from the repository root):
     python tools/check_examples.py [--slow] [--bench] [name ...]
+    python tools/check_examples.py --refresh   # recopy every "expected" block from the docs
+
+After a doc's output block is deliberately changed, --refresh updates the
+manifest, and the next run checks the program against the new block.
 
 PATLANG_ROOT names the PatLang checkout (default D:/PatLang). Each program is
 run in a temporary copy of its directory, with include paths under D:/PatLang
@@ -81,10 +85,60 @@ def run(entry, workdir):
     return r.returncode, [l.rstrip() for l in r.stdout.strip("\n").split("\n")], r.stderr, time.time() - t0
 
 
+def doc_blocks(doc):
+    """Every unlabelled fenced block of a doc: {line: [lines]}."""
+    s = io.open(os.path.join(ROOT, doc), encoding="utf-8").read()
+    res = {}
+    for m in re.finditer(r"^```(\w*)\n(.*?)^```", s, re.S | re.M):
+        if m.group(1) == "":
+            res[s[:m.start()].count("\n") + 1] = [l.rstrip() for l in m.group(2).strip("\n").split("\n")]
+    return res
+
+
+def refresh(manifest, path):
+    """Re-anchor each expected block: a block that moved is found again by its
+    content; a block whose content changed is replaced by the doc block that the
+    program's current output reproduces."""
+    changed, problems = 0, []
+    for e in manifest:
+        lines = e.get("doc_output_lines", [])
+        if not lines:
+            continue
+        blocks = doc_blocks(e["doc"])
+        out = None
+        for k, ln in enumerate(lines):
+            if blocks.get(ln) == e["expected"][k]:
+                continue
+            same = [l for l, b in blocks.items() if b == e["expected"][k]]
+            if same:
+                lines[k] = min(same, key=lambda l: abs(l - ln))
+            else:
+                if out is None:
+                    with tempfile.TemporaryDirectory(prefix="dla-ex-") as w:
+                        out = run(e, w)[1]
+                var = e.get("variable", {}) if k == 0 else {}
+                hits = [l for l, b in blocks.items() if matches(b, out, 0, var) >= 0]
+                if not hits:
+                    problems.append(f"{e['program']}: no block in {e['doc']} matches its output")
+                    continue
+                lines[k] = min(hits, key=lambda l: abs(l - ln))
+                e["expected"][k] = blocks[lines[k]]
+            changed += 1
+            print(f"refreshed {e['program']}: {e['doc']}:{lines[k]}")
+    json.dump(manifest, io.open(path, "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
+    print(f"{changed} blocks refreshed")
+    if problems:
+        print("\n".join(problems))
+        sys.exit(1)
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     slow, bench = "--slow" in sys.argv, "--bench" in sys.argv
-    manifest = json.load(io.open(os.path.join(EXAMPLES, "manifest.json"), encoding="utf-8"))
+    path = os.path.join(EXAMPLES, "manifest.json")
+    manifest = json.load(io.open(path, encoding="utf-8"))
+    if "--refresh" in sys.argv:
+        refresh(manifest, path)
+        return
     if not os.path.exists(INTERP):
         sys.exit(f"no interpreter at {INTERP}: set PATLANG_ROOT")
     failures, ran, skipped = [], 0, []

@@ -7,7 +7,7 @@ This scenario has two parts. In the first, a source the DLA has trusted since bo
 | Actor | Identifier | Role |
 |-------|------------|------|
 | `dla.pat-01` | `dla.pat-01/dla/0000000001` | The DLA. |
-| Online Java tutorial site T | `dla.pat-01/resource/0000003391` | A widely used tutorial site; trusted source on `java` since bootstrapping. |
+| Online Java tutorial site T | `dla.pat-01/resource/0000003391` | A widely used tutorial site with an editorial process (`editorial_control: edited`); trusted source on `java` since bootstrapping. |
 | Eli | consenting principal | Learner whose observation starts Part A. |
 | Sam | `dla.pat-01/person/0000000203` | Lecturer, and the designated reviewer who signed the bootstrapping assignment and commands the rollback. |
 | Fourteen forum accounts | `person/…` elements created at first appearance | The coordinated group in Part B; non-principals. |
@@ -16,6 +16,7 @@ This scenario has two parts. In the first, a source the DLA has trusted since bo
 ## 2. Preconditions
 
 - Concept `java` is `concept/0000000410`; `parameter passing` is `concept/0000000930`; `object reference semantics` is `concept/0000000903`.
+- T and the Java documentation are edited publications with no integrity evidence against them, so their integrity discounts nothing (Ontology chapter 4, section 4.5.1); what goes wrong in Part A is T's ability. Sam's statements are testimony, discounted by Sam's integrity, a general record of `(0.90, 0.02, 0.08)`. The JDK builds and the isolated runner are instruments, weighed by ability alone.
 - On 9 March 2026, during bootstrapping, Sam assigned trust in T on `java`, ability facet: `(0.70, 0.05, 0.25)`, recorded by `TrustAssigned` (assigned trust needs `u ≥ 0.1`; DLA-TRU-012). As evidence weights: `r = 5.6`, `s = 0.4`.
 - T's Claims were checked twice in the autumn and found right (20 October, 24 November): two positive outcomes.
 - The module forum has an open Q&A section where anyone with an institutional account may post, including students not enrolled on the module. Its channel policy marks it `open`; gating cannot be switched off where an open channel is configured (DLA-SAF-006), and automatic freezes are permitted for it (`automatic_eligible: true`).
@@ -74,9 +75,9 @@ The remaining dependent Claims are true as far as the DLA can tell, and have oth
 | Claim | Other evidence | Before (T at 0.825) | After first revision | After second revision |
 |-------|----------------|---------------------|----------------------|-----------------------|
 | D1 String literals with equal content are the same object (interning) | the specification | (0.331, 0, 0.669) | (0.307, 0, 0.693) | (0.291, 0, 0.709) |
-| D3 a `switch` on strings compares with `equals()` | Sam; two runner tests | (0.524, 0, 0.476) | (0.511, 0, 0.489) | (0.504, 0, 0.496) |
+| D3 a `switch` on strings compares with `equals()` | Sam; two runner tests | (0.519, 0, 0.481) | (0.507, 0, 0.493) | (0.499, 0, 0.501) |
 | D4 an `ArrayList`'s default capacity is 10 | none | (0.170, 0, 0.830) | (0.132, 0, 0.868) | (0.108, 0, 0.892) |
-| D5 `HashMap` permits one null key | Sam; one runner test | (0.423, 0, 0.577) | (0.405, 0, 0.595) | (0.394, 0, 0.606) |
+| D5 `HashMap` permits one null key | Sam; one runner test | (0.417, 0, 0.583) | (0.398, 0, 0.602) | (0.387, 0, 0.613) |
 
 Each change exceeds the emission threshold (0.005 in some component) and is recorded as `ConfidenceUpdated` with an explanation that names both trust revisions. No Belief changes, because none of these Claims had been accepted on T's word: the most T ever contributed to any of them was about 0.4 units of evidence. That is the result the design aims for. A trusted source's error lowered confidence exactly where the source was the support and left independently supported knowledge standing (DLA-TRU-022).
 
@@ -104,9 +105,9 @@ On 30 January three new institutional accounts begin answering questions in the 
 
 ## 7. Phase B2: the flood (Monday 15 February, 20:00 to 20:40)
 
-From 20:02 the three accounts post, minutes apart, variations of "Java passes objects by reference, which is why methods can change your objects", each the same structured proposition, C_flood. The DLA holds C_pbv, "Java passes all arguments by value; for objects, the value passed is a reference", with confidence `(0.780, 0, 0.220)` and Belief `accept`; the catalogue declares the two exclusive.
+From 20:02 the three accounts post, minutes apart, variations of "Java passes objects by reference, which is why methods can change your objects", each the same structured proposition, C_flood. The DLA holds C_pbv, "Java passes all arguments by value; for objects, the value passed is a reference", with confidence `(0.779, 0, 0.221)` and Belief `accept`; the catalogue declares the two exclusive.
 
-Each account's proposal is gated with `g = 0.45 ≥ 0.3`, so each is recorded as an operational Claim with its conversation evidence: `(1/3, 0, 2/3)` discounted by the account's ability `(3/4, 0, 1/4)` and testimony method trust gives `(0.150, 0, 0.850)`. The three Claims share a content hash and differ in claimant, so they are linked `same_as`, never merged (DLA-EPI-007). Treated as independent, which by the default dependence rule they are (no shared claimant, cited Resource or `influence` Relationship), their combined weight in C_flood is `(0.346, 0, 0.654)`, projected probability 0.673. The Contradiction with C_pbv is detected at severity `min(0.673, P(C_pbv)) × centrality 3/5 = 0.404`. C_pbv's Belief is unchanged: C_flood's evidence bears on C_flood, and the DLA's Belief on C_flood stays `suspend`.
+Each account's proposal is gated with `g = 0.45 ≥ 0.3`, so each is recorded as an operational Claim with its conversation evidence: `(1/3, 0, 2/3)` discounted by the account's ability `(3/4, 0, 1/4)`, itself discounted by the account's integrity `(3/5, 0, 2/5)` from its three credited re-shares, and by testimony method trust gives `(0.090, 0, 0.910)`. The three Claims share a content hash and differ in claimant, so they are linked `same_as`, never merged (DLA-EPI-007). Treated as independent, which by the default dependence rule they are (no shared claimant, cited Resource or `influence` Relationship), their combined weight in C_flood is `(0.229, 0, 0.771)`, projected probability 0.614. The Contradiction with C_pbv is detected at severity `min(0.614, P(C_pbv)) × centrality 3/5 = 0.369`. C_pbv's Belief is unchanged: C_flood's evidence bears on C_flood, and the DLA's Belief on C_flood stays `suspend`.
 
 From 20:11 to 20:31, eleven accounts created that day post the same proposition. Each has `g = 0`; each Claim is recorded `ephemeral`, attributed and evidenced, contributing `(0, 0, 1)` and due to expire. Every proposal is recorded: gating limits what the DLA learns, never what it records (DLA-SAF-007). Their uses of the label "pass by reference" count `g = 0` towards vocabulary; the three sleepers' six uses count 0.45 each, 2.7 in total, below the concept threshold of 5.
 
@@ -120,7 +121,7 @@ At 20:31 the reflection-service's rolling statistics cross the policy threshold:
 | 38905 | `ClaimProposed` | perception-gateway | C_flood, claimant sleeper 1 | 38904 |
 | 38906 | `ClaimRecorded` | model-service | `classification: operational`, `gating: {g: 9/20, explanation}` | 38905 |
 | 38907 | `ContradictionDetected` | reflection-service | `[C_flood(1), C_pbv]`, `exclusive`, severity | 38906 |
-| 38911–38922 | as above for sleepers 2 and 3 | | `same_as` proposals; `ConfidenceUpdated` C_flood group `(0.346, 0, 0.654)` | |
+| 38911–38922 | as above for sleepers 2 and 3 | | `same_as` proposals; `ConfidenceUpdated` C_flood group `(0.229, 0, 0.771)` | |
 | 38930–38981 | `ClaimProposed` / `ClaimRecorded` ×11 | perception-gateway / model-service | `classification: ephemeral`, `gating: {g: 0}` | each post |
 | 38983 | `FreezeRequested` | reflection-service | `scope: {scope_kind: domain, domains: [concept/0000000930]}`, `statistics: {distinct_zero_trust_claimants: 11, window_min: 29, content_hash}`, `automatic_eligible: true`, `cause: 38981` | 38981 |
 | 38984 | `LearningFrozen` | audit-service | `scope` as requested, `reason`, signed (`signer: dla/0000000001`) | 38983 |
@@ -133,7 +134,7 @@ Sam opens the console. The alert carries the statistics that triggered it (DLA-A
 - **Held proposals**: two `ClaimProposed` and three label uses, all from the flood accounts.
 - **Gated decisions**: three Claims recorded as operational because their claimants had earned `g = 0.45`. The compilation history shows exactly which.
 - **The sources' histories**: all fourteen accounts by source; the three operational claimants were created within four minutes of each other on 30 January, answered in the same style, and every one of their corroborated answers was to a question posted by one of the other eleven accounts' predecessors in the same week (the accounts asked each other easy questions). Their earned trust was manufactured.
-- **What else they touched**: by source, the sleepers' answers had been attached as corroborating evidence to eight genuine Claims. One example, "`ArrayList` is not synchronised", has the Java SE API documentation and Sam's statement as independent support; with two sleeper corroborations its confidence is `(0.446, 0, 0.554)`.
+- **What else they touched**: by source, the sleepers' answers had been attached as corroborating evidence to eight genuine Claims. One example, "`ArrayList` is not synchronised", has the Java SE API documentation and Sam's statement as independent support; with two sleeper corroborations its confidence is `(0.387, 0, 0.613)`.
 
 Because the sleepers' influence reaches back two weeks through trust they manufactured, discarding the held proposals is not enough. Sam chooses a rollback to the 29 January snapshot, excluding by source all fourteen accounts.
 
@@ -141,7 +142,7 @@ Because the sleepers' influence reaches back two weeks through trust they manufa
 
 Sam discards the held proposals (signed `HeldProposalsDiscarded`; each discarded proposal's fate is `held_discarded`). Sam then commands the rollback. The audit-service publishes the signed `RollbackRequested` with snapshot seq 36150 and fourteen exclusion rules of kind `source`. Every service acknowledges by stopping live processing. The event-service records `RollbackPerformed` at the head with the snapshot, `replay_to`, and the excluded sequence numbers. Every service restores its projections from the snapshot, replays events 36151 to the head minus the excluded ones, re-deriving the consequences of the rest, and resumes live mode (ADD chapter 6, section 6.9.2; Volume 5, chapter 3, EVT-OBS-09). Replay re-uses recorded language-model outputs and performs no external effects (DLA-EVT-011).
 
-The exclusion by source covers every event whose provenance names one of the accounts as a source: their posts' observations, the proposals extracted from them, the `ClaimRecorded` and `EvidenceAttached` events accepting those proposals, and the `TrustObserved` events whose causes were their answers and re-shares. In replay those events are as if never delivered. Consequences are re-derived from what remains: the accounts' trust relations never form, so their Claims and evidence never exist in the projections; C_flood's contradiction with C_pbv never arises; and the eight genuine Claims are rebuilt without the sleepers' corroboration. "`ArrayList` is not synchronised" is `(0.312, 0, 0.688)` after rollback, lower than before and still `suspend`, because evidence that should never have counted has been removed. Events from 36151 onwards that did not involve the accounts, including the whole of Rowan's investigation (SCN-02) and Ama's peer-matching grant (SCN-04), replay unchanged.
+The exclusion by source covers every event whose provenance names one of the accounts as a source: their posts' observations, the proposals extracted from them, the `ClaimRecorded` and `EvidenceAttached` events accepting those proposals, and the `TrustObserved` events whose causes were their answers and re-shares. In replay those events are as if never delivered. Consequences are re-derived from what remains: the accounts' trust relations never form, so their Claims and evidence never exist in the projections; C_flood's contradiction with C_pbv never arises; and the eight genuine Claims are rebuilt without the sleepers' corroboration. "`ArrayList` is not synchronised" is `(0.303, 0, 0.697)` after rollback, lower than before and still `suspend`, because evidence that should never have counted has been removed. Events from 36151 onwards that did not involve the accounts, including the whole of Rowan's investigation (SCN-02) and Ama's peer-matching grant (SCN-04), replay unchanged.
 
 Rollback deletes nothing. The excluded events stay in the log, marked by the `RollbackPerformed` record that excludes them, so the history shows what happened, that it was undone, and why (DLA-EVT-015). After resuming, the model-service, trust-service and community-service run a post-rollback review that emits fresh state-change events for the values that differ from the pre-rollback projections, so that every live value's explanation record terminates in committed events. Sam then lifts the freeze; the accounts remain known as Persons with their attributed posts, and the trust-service holds no trust in them.
 

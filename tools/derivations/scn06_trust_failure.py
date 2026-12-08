@@ -17,7 +17,10 @@ Tafter = o
 o2 = T.observe("-", day(1, 19)); print("after second refutation", fmt(o2), "P", float(P(o2)), "drop", float(P(Tafter) - P(o2)))
 T2 = o2
 
-desk = op(.75, .05, .20); jls = op(.9, .02, .08); sam = op(.7, .05, .25); tes = op(.6, .1, .3)
+desk = op(.75, .05, .20); jls = op(.9, .02, .08); tes = op(.6, .1, .3)
+# Sam: ability in java discounted by integrity (general record) (ADR-021). T (edited) and the
+# JLS (a specification) are reviewed documents with no doubt recorded; the runner is an instrument.
+sam = discount(op(.9, .02, .08), op(.7, .05, .25))
 meas = from_counts(12, 0); runner = from_counts(30, 0)
 # C_bad: "== on Integer objects with equal values always true": T doc + experiment refutes (runner, measurement method), JLS doc refutes (exclusive)
 def show(lbl, items):
@@ -57,7 +60,7 @@ for i in range(6): ab.observe("+", 0)
 ig = Trust(0, 0, k=F(999, 1000), day=0)
 for i in range(3): ig.observe("+", 0)
 print("sleeper ability", fmt(ab.op()), "integrity", fmt(ig.op()), "g", float(gate(ig.op(), ab.op())))
-sl_item = item("supports", 1, ab.op(), tes)
+sl_item = item("supports", 1, discount(ig.op(), ab.op()), tes)   # testimony: ability discounted by integrity (ADR-021)
 print("sleeper conversation item", fmt(sl_item), [float(x) for x in to_counts(sl_item)])
 flood3 = cumulative(sl_item, sl_item, sl_item); print("C_flood with 3 sleeper items (independent)", fmt(flood3))
 flood3dep = averaging(averaging(sl_item, sl_item), sl_item); print("C_flood if dependent", fmt(sl_item))

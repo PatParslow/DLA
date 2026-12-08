@@ -13,7 +13,7 @@ let log = [
   ["BeliefCreated", 14702, "self", 14700, "accept"],
   ["StanceRecorded", 20523, "ben", 14630, "accept"],
   ["ClaimRecorded", 1790, "improves", "spaced-practice", "retention", true],
-  ["ConfidenceUpdated", 1834, 1790, 242862/959887, 28800/959887, 688225/959887],
+  ["ConfidenceUpdated", 1834, 1790, 11560537/49579537, 912456/49579537, 37106544/49579537],
   ["GoalAdopted", 1900, "support-revision", [[1790, 7/10, 1/4]]],
   ["ClaimRecorded", 3001, "maintained", "library-x", "-", true],
   ["ConfidenceUpdated", 3002, 3001, 2/5, 7/20, 1/4]
@@ -52,7 +52,7 @@ end
 print("severity of " + pair + " with centrality 3/10: " + (m * (3/10)) + " = " + sl_fmt(m * 3/10, 3))
 
 # Evidence arrives: the investigation of Ontology 5.5.4 raises confidence.
-apply(["ConfidenceUpdated", 31400, 1790, 785/1000, 9/1000, 206/1000])
+apply(["ConfidenceUpdated", 31400, 1790, 786/1000, 5/1000, 209/1000])
 print("after ConfidenceUpdated 31400")
 print("  gaps:      " + solve_in(st, "gap", [v("K"), v("C")]))
 print("  satisfied: " + solve_in(st, "satisfied", [v("G")]))
@@ -98,7 +98,7 @@ store_delete("discovery")
 store_delete("policy")
 store_delete("community")
 add_rules()
-replay_all(list_push(log, ["ConfidenceUpdated", 31400, 1790, 785/1000, 9/1000, 206/1000]))
+replay_all(list_push(log, ["ConfidenceUpdated", 31400, 1790, 786/1000, 5/1000, 209/1000]))
 let st2 = all_stores()
 let after = "" + solve_in(st2, "gap", [v("K"), v("C")]) + solve_in(st2, "exclusive", [v("X"), v("Y")])
 print("rebuilt answers identical: " + (before == after))

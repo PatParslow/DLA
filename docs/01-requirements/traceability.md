@@ -79,7 +79,7 @@ ADD chapter 13 gives each phase's acceptance criteria as prose. This volume labe
 | DLA-EPI-008 Stances are separate from Claims | M | P1 | 3.3, 3.3.1, 6.3.2 | 5.6.2, 5.6.3, 6.11.1 | `StanceProposed`, `StanceRecorded`, `BeliefCreated` | ADR-002 | SCN-01 | P5-AC1 |
 | DLA-EPI-009 Beliefs follow the belief policy with hysteresis | M | P2 | 3.3.2 | 7.5, 7.3.5 | `ConfidenceUpdated`, `BeliefCreated`, `BeliefRevised` | ADR-002 | SCN-01, SCN-07 | P1-AC1 |
 | DLA-EPI-010 Evidence is complete and weighted by kind and context | M | P1 | 3.4, 3.4.1, 3.4.3, 2.3.1 | 7.3.5 | `EvidenceProposed`, `EvidenceAttached`; EVT-TYP-13, EVT-TYP-15 | — | SCN-01, SCN-07 | P1-AC4 |
-| DLA-EPI-011 Confidence is computed by the specified algorithm | M | P1 | 3.5.1, 3.5.2, 1.5.3, 1.5.4, 1.5.5 | 7.3.2, 7.3.4 | `EvidenceAttached`, `ConfidenceUpdated`; EVT-TYP-15, EVT-TYP-16 | ADR-012, ADR-018 | SCN-02, SCN-07 | P0-AC1, P1-AC1 |
+| DLA-EPI-011 Confidence is computed by the specified algorithm | M | P1 | 3.5.1, 3.5.2, 1.5.3, 1.5.4, 1.5.5, 4.4.3, 4.5.1 | 7.3.2, 7.3.4 | `EvidenceAttached`, `ConfidenceUpdated`; EVT-TYP-15, EVT-TYP-16 | ADR-012, ADR-018, ADR-021 | SCN-02, SCN-07 | P0-AC1, P1-AC1 |
 | DLA-EPI-012 Dependent sources are not double counted | M | P1 | 1.5.5, 3.4.3, 3.5.2 | 7.8 | `ConfidenceUpdated` | — | SCN-06, SCN-07 | — |
 | DLA-EPI-013 Evidence from unknown sources contributes only uncertainty | M | P1 | — | 7.4.5 | `EvidenceAttached`, `ConfidenceUpdated` | — | SCN-06 | P2-AC2 |
 | DLA-EPI-014 Rejected evidence contributes nothing and is traced | M | P2 | 3.4.2, 4.6.1 | 7.4.2, 7.3.2 | `EvidenceRejected`, `ConfidenceUpdated`, `TrustObserved` | — | SCN-06 | P2-AC5 |
@@ -126,6 +126,7 @@ ADD chapter 13 gives each phase's acceptance criteria as prose. This volume labe
 | DLA-TRU-023 Trust and confidence are separate values | M | P2 | 3.5.3 | 3 (AP3) | `ConfidenceUpdated`, `TrustRevised` | AP3, ADR-003 | SCN-02 | — |
 | DLA-TRU-024 Negative trust is kept | S | P2 | 7.5, 7.10 | — | `TrustReviewed` | — | SCN-06 | — |
 | DLA-TRU-025 High trust in one domain does not leak into unrelated domains | M | P2 | 4.1, 4.4.2 | 13.4 | `ConfidenceUpdated` | AP3, ADR-003 | SCN-02 | P2-AC2 |
+| DLA-TRU-026 Integrity is held per domain and combined into effective integrity | M | P2 | 4.4.1, 4.4.3, 4.5.1, 4.6.1, 4.9 | 7.4.2, 7.4.5 | `TrustObserved`, `TrustRevised`; SVC-TRU-01 | ADR-003, ADR-021 | — | — |
 
 ### GOL
 
@@ -420,7 +421,7 @@ ADD chapter 13 gives each phase's acceptance criteria as prose. This volume labe
 | DLA-SAF-002 Asked whether it is conscious, the DLA says plainly that it is not claiming to be | M | P4 | — | 11.6, 14.1 (R7) | `ResponseDelivered` | ADR-013 | SCN-05 | P4-AC4 |
 | DLA-SAF-003 Self-reference is limited to what the DLA can access | M | P5 | 6.2.3 | 11.6, 11.7.2 | `ResponseDelivered`; SVC-IDN-03 | — | SCN-05 | — |
 | DLA-SAF-004 Documentation and evaluation reports keep the weak-AI framing | M | P5 | — | 11.6, 13.7 (pilot) | —  | ADR-013, ANTI-13 | SCN-05 | P5-AC5 |
-| DLA-SAF-005 Learning from open input is weighted by trust | M | P2 | 4.9, 7.9.4 | 7.6, 6.7.1 (step 6) | `ClaimRecorded`, `ClaimClassified`; EVT-EPI-08 | ADR-014, ANTI-14 | SCN-06 | P2-AC6 |
+| DLA-SAF-005 Learning from open input is weighted by trust | M | P2 | 4.9, 7.9.4 | 7.6, 6.7.1 (step 6) | `ClaimRecorded`, `ClaimClassified`; EVT-EPI-08 | ADR-014, ADR-021, ANTI-14 | SCN-06 | P2-AC6 |
 | DLA-SAF-006 Gating cannot be turned off where input is open | M | P2 | — | 11.5.2 | SVC-POL-02 | ADR-014 | SCN-06 | — |
 | DLA-SAF-007 Gating limits learning, never recording | M | P2 | 4.9 | 7.6 | `ClaimRecorded` | — | SCN-06 | P2-AC6 |
 | DLA-SAF-008 A flood of zero-history claimants leaves a Claim ephemeral | M | P2 | 4.9 | 13.4, 4.2.6, 7.6 | `ClaimRecorded`, `ClaimClassified`, `BeliefCreated` | ADR-014, ANTI-14 | SCN-06 | P2-AC6, P6-AC4 |
@@ -475,7 +476,7 @@ The tables below list, for each item, the requirements that cite it (area and nu
 |---|---|---|
 | ADR-001 (Model maintenance) | GOL-001 | 1 |
 | ADR-002 (Claims, not facts) | EPI-001, EPI-002, EPI-008, EPI-009, INT-004 | 5 |
-| ADR-003 (Faceted contextual trust) | TRU-001, TRU-003, TRU-014, TRU-023, TRU-025 | 5 |
+| ADR-003 (Faceted contextual trust) | TRU-001, TRU-003, TRU-014, TRU-023, TRU-025, TRU-026 | 6 |
 | ADR-004 (Event-sourced log) | EVT-001, EVT-011 | 2 |
 | ADR-005 (Single sequencer) | EVT-002 | 1 |
 | ADR-006 (Explicit gaps) | EPI-022, EPI-023, DIS-001, DIS-016 | 4 |
@@ -493,6 +494,7 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | ADR-018 (Exact rationals) | EPI-003, EPI-011, TRU-004, EVT-012, PER-014 | 5 |
 | ADR-019 (Declared incoming listeners) | FED-003, DEP-002 | 2 |
 | ADR-020 (Synced commits) | DEP-018 | 1 |
+| ADR-021 (Domain-scoped integrity) | EPI-011, TRU-026, SAF-005 | 3 |
 
 **Table T.3: Coverage of architectural principles.**
 
@@ -588,7 +590,7 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | Area | Must | Should | Could | Total | Scenarios | Phases |
 |---|---|---|---|---|---|---|
 | EPI | 22 | 5 | 0 | 27 | 27 | P0 1, P1 14, P2 8, P3 2, P4 1, P5 1 |
-| TRU | 19 | 5 | 1 | 25 | 22 | P2 20, P3 1, P5 1, P6 2, P7 1 |
+| TRU | 20 | 5 | 1 | 26 | 26 | P2 21, P3 1, P5 1, P6 2, P7 1 |
 | GOL | 13 | 6 | 0 | 19 | 14 | P1 1, P3 17, P5 1 |
 | DIS | 15 | 4 | 1 | 20 | 16 | P3 18, P5 1, P6 1 |
 | REF | 9 | 7 | 1 | 17 | 9 | P2 2, P3 7, P5 8 |
@@ -603,11 +605,11 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | PRV | 16 | 2 | 1 | 19 | 16 | P1 4, P4 1, P5 14 |
 | SAF | 19 | 0 | 0 | 19 | 19 | P2 5, P3 2, P4 2, P5 10 |
 | PER | 19 | 5 | 0 | 24 | 19 | P0 2, P1 7, P2 3, P3 1, P4 2, P5 8, P6 1 |
-| **All** | 254 | 60 | 6 | 320 | 272 | |
+| **All** | 255 | 60 | 6 | 321 | 276 | |
 
 ## T.5 Coverage findings
 
-**Every item is covered.** Each of the 20 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 254 Must requirements has at least one acceptance scenario (272 scenarios in all).
+**Every item is covered.** Each of the 21 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 255 Must requirements has at least one acceptance scenario (276 scenarios in all).
 
 **Thin coverage.** Some items are covered by only one requirement, which is adequate where the item is narrow and worth watching where it is broad:
 
@@ -620,4 +622,4 @@ The tables below list, for each item, the requirements that cite it (area and nu
 
 **Exit-gate criteria that depend on artefacts outside the system.** P5-AC5 (pilot readiness) depends on a completed DPIA and P6-AC1 on a synthetic dataset with planted structure. The requirements specify what the system must produce for them (DLA-PRV-014, DLA-COM-006); the DPIA template and the dataset are test assets to be built in P5 and P6.
 
-**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 272 scenarios and 1,645 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.
+**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 276 scenarios and 1,673 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.

@@ -331,7 +331,7 @@ Discovery is the DLA's activity of turning uncertainty into investigation (AP4, 
 
 The requirements cover the representation of gaps and questions (DIS-001 to DIS-007), the method catalogue and planning (DIS-008 to DIS-010), execution, including the rule that methods involving people never run without them (DIS-011 to DIS-013, DIS-017, DIS-019), and the feedback and end-to-end behaviours that make up the phase P3 exit gate (DIS-014 to DIS-016).
 
-The end-to-end fixture is the spaced-practice Gap from Ontology chapter 5, section 5.5.4 and Volume 8, SCN-07: a Claim at confidence `(0.253, 0.030, 0.717)`, made salient by the DLA's own goal of supporting learner revision, is investigated by literature review and desk study and reaches about `(0.78, 0.01, 0.21)`, which resolves the Gap and moves the DLA's Belief to accept.
+The end-to-end fixture is the spaced-practice Gap from Ontology chapter 5, section 5.5.4 and Volume 8, SCN-07: a Claim at confidence `(0.233, 0.018, 0.748)`, made salient by the DLA's own goal of supporting learner revision, is investigated by literature review and desk study and reaches about `(0.79, 0.01, 0.21)`, which resolves the Gap and moves the DLA's Belief to accept.
 
 **Feature header for area DIS.**
 
@@ -357,7 +357,7 @@ Feature: DLA-DIS Questions, gaps, methods and investigations
   @DLA-DIS-001 @P3
   Scenario: The spaced-practice Claim gives a low-confidence Gap
     Given the DLA's adopted goal "support learner revision" references the spaced-practice Claim
-    When the discovery-service evaluates the Claim with confidence "(0.253, 0.030, 0.717)"
+    When the discovery-service evaluates the Claim with confidence "(0.233, 0.018, 0.748)"
     Then the log contains a "GapIdentified" of kind "low-confidence" whose source elements include the Claim
     And the Gap has a salience and status "open"
 ```
@@ -610,7 +610,7 @@ Feature: DLA-DIS Questions, gaps, methods and investigations
     And no observation event is injected after the start of the scenario
     When "24" hours of simulated time pass
     Then the log contains "GapIdentified", "InvestigationPlanned", "InvestigationStepCompleted" and "GapResolved" for the spaced-practice Gap
-    And the Claim's confidence has b at least "0.7" and u at most "0.25", approximately "(0.78, 0.01, 0.21)"
+    And the Claim's confidence has b at least "0.7" and u at most "0.25", approximately "(0.79, 0.01, 0.21)"
     And the DLA's Belief on the Claim is "accept"
     And every event of the investigation has a causation chain ending in the "GapIdentified" or an agenda dispatch
 ```

@@ -1,15 +1,20 @@
 from sl import *
 
+# testimony and authored work: ability discounted by integrity (ADR-021)
+i_long = op(.9, .02, .08)          # Rowan's and Pat's general integrity records
+i_reg = op(.5, 0, .5)               # regulars: integrity assigned in general at introduction
+# Rowan's simulation runs in the DLA's isolated runner and its output is recorded directly:
+# an instrument (Rowan's authored code), weighed by ability alone (Ontology 3.5.1, step 3)
 rowan = op(.8, .05, .15)
-pat = op(.7, .05, .25)
-reg = op(.4, .1, .5)        # two reading-group regulars with some history
+pat = discount(i_long, op(.7, .05, .25))
+reg = discount(i_reg, op(.4, .1, .5))        # two reading-group regulars with some history
 unknown = (F(0), F(0), F(1))
 self_inf = from_counts(17, 1)
 m_logic = from_counts(8, 0)
 m_sim = op(.5, .1, .4)
 m_peer = from_counts(2, 2)
 m_desk = op(.75, .05, .20)
-calc = op(.8, .05, .15)  # calculus-of-trust resource, ability trust-systems
+calc = discount(i_long, op(.8, .05, .15))  # calculus-of-trust resource, ability trust-systems   # manuscript, no editorial record: its author Pat's integrity
 print("self_inf", fmt(self_inf), "m_logic", fmt(m_logic), "m_sim", fmt(m_sim), "m_peer", fmt(m_peer))
 
 # Initial: Chen's claim C1 relayed by Rowan: evidence conversation source Chen (unknown) -> pure uncertainty
@@ -68,6 +73,6 @@ for name, t0, out in [("simulation", m_sim, "+"), ("peer-discussion", m_peer, "-
     t = Trust.assigned(t0, day=0); o = t.observe(out, 0)
     print(name, out, fmt(t0), "->", fmt(o), "P", float(P(t0)), "->", float(P(o)))
 # gate for reading group regulars and unknowns
-print("gate regular", float(gate(op(.5, 0, .5), reg)), "gate unknown", 0)
+print("gate regular", float(gate(i_reg, op(.4, .1, .5))), "gate unknown", 0)
 # salience
 print("salience", F(4,5)*F(9,10)*F(3,4))

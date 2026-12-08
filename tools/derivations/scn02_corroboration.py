@@ -1,8 +1,13 @@
 from sl import *
 
+# testimony and authored work: ability discounted by integrity (ADR-021)
+i_long = op(.9, .02, .08)          # Rowan's and Pat's general integrity records
+i_reg = op(.5, 0, .5)               # regulars: integrity assigned in general at introduction
+# Rowan's simulation runs in the DLA's isolated runner and its output is recorded directly:
+# an instrument (Rowan's authored code), weighed by ability alone (Ontology 3.5.1, step 3)
 rowan = op(.8, .05, .15)
-pat = op(.7, .05, .25)
-reg = op(.4, .1, .5)
+pat = discount(i_long, op(.7, .05, .25))
+reg = discount(i_reg, op(.4, .1, .5))
 unknown = (F(0), F(0), F(1))
 self_inf = from_counts(17, 1)      # self-trust trust-systems reasoning
 self_comp = from_counts(17, 1)     # self-trust in its own trust computations (trust-systems)
@@ -11,7 +16,7 @@ m_sim = from_counts(15, 1)         # simulation in trust-systems, history
 m_bench = from_counts(8, 0)
 m_peer = from_counts(2, 2)
 m_desk = op(.75, .05, .20)
-calc = op(.8, .05, .15)
+calc = discount(i_long, op(.8, .05, .15))   # manuscript, no editorial record: its author Pat's integrity
 print("m_sim", fmt(m_sim), fx(m_sim), "self", fmt(self_inf), "m_bench", fmt(m_bench))
 
 def avg_n(*ops):
@@ -53,6 +58,6 @@ print("peer net r", float(pr), "s", float(ps))
 for name, t0, out in [("simulation", m_sim, "+"), ("benchmarking", m_bench, "+"), ("peer-discussion", m_peer, "-")]:
     t = Trust.assigned(t0, day=0); o = t.observe(out, 0)
     print(name, out, fmt(t0), "->", fmt(o), "P", round(float(P(t0)), 3), "->", round(float(P(o)), 3))
-print("gate regular", float(gate(op(.5, 0, .5), reg)))
+print("gate regular", float(gate(i_reg, op(.4, .1, .5))))
 # Rowan trust corroboration: Rowan's model claim corroborated
-t = Trust.assigned(rowan, day=0); o = t.observe("+", 0); print("rowan +", fmt(o))
+t = Trust.assigned(op(.8, .05, .15), day=0); o = t.observe("+", 0); print("rowan +", fmt(o))   # the ability relation itself, not the source trust

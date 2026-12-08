@@ -190,7 +190,7 @@ let log = [
   ["BeliefCreated", 14702, "self", 14700, "accept"],
   ["StanceRecorded", 20523, "ben", 14630, "accept"],
   ["ClaimRecorded", 1790, "improves", "spaced-practice", "retention", true],
-  ["ConfidenceUpdated", 1834, 1790, 242862/959887, 28800/959887, 688225/959887],
+  ["ConfidenceUpdated", 1834, 1790, 11560537/49579537, 912456/49579537, 37106544/49579537],
   ["GoalAdopted", 1900, "support-revision", [[1790, 7/10, 1/4]]],
   ["ClaimRecorded", 3001, "maintained", "library-x", "-", true],
   ["ConfidenceUpdated", 3002, 3001, 2/5, 7/20, 1/4]
@@ -229,7 +229,7 @@ end
 print("severity of " + pair + " with centrality 3/10: " + (m * (3/10)) + " = " + sl_fmt(m * 3/10, 3))
 
 # Evidence arrives: the investigation of Ontology 5.5.4 raises confidence.
-apply(["ConfidenceUpdated", 31400, 1790, 785/1000, 9/1000, 206/1000])
+apply(["ConfidenceUpdated", 31400, 1790, 786/1000, 5/1000, 209/1000])
 print("after ConfidenceUpdated 31400")
 print("  gaps:      " + solve_in(st, "gap", [v("K"), v("C")]))
 print("  satisfied: " + solve_in(st, "satisfied", [v("G")]))
@@ -275,7 +275,7 @@ store_delete("discovery")
 store_delete("policy")
 store_delete("community")
 add_rules()
-replay_all(list_push(log, ["ConfidenceUpdated", 31400, 1790, 785/1000, 9/1000, 206/1000]))
+replay_all(list_push(log, ["ConfidenceUpdated", 31400, 1790, 786/1000, 5/1000, 209/1000]))
 let st2 = all_stores()
 let after = "" + solve_in(st2, "gap", [v("K"), v("C")]) + solve_in(st2, "exclusive", [v("X"), v("Y")])
 print("rebuilt answers identical: " + (before == after))
@@ -436,11 +436,11 @@ The search costs at most `deg³` path extensions per query, which at the referen
 
 The `discovery` store's `gap` rules turn conditions into Gaps (Ontology chapter 5, section 5.3.1; ADD chapter 8, section 8.3.1). The run found three:
 
-- **low-confidence 1790**: the spaced-practice Claim is referenced by the adopted goal `support-revision` and its uncertainty `688225/959887 ≈ 0.717` exceeds the threshold `1/4`;
+- **low-confidence 1790**: the spaced-practice Claim is referenced by the adopted goal `support-revision` and its uncertainty `37106544/49579537 ≈ 0.748` exceeds the threshold `1/4`;
 - **contested 3001**: a Claim with `b = 2/5 ≥ 3/10` and `d = 7/20 ≥ 3/10`, "substantial belief and disbelief mass";
 - **misconception 14630**: from the stance-claim contradiction.
 
-After `ConfidenceUpdated` 31400 applies the investigation's result (`(0.785, 0.009, 0.206)`, chapter 4, section 4.4), the low-confidence gap is gone: the rule no longer holds. The discovery-service learns this by re-running the rule for the Claim whose confidence changed, which is a query with the Claim's identifier bound, and emits `GapResolved` with the event that resolved it. A Gap is an element with a life of its own (it has salience, investigations and a resolution); the rule decides whether the *condition* holds, and the discovery-service's apply and react functions decide what that means for the Gap element.
+After `ConfidenceUpdated` 31400 applies the investigation's result (`(0.786, 0.005, 0.209)`, chapter 4, section 4.4), the low-confidence gap is gone: the rule no longer holds. The discovery-service learns this by re-running the rule for the Claim whose confidence changed, which is a query with the Claim's identifier bound, and emits `GapResolved` with the event that resolved it. A Gap is an element with a life of its own (it has salience, investigations and a resolution); the rule decides whether the *condition* holds, and the discovery-service's apply and react functions decide what that means for the Gap element.
 
 Gap rules for the other kinds follow the same pattern: `missing-claim` uses `not` over a goal's conditions with no matching `sclaim`; `learner-prerequisite` joins a learner's adopted goal, the prerequisite relation in the concept graph and the learner's competence Claims; `coverage` counts Claims per Concept in code (counting is not a rule operation), then asserts a fact the rule reads.
 

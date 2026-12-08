@@ -34,7 +34,8 @@ The model-service keeps a dependency index as part of its projection:
 
 - **claim → evidence**: the accepted evidence items of each Claim;
 - **evidence → (source, method, domain)**: what each item's discount depends on;
-- **(source, domain, facet) → evidence items**: the reverse index used when trust changes;
+- **(source, domain, facet) → evidence items**: the reverse index used when ability trust changes;
+- **source → evidence items**: the reverse index used when any of a source's integrity relations changes, since effective integrity in one domain draws on the source's integrity evidence in every domain (Ontology chapter 4, section 4.4.3);
 - **(method, domain) → evidence items**: likewise for method trust;
 - **claim → dependent claims**: for inferred Claims, their premises.
 
@@ -52,7 +53,7 @@ When an inferred Claim's premise changes confidence, the inferred Claim's `infer
 
 Confidence depends on trust, which another service owns. The model-service reads trust in one of two ways:
 
-- **From events**: it subscribes to `TrustRevised` and `TrustPropagated` and keeps a local read-model of the opinions it needs (keyed by source, domain, facet). This is the normal path and keeps confidence computation free of synchronous calls.
+- **From events**: it subscribes to `TrustRevised` and `TrustPropagated` and keeps a local read-model of the opinions it needs (keyed by source, domain, facet), including every integrity relation of each source it has evidence from. It computes effective integrity (Ontology chapter 4, section 4.4.3) from that read-model with the same library function the trust-service uses. This is the normal path and keeps confidence computation free of synchronous calls.
 - **By query**, when it needs trust for a key it has never seen (a new source in a new domain), it queries the trust-service (`trust(...)`), which may compute a propagated value and emit `TrustPropagated`. The model-service records the query's result and its sequence number in the explanation record.
 
 Because the model-service applies events in sequence order, a confidence computed at sequence `n` uses the trust values as of `n`. Replay therefore reproduces it exactly.
@@ -98,7 +99,8 @@ Trust evidence is generated, not entered. The rules that emit `TrustObserved`:
 |-----------|---------|-------|--------|---------|
 | A Claim from a source is corroborated by independent high-confidence evidence | claimant | ability | Claim's domain | positive |
 | A contradiction is resolved `one_rejected` | claimant of the rejected Claim | ability | Claim's domain | negative |
-| Evidence rejected for fabrication or misattribution | evidence source | integrity | general | negative (weight 2) |
+| Evidence rejected for fabrication or misattribution | evidence source | integrity | Claim's domain | negative (weight 2) |
+| A Claim a person endorsed as their own judgement, or a source they recommended, is shown fabricated (vouching) | the endorser | integrity | Claim's domain | negative (weight 1/2) |
 | A person re-shares with attribution | re-sharer | integrity | general | positive |
 | A person re-shares with attribution | original contributor | ability | role domain (e.g. `explorer`) | positive |
 | A commitment is honoured / broken | committing party | integrity | general | positive / negative |
@@ -107,7 +109,7 @@ Trust evidence is generated, not entered. The rules that emit `TrustObserved`:
 | A peer DLA's shared Claims are corroborated / refuted | peer DLA | ability | Claim's domain | positive / negative |
 | A peer DLA honours / breaches a disclosure agreement | peer DLA | integrity, benevolence | general | positive / negative |
 
-Each `TrustObserved` names its cause event, so every unit of trust evidence is traceable to the epistemic or social outcome that produced it.
+Each `TrustObserved` names its cause event, so every unit of trust evidence is traceable to the epistemic or social outcome that produced it. Integrity evidence is recorded in the domain where the conduct occurred, or in `general` when it is not tied to a subject (ADR-021). No rule derives evidence about a person from the conduct of people they are connected to: vouching penalises what a person chose to stand behind, never whom they know.
 
 ### 7.4.3 Propagation on demand
 
@@ -134,6 +136,8 @@ The agenda-service dispatches trust reviews (Ontology chapter 4, section 4.7). A
 
 The `derivation` values returned by the query are a superset of those stored on Trust relations (Ontology chapter 4, section 4.2: direct, propagated, attested, assigned): `transferred`, `fused` and `default` describe how the query combined stored relations and are never stored themselves. Resolution order: (1) fuse direct and cached propagated relations for the exact key; (2) if neither exists, propagate; (3) if propagation finds nothing, apply domain transfer from related domains (not stored); (4) otherwise return the default opinion for unknowns `(0, 0, 1; 0.5)`. The `purpose` parameter is logged, letting the audit-service see which decisions consulted which trust.
 
+For facet `integrity` the query returns the effective integrity of Ontology chapter 4, section 4.4.3, with `derivation: effective`. It combines the source's integrity relations in every domain, weighted by their distance from the requested domain, with propagated and attested integrity in that domain. When there is no integrity evidence at all, the answer depends on `purpose`. For `weigh-evidence` it returns the presumption of good faith `(1/2, 0, 1/2)` with `derivation: default`. For `gate` it returns the unknown opinion, so a source with no record gets `g = 0`.
+
 ## 7.5 Beliefs at run time
 
 The reflection-service owns the DLA's Beliefs. It subscribes to `ConfidenceUpdated` and contradiction events and applies the belief policy (Ontology chapter 3, section 3.3.2). To avoid flapping when a Claim's confidence hovers near a threshold, belief transitions use hysteresis: accepting requires crossing the acceptance thresholds; reverting from accept to suspend requires falling below `b < 0.65` or rising above `u > 0.3`. Each `BeliefCreated` or `BeliefRevised` cites the confidence event, the thresholds and any contradiction involved.
@@ -142,7 +146,7 @@ Beliefs, not raw confidence, govern what the interaction-service presents as the
 
 ## 7.6 Trust-gated learning at run time
 
-When the model-service validates a proposal from open input (`provenance.origin = observed` via perception from a channel, or federated) that would record a Claim as operational or foundational, or promote one, it requests the gating weight `g` for the claimant in the Claim's domain from the trust-service (Ontology chapter 4, section 4.9).
+When the model-service validates a proposal from open input (`provenance.origin = observed` via perception from a channel, or federated) that would record a Claim as operational or foundational, or promote one, it requests the gating weight `g` for the claimant in the Claim's domain from the trust-service (Ontology chapter 4, section 4.9). `g` is the belief mass of the claimant's ability in the domain discounted by their effective integrity in the same domain (ADR-021).
 
 - If `g` meets the promotion threshold for the target classification (default 0.3 for operational), the Claim is recorded at that classification.
 - Otherwise the Claim is recorded as **ephemeral**, attributed and evidenced, and expires unless independently corroborated.

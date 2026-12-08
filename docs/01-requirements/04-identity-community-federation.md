@@ -573,7 +573,7 @@ Feature: DLA-COM Communities, participation and Communities of Practice
 ```gherkin
   @DLA-COM-015 @P6
   Scenario: Ama's peer explanations become an identity strand
-    Given "Ama" answered "9" recursion questions from peers in the study group over "3" windows, with "4" peers thanking her
+    Given "Ama" answered "9" recursion questions from peers in the study group over "3" windows, with "4" peers thanking them
     When the community-service emits role-enactment evidence for "peer explainer"
     Then the identity-service records a "RoleInferred" for "Ama" as "peer explainer" in that Community
     And the community-service emits no "RelationshipChanged" of kind "enacts_role"
@@ -905,8 +905,8 @@ Feature: DLA-FED Federation between DLAs
 
 ```gherkin
   @DLA-FED-019 @P7
-  Scenario: Ama revokes her grant to the reading CoP's DLA
-    Given "Ama" granted "dla.reading-cop-01" her peer-explainer attestation
+  Scenario: Ama revokes their grant to the reading CoP's DLA
+    Given "Ama" granted "dla.reading-cop-01" their peer-explainer attestation
     When "Ama" revokes the grant
     Then no further element about "Ama" is sent to "dla.reading-cop-01"
     And the log contains a "FederatedMessageSent" notice of the revocation to it

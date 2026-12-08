@@ -13,6 +13,9 @@ T_meas = from_counts(12, 0)      # method measurement in 903
 T_probe = from_counts(6, 0)      # method probe-learner in 903
 T_obs = from_counts(4, 0)        # method observation in 903
 T_self = from_counts(8, 1)       # self-trust judging-understanding:903
+# Ama as a source on themself: ability in self-report (3/5, 0, 2/5), discounted by
+# their integrity, assigned in general at onboarding (1/2, 0, 1/2) (ADR-021)
+AMA_SELF = discount(op(.5, 0, .5), op(.6, 0, .4))
 for n, t in [("checker", T_checker), ("quiz", T_quiz), ("meas", T_meas), ("probe", T_probe), ("obs", T_obs), ("self", T_self)]:
     print(n, fx(t), fmt(t))
 
@@ -104,7 +107,7 @@ for q in ["q4 wrong", "q5 wrong"]:
 add2("Dec11 cw q2 right open-book x0.5", day(12, 11), "supports", F(1, 2), T_cw, T_meas)
 sh2("after Dec 11", day(12, 11))
 sh2("Jan 12 before contest", day(1, 12, 2027))
-add2("Jan12 contest testimony self-report x0.5", day(1, 12, 2027), "supports", F(1, 2), op(.6, 0, .4), op(.6, .1, .3))
+add2("Jan12 contest testimony self-report x0.5", day(1, 12, 2027), "supports", F(1, 2), AMA_SELF, op(.6, .1, .3))
 sh2("Jan 12 after contest", day(1, 12, 2027))
 for i in range(3):
     add2(f"Jan20 probe ex{i+1} right", day(1, 20, 2027), "supports", 1, T_checker, T_meas)
@@ -123,7 +126,7 @@ print("Oct30", fmt(t.op()), float(P(t.op())))
 o = t.observe("+", day(11, 5)); print("Nov5 +", t.r, t.s, float(t.r), float(t.s), fmt(o), float(P(o)))
 print("\n--- strand peer explainer ---", fmt(from_counts(3, 0)), fmt(from_counts(4, 0)))
 print("goal priorities", F(3, 5) * F(5, 4), F(3, 5) * F(3, 2), "salience old", F(3, 4) * F(1, 2) * F(3, 4), "new", F(9, 10) * F(1, 2) * 1)
-print("interest claim self-report x1.5", fmt(item("supports", F(3, 2), op(.6, 0, .4), op(.6, .1, .3))))
+print("interest claim self-report x1.5", fmt(item("supports", F(3, 2), AMA_SELF, op(.6, .1, .3))))
 print("gate Ama 903", gate(op(.5, 0, .5), (F(0), F(0), F(1))))
 print("misconception salience", F(7,10)*F(3,5)*1)
 # exact values for key states of 903 claim

@@ -213,7 +213,7 @@ A **Read** records one query (ADD chapter 6, section 6.6):
 
 **EVT-TYP-08.** A producer whose decision depended on the result of a read-only query MUST record the query in `provenance.reads`, with the `as_of` sequence number the answering service reported. Replay MUST NOT re-run the query: an apply function in replay mode treats the recorded event as the decision and does not re-derive it.
 
-The `reads` field is what keeps decisions that rely on synchronous queries replayable and explainable. When the identity-service accepted Ben's stance in chapter 1, section 1.12.3, it asked the policy-service whether a Stance about Ben could be recorded for the purpose of his learner model, and the answer was consistent with the log up to event 20522. If the policy later changes, a reviewer can still see exactly what was known at the time of the decision.
+The `reads` field is what keeps decisions that rely on synchronous queries replayable and explainable. When the identity-service accepted Ben's stance in chapter 1, section 1.12.3, it asked the policy-service whether a Stance about Ben could be recorded for the purpose of their learner model, and the answer was consistent with the log up to event 20522. If the policy later changes, a reviewer can still see exactly what was known at the time of the decision.
 
 **EVT-TYP-09.** `provenance.origin` in an envelope MUST be `observed` for observations, `proposed` or `derived` for proposals (`derived` when a rule rather than a perception produced it), and for state changes the origin of the element it creates or modifies. A state change that accepts a proposal MUST carry the proposal's `model_calls` forward unchanged into its own provenance.
 

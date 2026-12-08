@@ -46,11 +46,11 @@ The facets are distinct because they fail independently. A brilliant source who 
 
 | Decision | Facet(s) used |
 |----------|---------------|
-| Weighing Evidence from a source for a Claim in domain D | ability in D; integrity (any domain) as a discount on testimony |
-| Trust-gated learning weight (section 4.9) | ability in D and integrity |
-| Disclosure of personal data to a party | integrity and benevolence (general domain) |
-| Relying on a party to complete an agreed action | integrity |
-| Accepting a peer DLA's attestation | ability in the attested domain, integrity of the peer |
+| Weighing Evidence from a source for a Claim in domain D | ability in D, discounted by effective integrity in D (section 4.4.3); for a document, by doubt about its integrity only (section 4.5.1) |
+| Trust-gated learning weight (section 4.9) | ability in D and effective integrity in D |
+| Disclosure of personal data to a party | integrity and benevolence in the general domain |
+| Relying on a party to complete an agreed action | effective integrity in the domain of the action |
+| Accepting a peer DLA's attestation | ability in the attested domain, effective integrity of the peer in that domain |
 | Propagation through an intermediary | the intermediary's ability as a recommender in D (section 4.6.2) |
 
 When a decision uses two facets, the opinions are combined by discounting (the integrity opinion discounts the ability-weighted contribution), not averaged, because a source with no integrity contributes nothing reliable however able.
@@ -61,7 +61,7 @@ A trust domain is a Concept or a Role. Domains are drawn from the concept graph 
 
 ### 4.4.1 The general domain
 
-The root Concept `general` stands for "any domain". Integrity and benevolence relations are usually held in the general domain, because honesty and goodwill transfer across subjects much more than competence does. Ability relations in the general domain are discouraged: they are the first step towards a global score. The trust-service accepts them only when evidence genuinely spans many domains, and uses them only as a last-resort fallback with a heavy discount.
+The root Concept `general` stands for "any domain". Integrity and benevolence observations that are not tied to a subject are recorded in `general`: keeping a commitment, crediting someone in conversation, answering a question about oneself truthfully. Integrity observations made in the course of work in a domain are recorded in that domain: a fabricated citation in `learning-science`, a misreported test result in `java`. A person can be scrupulous in one setting and careless in another, and an author who invents data in one field is not thereby shown to invent it everywhere, so the record keeps the two apart. The general record then serves as the prior for every domain (section 4.4.3), because honesty and goodwill transfer across subjects much more than competence does. Ability relations in the general domain are discouraged: they are the first step towards a global score. The trust-service accepts them only when evidence genuinely spans many domains, and uses them only as a last-resort fallback with a heavy discount.
 
 ### 4.4.2 Domain transfer
 
@@ -74,7 +74,34 @@ When the DLA needs trust in trustee X in domain D and holds no relation for that
 
 Transfer factors are policy, and each transferred value is marked as such in its explanation record. Transfer never chains beyond two concept-graph steps. Transferred estimates are used for decisions but not stored as Trust relations, so they cannot accumulate into apparent evidence.
 
+These factors apply to ability. Integrity transfers more readily, and is combined across domains by the rule of section 4.4.3 instead.
+
 **Example.** The DLA trusts Sam in `java`, ability, at `(0.80, 0.05, 0.15)`. Asked to weigh Sam's Claim about Kotlin (a `related` language), it discounts `(0.80, 0.05, 0.15)` by `(0.3, 0, 0.7)`: `b = 0.3·0.80 = 0.24`, `d = 0.3·0.05 = 0.015`, `u = 0 + 0.7 + 0.3·0.15 = 0.745`. Sam's Kotlin Claim is weighed mildly positively and with high uncertainty, which is about right for a Java expert talking about a neighbouring language.
+
+### 4.4.3 Effective integrity
+
+Every integrity observation is recorded once, in the domain where it arose (section 4.4.1). The DLA's effective integrity trust in trustee X in domain D, written `ω_I(X, D)`, combines the whole record, weighting each part by how far it bears on D:
+
+```
+r = r(X, D) + r(X, general) + Σ t(D', D) · r(X, D')     over every other domain D'
+s = s(X, D) + s(X, general) + Σ t(D', D) · s(X, D')
+t(D', D) = 1/2 if D' is within two concept-graph steps of D (broader, narrower or related)
+         = 1/4 otherwise
+```
+
+Each relation's evidence is decayed (Chapter 1, section 1.5.2) before it is weighted. The weighted sum is converted to an opinion with `W = 2`. That opinion is then fused cumulatively with any propagated or attested integrity trust in D, such as a trusted colleague's recommendation or a peer DLA's attestation, under the rules of section 4.6.4. Integrity propagates only through recommender relations in the integrity facet.
+
+Three properties follow:
+
+- **The general record counts in full everywhere**, because it is behaviour not tied to any subject. A source whose integrity evidence is all in `general` has the same effective integrity in every domain.
+- **Domain evidence dominates as it accumulates.** Evidence from other domains is a weighted prior. Integrity is milder in transfer than ability (section 4.4.2) but not free.
+- **Nothing is counted twice.** Each observation sits in exactly one relation, and the weighted sums are computed for the decision, not stored, so transferred evidence cannot accumulate into apparent evidence.
+
+When the DLA holds no integrity evidence about X in any domain and nothing propagated, the effective integrity is unknown, `(0, 0, 1; 0.5)`. For trust-gated learning (section 4.9) it is used as it is, so an unknown source teaches the DLA nothing. For weighing testimony (Chapter 3, section 3.5.1) the policy instead applies a **presumption of good faith**, `(1/2, 0, 1/2)`. This is the same opinion owners typically assign to a newly introduced person. It means that an able person of unknown character is heard at reduced weight rather than ignored, and the explanation record marks the presumption. Documents are treated differently (section 4.5.1).
+
+Social connections enter only explicitly: through recommendations and attestations in the integrity facet, and through vouching (section 4.6.1). Being connected to someone of low integrity is never evidence about a person's own integrity. The DLA draws no inference from association, which would amount to guilt by association and would let a single bad actor taint everyone around them.
+
+**Example.** Ben has credited others' work six times in conversation (integrity, `general`, `r = 6`). In a `java` tutorial Ben once presented output they had not produced (integrity, `java`, one negative outcome, `s = β = 2`). In `java`, `r = 6`, `s = 2`, so `ω_I = (3/5, 1/5, 1/5) ≈ (0.600, 0.200, 0.200)`. In `learning-science`, which is not within two steps of `java`, the `java` incident counts a quarter: `r = 6`, `s = 1/2`, so `ω_I = (12/17, 1/17, 4/17) ≈ (0.706, 0.059, 0.235)`. Had the incident been recorded in `general`, Ben's integrity would be `(0.600, 0.200, 0.200)` in every domain. Weighing a `learning-science` Claim from Ben, whose ability there is `(0.5, 0.1, 0.4)`, gives a gating weight of `6/17 ≈ 0.353` rather than `0.300`.
 
 ## 4.5 Trustee kinds
 
@@ -92,6 +119,15 @@ Trust applies to more than people. The six "dimensions" of trust named in earlie
 ### 4.5.1 Trust in Resources and their authors
 
 A Resource and its authors are separate trustees. Trust in a Resource in domain D is derived from evidence about the Resource itself (its Claims checked against other evidence) and, by propagation, from trust in its authors and publisher. The propagation rule is: author trust contributes to Resource trust as a recommender relation (section 4.6.2), discounted by `(0.7, 0, 0.3)`. Resource evidence feeds back into author trust only through `TrustObserved` events from explicit checks (a Claim from the Resource found wrong is negative ability evidence for the Resource, and weaker negative evidence for its authors).
+
+Integrity of a Resource in D is derived in the same way. There is direct evidence about the Resource itself: a retraction for misconduct, a fabricated or misattributed citation found in it, an erratum that corrects a misstatement. And there is propagation from its authors' and publisher's effective integrity in D, each discounted by `(0.7, 0, 0.3)`. A retraction for misconduct is strong negative integrity evidence for the Resource and, through `TrustObserved` events, for the authors responsible in that domain. How a document's integrity weighs its evidence depends on its `editorial_control` (Chapter 2, section 2.1.5):
+
+- **Reviewed publications** (`peer-reviewed` or `edited`) discount **on doubt only**. The item is discounted by `(1 − d_I, d_I, 0)`, where `d_I` is the disbelief in the Resource's effective integrity in D. This scales the item's belief and disbelief by `1 − d_I` and moves the rest to uncertainty. Evidence of dishonesty, such as a retraction for misconduct or a fabricated citation, bites in full. A reviewed Resource with no integrity evidence against it is weighed by its ability alone, however little is known about its authors.
+- **Unreviewed documents** (`none` or `unknown`) are weighed like their author's testimony: by the full effective integrity of the Resource, which for a document with no record of its own is its authors'. Where nothing is known of the author either, the presumption of good faith of section 4.4.3 applies. A blog post by an unknown author is therefore heard like a stranger's remark.
+
+The asymmetry rests on an **assumption: that peer review and editorial control give a published document a baseline of integrity**, so that the DLA's ignorance of a reviewed document's authors is not in itself a reason to doubt it. Without the assumption, every study would be weighed three times over (integrity, ability, method), and the literature would count far below its worth. Under the full integrity discount, the five primary studies of Volume 8, SCN-07 would not resolve a Gap they plainly answer.
+
+The assumption may prove wrong, in general or for particular venues: review can fail to detect fabrication, and some venues review little. The design keeps it checkable. Retractions, failed replications and fabrications found in reviewed documents are recorded as integrity evidence against the Resource, its authors and its publisher, in the domain. A venue whose papers keep failing accumulates disbelief, which every one of its documents then carries through `d_I`. Whether the baseline is justified, and for which venues, is open question OQ-13 (ADD chapter 14).
 
 ### 4.5.2 Trust in Methods
 
@@ -118,6 +154,8 @@ Direct trust is computed from the trustor's own interaction history with the tru
 | `weight` | Raw weight (default 1). |
 | `cause` | The event that produced the outcome: a corroborated or refuted Claim, an honoured or broken commitment, a credited or uncredited re-share, a checked self-prediction. |
 | `activity` | The Activity in which it arose. |
+
+**Vouching.** When X endorses something as their own judgement and it later proves fabricated, X receives negative integrity evidence in the Claim's domain, with weight `1/2`. Endorsing covers two cases: asserting a Claim without attribution as established, and recommending a source. "Proves fabricated" covers a Claim rejected with an integrity cause (fabrication or misattribution) and a recommended source found to have fabricated. Relaying with accurate attribution is not vouching and carries no penalty: when the attribution is checked, it is positive integrity evidence, as the folksonomological attribution example shows (section 4.3). This is how the ability and integrity of other sources reach X's own integrity: through what X chose to stand behind, never through whom X knows.
 
 The trust-service applies it by accumulation with asymmetric weights (Chapter 1, section 1.5.1): `r += α·weight` for positive, `s += β·weight` for negative, defaults `α = 1`, `β = 2`, after first applying any pending decay (section 1.5.2). It then recomputes the opinion, writes an explanation record and emits `TrustRevised`.
 
@@ -200,9 +238,11 @@ Any update learned from repeated exposure is weighted by trust in its sources (A
 The gating weight for a contribution from source X in domain D is the **belief mass** of the integrity-discounted ability trust:
 
 ```
-ω_gate = ω_DLA→X(integrity, general) ⊗ ω_DLA→X(ability, D)
+ω_gate = ω_I(X, D) ⊗ ω_DLA→X(ability, D)
 g(X, D) = b(ω_gate)
 ```
+
+where `ω_I(X, D)` is the effective integrity of section 4.4.3, without the presumption of good faith. For a source whose integrity record is all in `general`, `ω_I(X, D)` is simply the general relation.
 
 Belief mass, not projected probability, is used deliberately. An unknown source has opinions `(0, 0, 1; 0.5)` in both facets, so `ω_gate = (0, 0, 1)` and `g = 0`: a source with no history contributes nothing to learned updates until it has earned some committed positive evidence, however many times it repeats itself. Projected probability would give the same unknown source `0.5`, which would let a flood of new accounts outweigh a few established ones. A long-standing, reliable source with integrity `(0.90, 0.02, 0.08)` and ability `(0.80, 0.05, 0.15)` gets `g = 0.72`. Its contributions are recorded in full either way: gating limits what the DLA *learns* from a contribution, not whether the contribution is recorded and attributed.
 

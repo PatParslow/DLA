@@ -282,7 +282,7 @@ The example also shows the representation choice paying off for the learner mode
 
 ## 4.4 The confidence algorithm: Ontology chapter 3
 
-Ontology chapter 3, section 3.5.2 computes confidence in the Claim "Spaced practice improves retention compared with massed practice" from four Evidence items, two of which (the review article R1 and the blog post R2 that cites it) share an independence group. The program below follows the seven steps of section 3.5.1 literally: base opinion per item, discount by source trust, discount by method trust, averaging fusion within the group, cumulative fusion across groups, quantisation, and the belief policy of section 3.3.2. It then continues with the investigation of Ontology chapter 5, section 5.5.4.
+Ontology chapter 3, section 3.5.2 computes confidence in the Claim "Spaced practice improves retention compared with massed practice" from four Evidence items, two of which (the review article R1 and the blog post R2 that cites it) share an independence group. The program below follows the seven steps of section 3.5.1 literally: base opinion per item, discount by source trust (ability discounted by integrity: in full for testimony and the unreviewed blog post, on doubt only for the peer-reviewed R1; ADR-021), discount by method trust, averaging fusion within the group, cumulative fusion across groups, quantisation, and the belief policy of section 3.3.2. It then continues with the investigation of Ontology chapter 5, section 5.5.4.
 
 ```patlang
 include "sl.patlang"
@@ -295,6 +295,17 @@ make a function called item_opinion takes direction, raw returns o
     return sl_from_evidence(0, raw, 2, 1/2)
   end
   return sl_from_evidence(raw / 2, raw / 2, 2, 1/2)
+end
+
+# Source trust (Ontology 3.5.1, step 3; ADR-021): ability discounted by
+# integrity. Testimony and unreviewed documents take the full effective
+# integrity; a reviewed publication discounts on doubt only, by (1 - d, d, 0).
+make a function called source_trust takes integrity, ability, reviewed returns o
+  if reviewed then
+    let doubt = [1 - integrity[1], integrity[1], 0, integrity[3]]
+    return sl_discount(doubt, ability)
+  end
+  return sl_discount(integrity, ability)
 end
 
 make a function called item_strength takes direction, raw, source_trust, method_trust returns o
@@ -310,11 +321,23 @@ let sam = sl_opinion(70/100, 5/100, 25/100, half)
 let eli = sl_opinion(20/100, 10/100, 70/100, half)
 let litrev = sl_opinion(80/100, 5/100, 15/100, half)
 let testimony = sl_opinion(60/100, 10/100, 30/100, half)
+# integrity in learning-science: none recorded against R1 (peer-reviewed);
+# R2's author unknown (presumption of good faith); Sam's and Eli's general records
+let no_record = sl_opinion(0, 0, 1, half)
+let good_faith = sl_opinion(1/2, 0, 1/2, half)
+let sam_int = sl_opinion(90/100, 2/100, 8/100, half)
+let eli_int = sl_opinion(60/100, 5/100, 35/100, half)
 
-let e1 = item_strength("supports", 1, r1, litrev)
-let e2 = item_strength("supports", 1, r2, litrev)
-let e3 = item_strength("supports", 1, sam, testimony)
-let e4 = item_strength("refutes", 1, eli, testimony)
+let t1 = source_trust(no_record, r1, true)
+let t2 = source_trust(good_faith, r2, false)
+let t3 = source_trust(sam_int, sam, false)
+let t4 = source_trust(eli_int, eli, false)
+print("source trust R1 " + sl_show(t1) + "  R2 " + sl_show(t2))
+print("source trust Sam " + sl_show(t3) + "  Eli " + sl_show(t4))
+let e1 = item_strength("supports", 1, t1, litrev)
+let e2 = item_strength("supports", 1, t2, litrev)
+let e3 = item_strength("supports", 1, t3, testimony)
+let e4 = item_strength("refutes", 1, t4, testimony)
 print("e1 " + sl_show(e1) + "   exact " + e1[0] + ", " + e1[1] + ", " + e1[2])
 print("e2 " + sl_show(e2))
 print("e3 " + sl_show(e3))
@@ -353,7 +376,7 @@ let total_r = stored[0]
 let total_s = stored[1]
 let k = 0
 while k < 5 do
-  let item = item_strength("supports", 3, r1, litrev)
+  let item = item_strength("supports", 3, t1, litrev)
   let ev = sl_to_evidence(item, 2)
   let total_r = total_r + ev[0]
   let total_s = total_s + ev[1]
@@ -371,34 +394,36 @@ print("belief position: " + pos2)
 Output:
 
 ```
+source trust R1 (0.850, 0.050, 0.100; 0.500)  R2 (0.150, 0.100, 0.750; 0.500)
+source trust Sam (0.630, 0.045, 0.325; 0.500)  Eli (0.120, 0.060, 0.820; 0.500)
 e1 (0.227, 0.000, 0.773; 0.500)   exact 17/75, 0, 58/75
-e2 (0.080, 0.000, 0.920; 0.500)
-e3 (0.140, 0.000, 0.860; 0.500)
-e4 (0.000, 0.040, 0.960; 0.500)
-{e1,e2} averaged (0.160, 0.000, 0.840; 0.500)
-evidence {e1,e2} r=0.380 s=0.000
-evidence {e3}    r=0.326 s=0.000
-evidence {e4}    r=0.000 s=0.083
-confidence (0.253, 0.030, 0.717; 0.500)
-exact b = 242862/959887
-stored weights r=705641/1000000 s=83333/1000000
-recomputed from stored (0.253, 0.030, 0.717; 0.500)
+e2 (0.040, 0.000, 0.960; 0.500)
+e3 (0.126, 0.000, 0.874; 0.500)
+e4 (0.000, 0.024, 0.976; 0.500)
+{e1,e2} averaged (0.143, 0.000, 0.857; 0.500)
+evidence {e1,e2} r=0.335 s=0.000
+evidence {e3}    r=0.288 s=0.000
+evidence {e4}    r=0.000 s=0.049
+confidence (0.233, 0.018, 0.748; 0.500)
+exact b = 11560537/49579537
+stored weights r=6231/10000 s=2459/50000
+recomputed from stored (0.233, 0.018, 0.748; 0.500)
 belief position: suspend
-after investigation (0.785, 0.009, 0.207; 0.500)
+after investigation (0.786, 0.005, 0.209; 0.500)
 belief position: accept
 ```
 
 ### 4.4.1 Agreement with the ontology
 
-Each intermediate value agrees with Ontology chapter 3, section 3.5.2 to the three decimal places shown there: e1 after source and method discounting `(0.227, 0, 0.773)`; e2 `(0.080, 0, 0.920)`; e3 `(0.140, 0, 0.860)`; e4 `(0, 0.040, 0.960)`; the averaged group `(0.160, 0, 0.840)`; evidence weights `0.380`, `0.326` and `0.083`; and the final confidence `(0.253, 0.030, 0.717)`. The belief policy leaves the DLA's Belief at `suspend`, as the ontology says.
+Each intermediate value agrees with Ontology chapter 3, section 3.5.2 to the three decimal places shown there: the source trusts `(0.850, 0.050, 0.100)`, `(0.150, 0.100, 0.750)`, `(0.630, 0.045, 0.325)` and `(0.120, 0.060, 0.820)`; e1 after source and method discounting `(0.227, 0, 0.773)`; e2 `(0.040, 0, 0.960)`; e3 `(0.126, 0, 0.874)`; e4 `(0, 0.024, 0.976)`; the averaged group `(0.143, 0, 0.857)`; evidence weights `0.335`, `0.288` and `0.049`; and the final confidence `(0.233, 0.018, 0.748)`. A reviewed document's doubt-only discount `(1 − d, d, 0)` is an argument to the discount operator, never a stored opinion, so it does not offend the rule that stored opinions keep `u > 0`. The belief policy leaves the DLA's Belief at `suspend`, as the ontology says.
 
 Step 6 of the algorithm ("include the prior") contributes no separate arithmetic in this implementation: the prior is already present as the `W = 2` term in `sl_from_evidence` and the base rate `a = 1/2` carried through every operator. A predicate with a different base rate (rare events) passes that base rate into `item_opinion`; the fusion functions keep the first input's base rate, which is correct when all inputs share it, as they do for items bearing on one Claim. The certainty-weighted base-rate combination of Ontology chapter 1, section 1.5.4 is needed only when fusing opinions with different base rates, which the confidence algorithm never does; the trust-service's fusion of a direct with a propagated relation uses the same base rate on both sides by policy.
 
-The investigation figures of Ontology chapter 5, section 5.5.4 ("raising confidence to roughly `(0.78, 0.01, 0.21)`") are reproduced as `(0.785, 0.009, 0.207)`. The ontology does not state the source and method trust used for the five new items. The program assumes each primary study is trusted like R1 (`(0.85, 0.05, 0.10)`, ability in `learning-science`) and obtained by literature review (`(0.80, 0.05, 0.15)`), each in its own independence group because the experiments are independent. With those assumptions the result rounds to the ontology's figures, and the Belief moves to `accept` because `b ≥ 0.7` and `u ≤ 0.25`. Volume 8, SCN-07 fixes the trust values event by event; if it uses different ones, the result will differ slightly while keeping the same character.
+The investigation figures of Ontology chapter 5, section 5.5.4 ("raising confidence to roughly `(0.79, 0.01, 0.21)`") are reproduced as `(0.786, 0.005, 0.209)`. The ontology does not state the source and method trust used for the five new items. The program assumes each primary study is a peer-reviewed publication trusted like R1 (`(0.85, 0.05, 0.10)`, ability in `learning-science`, no integrity evidence against it) and obtained by literature review (`(0.80, 0.05, 0.15)`), each in its own independence group because the experiments are independent. With those assumptions the result rounds to the ontology's figures, and the Belief moves to `accept` because `b ≥ 0.7` and `u ≤ 0.25`. Volume 8, SCN-07 fixes the trust values event by event; if it uses different ones, the result will differ slightly while keeping the same character.
 
 ### 4.4.2 What quantisation does to the stored value
 
-The exact confidence belief is `242862/959887`. Its evidence weights quantise to `r = 705641/1000000` and `s = 83333/1000000`, which is what the model-service stores in the Claim's projection and in the `ConfidenceUpdated` payload. Recomputing the opinion from the stored weights gives the same three-decimal display. Quantisation changes the opinion by less than one part in a million of a unit of evidence, far below any threshold the DLA decides on, and makes every later operation start from a fraction with a denominator of at most one million.
+The exact confidence belief is `11560537/49579537`. Its evidence weights, exactly `r = 189517/304152` and `s = 3/61`, quantise to `r = 6231/10000` and `s = 2459/50000`, which is what the model-service stores in the Claim's projection and in the `ConfidenceUpdated` payload. Recomputing the opinion from the stored weights gives the same three-decimal display. Quantisation changes the opinion by less than one part in a million of a unit of evidence, far below any threshold the DLA decides on, and makes every later operation start from a fraction with a denominator of at most one million.
 
 The order of operations matters for determinism, and the services fix it. The confidence algorithm computes exactly from current inputs, then quantises once at the end of step 7. It does not quantise intermediate discounted opinions, because they are not stored. Decay, by contrast, is applied to stored weights and quantised after every application (section 4.6). Both rules are deterministic, so a replay reproduces them exactly; what matters is that every implementation of the model-service applies them in the same order, which is why they are written into the apply functions and recorded with the policy version in each explanation record.
 
@@ -598,8 +623,8 @@ The operators are constant-time on bounded inputs, because quantisation bounds e
 | Ben, 4 right 1 wrong | 1.4.2 | `4/7, 1/7, 2/7`, `P = 5/7` | exact |
 | Ben, 20 right 5 wrong | 1.4.2 | `20/27, 5/27, 2/27`, `P = 7/9` | exact |
 | Discount Rowan | 1.5.3 | `(14/25, 2/25, 9/25)` = `(0.56, 0.08, 0.36)` | exact |
-| Spaced-practice confidence | 3.5.2 | `(0.253, 0.030, 0.717)`, Belief `suspend` | to three places at every step |
-| After the investigation | 5.5.4 | `(0.785, 0.009, 0.207)`, Belief `accept` | rounds to "roughly (0.78, 0.01, 0.21)" under the stated trust assumptions |
+| Spaced-practice confidence | 3.5.2 | `(0.233, 0.018, 0.748)`, Belief `suspend` | to three places at every step |
+| After the investigation | 5.5.4 | `(0.786, 0.005, 0.209)`, Belief `accept` | rounds to "roughly (0.79, 0.01, 0.21)" under the stated trust assumptions |
 | Sam on Kotlin | 4.4.2 | `(0.240, 0.015, 0.745)` | exact |
 | `dla.ben-01`, β = 2 and β = 1 | 4.6.1 | `(2/3, 1/6, 1/6)`; `(0.727, 0.091, 0.182)` | exact / three places |
 | Dara by propagation | 4.6.3 | `(20/31, 2/31, 9/31)` = `(0.645, 0.065, 0.290)` | exact |

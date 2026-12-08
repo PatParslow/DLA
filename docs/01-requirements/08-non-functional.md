@@ -386,7 +386,7 @@ Feature: DLA-PER Performance, capacity, scaling and quality attributes
   Scenario: Reply latency is unaffected by a heavy background queue
     Given "500" background extraction items are queued
     When "Ama" holds a "30"-minute conversation
-    Then her reply latency at the 95th percentile is within "10" percent of the latency with an empty queue
+    Then their reply latency at the 95th percentile is within "10" percent of the latency with an empty queue
 ```
 
 ## 8.3 Quality attributes and where they are specified

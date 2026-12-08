@@ -10,6 +10,17 @@ make a function called item_opinion takes direction, raw returns o
   return sl_from_evidence(raw / 2, raw / 2, 2, 1/2)
 end
 
+# Source trust (Ontology 3.5.1, step 3; ADR-021): ability discounted by
+# integrity. Testimony and unreviewed documents take the full effective
+# integrity; a reviewed publication discounts on doubt only, by (1 - d, d, 0).
+make a function called source_trust takes integrity, ability, reviewed returns o
+  if reviewed then
+    let doubt = [1 - integrity[1], integrity[1], 0, integrity[3]]
+    return sl_discount(doubt, ability)
+  end
+  return sl_discount(integrity, ability)
+end
+
 make a function called item_strength takes direction, raw, source_trust, method_trust returns o
   let base = item_opinion(direction, raw)
   let by_source = sl_discount(source_trust, base)
@@ -23,11 +34,23 @@ let sam = sl_opinion(70/100, 5/100, 25/100, half)
 let eli = sl_opinion(20/100, 10/100, 70/100, half)
 let litrev = sl_opinion(80/100, 5/100, 15/100, half)
 let testimony = sl_opinion(60/100, 10/100, 30/100, half)
+# integrity in learning-science: none recorded against R1 (peer-reviewed);
+# R2's author unknown (presumption of good faith); Sam's and Eli's general records
+let no_record = sl_opinion(0, 0, 1, half)
+let good_faith = sl_opinion(1/2, 0, 1/2, half)
+let sam_int = sl_opinion(90/100, 2/100, 8/100, half)
+let eli_int = sl_opinion(60/100, 5/100, 35/100, half)
 
-let e1 = item_strength("supports", 1, r1, litrev)
-let e2 = item_strength("supports", 1, r2, litrev)
-let e3 = item_strength("supports", 1, sam, testimony)
-let e4 = item_strength("refutes", 1, eli, testimony)
+let t1 = source_trust(no_record, r1, true)
+let t2 = source_trust(good_faith, r2, false)
+let t3 = source_trust(sam_int, sam, false)
+let t4 = source_trust(eli_int, eli, false)
+print("source trust R1 " + sl_show(t1) + "  R2 " + sl_show(t2))
+print("source trust Sam " + sl_show(t3) + "  Eli " + sl_show(t4))
+let e1 = item_strength("supports", 1, t1, litrev)
+let e2 = item_strength("supports", 1, t2, litrev)
+let e3 = item_strength("supports", 1, t3, testimony)
+let e4 = item_strength("refutes", 1, t4, testimony)
 print("e1 " + sl_show(e1) + "   exact " + e1[0] + ", " + e1[1] + ", " + e1[2])
 print("e2 " + sl_show(e2))
 print("e3 " + sl_show(e3))
@@ -66,7 +89,7 @@ let total_r = stored[0]
 let total_s = stored[1]
 let k = 0
 while k < 5 do
-  let item = item_strength("supports", 3, r1, litrev)
+  let item = item_strength("supports", 3, t1, litrev)
   let ev = sl_to_evidence(item, 2)
   let total_r = total_r + ev[0]
   let total_s = total_s + ev[1]

@@ -468,24 +468,26 @@
   "kind": "check",
   "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
   "doc_output_lines": [
-   373
+   396
   ],
   "expected": [
    [
+    "source trust R1 (0.850, 0.050, 0.100; 0.500)  R2 (0.150, 0.100, 0.750; 0.500)",
+    "source trust Sam (0.630, 0.045, 0.325; 0.500)  Eli (0.120, 0.060, 0.820; 0.500)",
     "e1 (0.227, 0.000, 0.773; 0.500)   exact 17/75, 0, 58/75",
-    "e2 (0.080, 0.000, 0.920; 0.500)",
-    "e3 (0.140, 0.000, 0.860; 0.500)",
-    "e4 (0.000, 0.040, 0.960; 0.500)",
-    "{e1,e2} averaged (0.160, 0.000, 0.840; 0.500)",
-    "evidence {e1,e2} r=0.380 s=0.000",
-    "evidence {e3}    r=0.326 s=0.000",
-    "evidence {e4}    r=0.000 s=0.083",
-    "confidence (0.253, 0.030, 0.717; 0.500)",
-    "exact b = 242862/959887",
-    "stored weights r=705641/1000000 s=83333/1000000",
-    "recomputed from stored (0.253, 0.030, 0.717; 0.500)",
+    "e2 (0.040, 0.000, 0.960; 0.500)",
+    "e3 (0.126, 0.000, 0.874; 0.500)",
+    "e4 (0.000, 0.024, 0.976; 0.500)",
+    "{e1,e2} averaged (0.143, 0.000, 0.857; 0.500)",
+    "evidence {e1,e2} r=0.335 s=0.000",
+    "evidence {e3}    r=0.288 s=0.000",
+    "evidence {e4}    r=0.000 s=0.049",
+    "confidence (0.233, 0.018, 0.748; 0.500)",
+    "exact b = 11560537/49579537",
+    "stored weights r=6231/10000 s=2459/50000",
+    "recomputed from stored (0.233, 0.018, 0.748; 0.500)",
     "belief position: suspend",
-    "after investigation (0.785, 0.009, 0.207; 0.500)",
+    "after investigation (0.786, 0.005, 0.209; 0.500)",
     "belief position: accept"
    ]
   ]
@@ -495,7 +497,7 @@
   "kind": "check",
   "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
   "doc_output_lines": [
-   451
+   476
   ],
   "expected": [
    [
@@ -517,7 +519,7 @@
   "kind": "check",
   "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
   "doc_output_lines": [
-   507
+   532
   ],
   "expected": [
    [
@@ -532,7 +534,7 @@
   "kind": "slow",
   "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
   "doc_output_lines": [
-   564
+   589
   ],
   "expected": [
    [

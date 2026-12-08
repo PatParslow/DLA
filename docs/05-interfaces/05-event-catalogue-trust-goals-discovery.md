@@ -93,7 +93,7 @@ One outcome bearing on one trust key (Ontology chapter 4, section 4.6.1). Trust 
 | `outcome` | `positive` \| `negative` | R | |
 | `weight` | Rational | R | Raw weight before α or β (default `"1/1"`; 2 for fabrication). |
 | `cause` | ElementRef<event> | R | The event that produced the outcome. |
-| `cause_kind` | `claim-fate` \| `evidence-integrity` \| `evidence-reference-fidelity` \| `attribution` \| `commitment` \| `method-outcome` \| `self-prediction` \| `attestation-outcome` \| `grant-respect` | R | Which rule of ADD chapter 7, Table 7.4.2 (extended by Volume 7, chapter 2, section 2.6.3) produced it. |
+| `cause_kind` | `claim-fate` \| `evidence-integrity` \| `evidence-reference-fidelity` \| `attribution` \| `commitment` \| `method-outcome` \| `self-prediction` \| `attestation-outcome` \| `grant-respect` \| `vouched-fabrication` | R | Which rule of ADD chapter 7, Table 7.4.2 (extended by Volume 7, chapter 2, section 2.6.3) produced it. |
 | `activity` | ElementRef<activity> | N | |
 
 **EVT-TGD-05.** Each producer MUST emit `TrustObserved` only under the rules it owns: the model-service for corroboration and evidence integrity; the reflection-service for contradiction outcomes and self-prediction checks; the discovery-service for method outcomes; the community-service and interaction-service for attribution and commitments; the federation-gateway for peer claim fate, reference fidelity, attestation outcomes and grant respect. One cause MUST NOT yield two `TrustObserved` for the same key (the de-duplication that keeps an outcome from counting twice).
@@ -465,7 +465,7 @@ Example (committed as seq 20326):
 
 **Causation.** The extraction or request.
 
-Example (committed as seq 20690): Ama says she wants to be confident with interfaces before reading week.
+Example (committed as seq 20690): Ama says they want to be confident with interfaces before reading week.
 
 ```json
 {
@@ -483,7 +483,7 @@ Example (committed as seq 20690): Ama says she wants to be confident with interf
     "parent": "dla.pat-01/goal/0000017650",
     "priority": "7/10",
     "statement": "Ama can explain when to use an interface rather than an abstract class, before reading week.",
-    "success_criteria": {"confirmation_by": "dla.pat-01/person/0000000214", "text": "Ama explains the difference correctly and says she feels confident with it."}
+    "success_criteria": {"confirmation_by": "dla.pat-01/person/0000000214", "text": "Ama explains the difference correctly and says they feel confident with it."}
   },
   "producer": {"instance": "pg-1", "service": "perception-gateway"},
   "producer_event_key": "perception-gateway/pg-1.e1/000000012402",
@@ -561,7 +561,7 @@ Example (committed as seq 20693):
     "review_at": 1794258000000,
     "state": "adopted",
     "statement": "Ama can explain when to use an interface rather than an abstract class, before reading week.",
-    "success_criteria": {"confirmation_by": "dla.pat-01/person/0000000214", "text": "Ama explains the difference correctly and says she feels confident with it."},
+    "success_criteria": {"confirmation_by": "dla.pat-01/person/0000000214", "text": "Ama explains the difference correctly and says they feel confident with it."},
     "values_check": {}
   },
   "producer": {"instance": "gs-1", "service": "goal-service"},

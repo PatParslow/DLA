@@ -128,7 +128,7 @@ The Activity example in Ontology chapter 2, section 2.3.3 (`correlation_id` `act
 
 **EVT-ENV-12.** `subjects` MUST include every element the event creates (as a placeholder), every element whose state the event changes, every person the payload identifies as claimant, holder, speaker, source, owner or participant, and the target element of a proposal. It MAY include other referenced elements. It MUST NOT exceed 64 entries; an event concerning more elements (a retention job covering 3,000 Claims) MUST carry them in a payload list or a blob (section 1.10) and name only the job's principal subjects.
 
-Including persons whenever they are identified is not optional: if a payload names Ama as holder and `subjects` omits her, the erasure of Ama's data would miss the event. The sequencer checks a subset of this rule mechanically (every person reference in a payload field the schema marks `subject: true` must appear in `subjects`) and rejects violations with reason `subject_missing`.
+Including persons whenever they are identified is not optional: if a payload names Ama as holder and `subjects` omits Ama, the erasure of Ama's data would miss the event. The sequencer checks a subset of this rule mechanically (every person reference in a payload field the schema marks `subject: true` must appear in `subjects`) and rejects violations with reason `subject_missing`.
 
 ## 1.5 Referring to elements that do not exist yet
 

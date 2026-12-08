@@ -4,7 +4,12 @@ print("Ont 1.4.2 Ben", fmt(from_counts(4,1)), float(P(from_counts(4,1))), fmt(fr
 print("Ont 1.5.3 Rowan", fmt(discount(op(.8,.05,.15), op(.7,.1,.2))))
 # 3.5.2
 r1=op(.85,.05,.10); r2=op(.3,.2,.5); sam=op(.7,.05,.25); eli=op(.2,.1,.7); lit=op(.8,.05,.15); tes=op(.6,.1,.3)
-e1=item("supports",1,r1,lit); e2=item("supports",1,r2,lit); e3=item("supports",1,sam,tes); e4=item("refutes",1,eli,tes)
+# ADR-021: R1 peer-reviewed, no doubt; R2 unreviewed, unknown author (good faith);
+# Sam and Eli testimony discounted by their general integrity records
+e1=item("supports",1,r1,lit); e2=item("supports",1,discount(op(.5,0,.5),r2),lit)
+e3=item("supports",1,discount(op(.9,.02,.08),sam),tes); e4=item("refutes",1,discount(op(.6,.05,.35),eli),tes)
+# 4.4.3 effective integrity: Ben, general r=6; java s=2 (one negative); learning-science sees java at 1/4
+print("4.4.3 Ben java", fx(from_counts(6,2)), "learning-science", fx(from_counts(6,F(1,2))), "gate", gate(from_counts(6,F(1,2)),op(.5,.1,.4)))
 print("3.5.2", fmt(e1),fmt(e2),fmt(e3),fmt(e4), fmt(averaging(e1,e2)), fmt(cumulative(averaging(e1,e2),e3,e4)))
 # 4.4.2 Sam Kotlin
 print("4.4.2", fmt(discount(op(.3,0,.7), op(.8,.05,.15))))

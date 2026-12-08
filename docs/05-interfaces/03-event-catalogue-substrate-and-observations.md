@@ -1024,7 +1024,7 @@ Example (committed as seq 20530): the interaction-service has delivered the ques
 
 **Causation.** `cause`.
 
-Example (committed as seq 20545): Ama's sub-goal on recursion is satisfied, so the probe exercise scheduled for her is cancelled (ADD chapter 6, Figure 6.2).
+Example (committed as seq 20545): Ama's sub-goal on recursion is satisfied, so the probe exercise scheduled for Ama is cancelled (ADD chapter 6, Figure 6.2).
 
 ```json
 {
@@ -1143,7 +1143,7 @@ The distinction keeps ownership intact. An observation can say what was observed
 
 **Causation.** None for a turn arriving from outside.
 
-Example (committed as seq 20702): Ama asks about interfaces in her own tutorial session.
+Example (committed as seq 20702): Ama asks about interfaces in their own tutorial session.
 
 ```json
 {
@@ -1299,6 +1299,7 @@ Example (committed as seq 20526): the reply to Ben's question of chapter 1, sect
 | `authors` | {ElementRef<person\|organisation>} | O | Known authors, already resolved. |
 | `author_mentions` | [string] | O | Author names not yet resolved; the perception-gateway publishes `PersonProposed` or relies on an existing Organisation for each. |
 | `published_at` | integer | O | Publication date as stated by the source. |
+| `editorial_control` | `peer-reviewed` \| `edited` \| `none` \| `unknown` | O | The review the Resource passed before publication, as its metadata states (Ontology chapter 2, section 2.1.5). Absent means `unknown`. It decides how the Resource's integrity weighs its evidence (Ontology chapter 4, section 4.5.1). |
 | `licence` | Licence | R | `{"quotation": "permitted" \| "restricted" \| "unknown", "note": string (O)}`: governs whether excerpt text may be stored (EVT-TYP-13). |
 | `previous_hash` | string | O | For a re-retrieval, the content hash of the previous retrieval. |
 

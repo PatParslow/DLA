@@ -155,7 +155,7 @@ Example (committed as seq 20538): the probe exercise on recursion of ADD chapter
 }
 ```
 
-`claim/0000016022` is "Ama understands recursion"; `method/0000000623` is `probe-learner`; event 20535 is Ama's observed answer. Ama is in `subjects` because the Claim is about her, which makes the event personal.
+`claim/0000016022` is "Ama understands recursion"; `method/0000000623` is `probe-learner`; event 20535 is Ama's observed answer. Ama is in `subjects` because the Claim is about Ama, which makes the event personal.
 
 ### 4.2.3 `StanceProposed`
 
@@ -1224,7 +1224,7 @@ Example (committed as seq 20708), accepting seq 20706 once the pending key resol
 
 **Causation.** The proposal, contest or review.
 
-Example (committed as seq 20850): two weeks later Ben explains aliasing correctly to Chen in the forum, and states that a copy needs `clone()` or a copy constructor; his Stance on the copy-on-assignment Claim (`stance/0000020523`, chapter 1) becomes reject.
+Example (committed as seq 20850): two weeks later Ben explains aliasing correctly to Chen in the forum, and states that a copy needs `clone()` or a copy constructor; their Stance on the copy-on-assignment Claim (`stance/0000020523`, chapter 1) becomes reject.
 
 ```json
 {
@@ -1460,7 +1460,7 @@ Example (committed as seq 20772), confirming seq 20770:
 
 **Causation.** The evidence or decision that settled it.
 
-Example (committed as seq 20860): Ama revises her Stance after the next tutorial; the reflection-service resolves the Contradiction in favour of the Java 8 Claim. Ama's Claim is not retired (Ama did assert it, and it records her earlier view); only the DLA's Belief rejects it.
+Example (committed as seq 20860): Ama revises their Stance after the next tutorial; the reflection-service resolves the Contradiction in favour of the Java 8 Claim. Ama's Claim is not retired (Ama did assert it, and it records their earlier view); only the DLA's Belief rejects it.
 
 ```json
 {

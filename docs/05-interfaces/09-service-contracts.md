@@ -260,7 +260,7 @@ The `as_of` discipline is what makes synchronous reads compatible with an event-
 
 | Query | Parameters | Result |
 |-------|------------|--------|
-| `trust` | `trustor`, `trustee`, `domain`, `facet`, `purpose` | `{"opinion": Opinion, "derivation": "direct" \| "propagated" \| "transferred" \| "fused" \| "default", "explanation": ExplanationRecord}` (ADD chapter 7, section 7.4.5). |
+| `trust` | `trustor`, `trustee`, `domain`, `facet`, `purpose` | `{"opinion": Opinion, "derivation": "direct" \| "propagated" \| "transferred" \| "fused" \| "effective" \| "default", "explanation": ExplanationRecord}` (ADD chapter 7, section 7.4.5). For `facet: integrity` the opinion is the effective integrity (ADR-021); with no integrity evidence, `purpose: weigh-evidence` gives the presumption `(1/2, 0, 1/2)` and `purpose: gate` gives `(0, 0, 1)`. |
 | `gating_weight` | `source`, `domain` | `{"g": Rational, "gate_opinion": Opinion, "explanation"}` (Ontology chapter 4, section 4.9). |
 | `relations` | `trustee` or `trustor`, `domain` (O) | The relations stored. |
 

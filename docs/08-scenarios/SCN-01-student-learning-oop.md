@@ -55,7 +55,7 @@ The policy-service records the consent. The identity-service then sets Ama's `co
 | 9609 | `TrustAssigned` | trust-service | `derivation: assigned`, `evidence: {r: 3, s: 0, W: 2}` | 9608 |
 | 9610 | `TrustAssignmentProposed`, then 9611 `TrustAssigned` | interaction-service, trust-service | integrity, `general`, `(1/2, 0, 1/2)` | 9604 |
 
-The bootstrapping conversation then records Ama's own account as testimony, so the learner model starts from what Ama says rather than from inference (ADD chapter 9, section 9.1, step 5). Ama says: "I want to pass OOP with a good mark. I like making small games." Extraction runs through the model broker under `extract-claims@3` on the local model. The goal-service records Ama's goal as Ama's own, and adopts it after the values check (the goal is consistent with "support the learner's own development"). The model-service records the interest Claim; its evidence is Ama's testimony with the ×1.5 self-report modifier for interests (Ontology chapter 3, section 3.4.3), discounted by the assigned self-report trust `(3/5, 0, 2/5)` and the testimony method `(0.6, 0.1, 0.3)`, giving `(0.154, 0, 0.846)`: some evidence, much uncertainty, which is right for one sentence on the first day.
+The bootstrapping conversation then records Ama's own account as testimony, so the learner model starts from what Ama says rather than from inference (ADD chapter 9, section 9.1, step 5). Ama says: "I want to pass OOP with a good mark. I like making small games." Extraction runs through the model broker under `extract-claims@3` on the local model. The goal-service records Ama's goal as Ama's own, and adopts it after the values check (the goal is consistent with "support the learner's own development"). The model-service records the interest Claim; its evidence is Ama's testimony with the ×1.5 self-report modifier for interests (Ontology chapter 3, section 3.4.3), discounted by the assigned self-report trust `(3/5, 0, 2/5)`, which is itself discounted by Ama's assigned integrity `(1/2, 0, 1/2)` (Ontology chapter 4, section 4.4.3), and by the testimony method `(0.6, 0.1, 0.3)`, giving `(0.077, 0, 0.923)`: some evidence, much uncertainty, which is right for one sentence on the first day.
 
 | Seq | Event type | Producer | Key payload fields | Causation |
 |-----|-----------|----------|--------------------|-----------|
@@ -64,7 +64,7 @@ The bootstrapping conversation then records Ama's own account as testimony, so t
 | 9617 | `GoalProposed` | perception-gateway | `owner: Ama`, `statement: "Pass CS1OOP with a good mark"`, `horizon: 2027-05-24` | 9616 |
 | 9618 | `ClaimProposed` | perception-gateway | `proposition: interested_in(Ama, game-development)`, `claimant: Ama`, `modality: assertion` | 9616 |
 | 9620 | `GoalAdopted` | goal-service | `goal: @self` (G0), `adopted_by_dla: true`, `values_check: passed`, `effective_priority: 4/5` | 9617 |
-| 9621 | `ClaimRecorded` | model-service | `classification: operational`, `confidence: (0.154, 0, 0.846)`, `explanation` | 9618 |
+| 9621 | `ClaimRecorded` | model-service | `classification: operational`, `confidence: (0.077, 0, 0.923)`, `explanation` | 9618 |
 | 9624–9629 | `GoalProposed` ×3, `GoalAdopted` ×3 | identity-service, goal-service | sub-goals from LO2 (G1), LO3 (G2) and recursion (G3), `parent: G0` | 9620 |
 
 G1's desired state is `understands(Ama, object reference semantics) with b ≥ 0.7, u ≤ 0.25`; G2's is the same condition on `interfaces`. On G2's adoption the discovery-service finds that polymorphism, a prerequisite of interfaces, has no competence evidence for Ama and raises a `learner-prerequisite` Gap; it is accepted for now (`GapAccepted`, reason "no evidence yet; reconsider after week 6") because no probe should be sent in a learner's first fortnight.
@@ -189,20 +189,20 @@ The divergence between Belief and goal is not a defect. The Belief governs what 
 
 Ama's competence Claim for `interfaces` (`understands(Ama, interfaces)`) has three kinds of evidence by January: a live explanation in a tutorial on 26 November (supports, ×1.5, `(0.204, 0, 0.796)`), and an open-book coursework quiz on 11 December with two wrong answers and one right, each weighted ×0.5 for open-book conditions, each `(0.156, 0, 0.844)` or its refuting mirror. On 12 January, after decay, confidence is `(0.215, 0.188, 0.597)`: mixed evidence, P = 0.514. The open learner model's "things to work on" lists interfaces.
 
-Ama contests: "I understand interfaces. I rushed that quiz because it was due the same day as the lab." The interaction-service records `LearnerModelContested`. The identity-service converts the statement into testimony Evidence supporting the competence Claim, weighted as self-report for competence (×0.5), discounted by the assigned self-report trust and the testimony method: `(0.072, 0, 0.928)`. Confidence becomes `(0.250, 0.180, 0.571)`. The evidence remains mixed, so the identity-service proposes a probe, as ADD chapter 9, section 9.3.3 requires, and the interaction-service offers it: "Your view counts, and I've added it. The quiz evidence still points the other way, so my picture is mixed. Would you like to try three short interface exercises to settle it? You can say no." Ama accepts.
+Ama contests: "I understand interfaces. I rushed that quiz because it was due the same day as the lab." The interaction-service records `LearnerModelContested`. The identity-service converts the statement into testimony Evidence supporting the competence Claim, weighted as self-report for competence (×0.5), discounted by the assigned self-report trust, Ama's integrity and the testimony method: `(0.036, 0, 0.964)`. Confidence becomes `(0.232, 0.184, 0.584)`. The evidence remains mixed, so the identity-service proposes a probe, as ADD chapter 9, section 9.3.3 requires, and the interaction-service offers it: "Your view counts, and I've added it. The quiz evidence still points the other way, so my picture is mixed. Would you like to try three short interface exercises to settle it? You can say no." Ama accepts.
 
 | Seq | Event type | Producer | Key payload fields | Causation |
 |-----|-----------|----------|--------------------|-----------|
 | 33871 | `LearnerModelContested` | interaction-service | `learner: Ama`, `element: claim/0000023412`, `contest_kind: competence`, `statement` | none |
 | 33872 | `EvidenceProposed` | identity-service | `evidence_kind: testimony`, `direction: supports`, `raw_weight: 1`, `modifiers: [self-report-competence ×1/2]` | 33871 |
 | 33873 | `EvidenceAttached` | model-service | `adjusted_weight: 1/2` | 33872 |
-| 33874 | `ConfidenceUpdated` | model-service | `(0.250, 0.180, 0.571)` | 33873 |
+| 33874 | `ConfidenceUpdated` | model-service | `(0.232, 0.184, 0.584)` | 33873 |
 | 33875 | `AgendaItemRequested` | identity-service | `item_type: investigation-step`, method `probe-learner`, `attention_of: Ama` | 33874 |
 | 33880 | `ResponseDelivered` | interaction-service | probe offer, `proactive: false` | 33875 |
 | 34911 | `InvestigationStepCompleted` | discovery-service | three exercises correct, one explanation | 34908 |
-| 34917 | `ConfidenceUpdated` | model-service | `(0.580, 0.097, 0.323)` | 34916 |
+| 34917 | `ConfidenceUpdated` | model-service | `(0.575, 0.099, 0.327)` | 34916 |
 
-After the probe on 20 January, confidence is `(0.580, 0.097, 0.323)`, P = 0.741: "some evidence you understand this; more would help". The DLA's view changed because Ama contested it and then because of new evidence, and Ama can see both steps (DLA-INT-011).
+After the probe on 20 January, confidence is `(0.575, 0.099, 0.327)`, P = 0.738: "some evidence you understand this; more would help". The DLA's view changed because Ama contested it and then because of new evidence, and Ama can see both steps (DLA-INT-011).
 
 In the same week, with forum observation now consented (Ama changed the option on 8 January, `ConsentRecorded` with `sources_included` extended), the perception-gateway infers from a forum post that Ama accepts "abstract classes and interfaces are interchangeable". Ama contests it: "I meant for this assignment, where either works." No strong contrary evidence exists, so the contest overrides the inference and the Stance is withdrawn (`StanceRevised`, `withdrawn: true`). The forum post stays in the log, attributed; only the inference about Ama's belief is withdrawn.
 
@@ -225,7 +225,7 @@ Ama tells the DLA: "The exam's been moved to 10 May." The goal-service revises G
 | 45639 | `GapRevised` | discovery-service | `salience: 9/20`, `previous_salience: 9/32` | 45638 |
 | 45640 | `AgendaItemScheduled` | agenda-service | revision probe on interfaces, `due_at: 28 Apr`, respecting Ama's declared quiet period 7–10 May | 45639 |
 
-The probe on 28 April (three exercises correct and an explanation) raises the interfaces Claim from `(0.488, 0.082, 0.430)` to `(0.677, 0.050, 0.273)`, and by exam day decay brings it to `(0.665, 0.050, 0.285)`. G2 is not satisfied: the evidence is good but not enough to meet `b ≥ 0.7, u ≤ 0.25`. The DLA says so plainly to Ama, and adds that its own record at judging readiness for assessments is weak (self-trust in `judging-readiness` is `(0.275, 0.497, 0.229)` at this point, SCN-05), so Ama should weigh its view accordingly and check with Sam. No probe is sent between 7 and 10 May.
+The probe on 28 April (three exercises correct and an explanation) raises the interfaces Claim from `(0.482, 0.083, 0.435)` to `(0.674, 0.051, 0.275)`, and by exam day decay brings it to `(0.663, 0.050, 0.287)`. G2 is not satisfied: the evidence is good but not enough to meet `b ≥ 0.7, u ≤ 0.25`. The DLA says so plainly to Ama, and adds that its own record at judging readiness for assessments is weak (self-trust in `judging-readiness` is `(0.275, 0.497, 0.229)` at this point, SCN-05), so Ama should weigh its view accordingly and check with Sam. No probe is sent between 7 and 10 May.
 
 **Failure branch: Ama declines the probe.** A declined request is a failed investigation step (Ontology chapter 5, section 5.5.3). The discovery-service would re-plan, find no other Method within Ama's attention budget before the exam, and record the investigation as `failed` with partial findings. The Gap would stay open with its salience, and G2 would be reported as unmet. Nothing would be inferred from the decline.
 
@@ -252,7 +252,7 @@ Ama tells the DLA the result: a good pass. This is testimony on G0's qualitative
 
 ## 15. Postconditions
 
-- Ama's learner model holds competence Claims for object reference semantics `(0.708, 0.061, 0.231)` and interfaces `(0.665, 0.050, 0.285)` on exam day, with full evidence histories; a withdrawn inferred stance; a reversed misconception stance `(3/11, 6/11, 2/11)`; one identity strand.
+- Ama's learner model holds competence Claims for object reference semantics `(0.708, 0.061, 0.231)` and interfaces `(0.663, 0.050, 0.287)` on exam day, with full evidence histories; a withdrawn inferred stance; a reversed misconception stance `(3/11, 6/11, 2/11)`; one identity strand.
 - G0 satisfied, G1 satisfied, G2 suspended, G3 (recursion) satisfied in March.
 - Self-trust in `explaining:object reference semantics` carries the November check among its evidence.
 - Every value is explainable down to observed events, and the log replays to the same projections on any machine.

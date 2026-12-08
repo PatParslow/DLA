@@ -521,7 +521,7 @@ Feature: DLA-DEP Deployment, operation, backup and recovery
   @DLA-DEP-003 @P5 @negative
   Scenario: No view is served during replay
     Given the identity-service is replaying after a restart
-    When "Ama" requests her summary view
+    When "Ama" requests their summary view
     Then the request is answered with "starting" and no learner-model content
 ```
 

@@ -36,7 +36,7 @@ ADR_LABELS = {
     10: "Local-first escalation", 11: "PatLang", 12: "Subjective logic",
     13: "Weak-AI discipline", 14: "Trust-gated learning", 15: "Deterministic identifiers",
     16: "Single node first", 17: "Open learner models", 18: "Exact rationals",
-    19: "Declared incoming listeners", 20: "Synced commits",
+    19: "Declared incoming listeners", 20: "Synced commits", 21: "Domain-scoped integrity",
 }
 N_PRINCIPLES = 11
 N_ANTIPATTERNS = 14

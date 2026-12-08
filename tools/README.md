@@ -30,11 +30,14 @@ python tools/check_examples.py
 - decay with per-whole-day retention;
 - quantisation to 1/10^6.
 
+Source trust follows ADR-021: testimony and unreviewed documents are discounted by integrity as well as ability, reviewed publications by doubt about their integrity only, and instruments and the DLA's own observations by ability alone.
+
 | Script | Computes |
 |--------|----------|
 | `ontology_examples.py` | The worked examples of Ontology chapters 1, 3 and 4, and spot values from Volume 7 and ADD chapter 7. |
 | `decay_and_gating.py` | Decay figures and gating weights. |
 | `vol7_pair_signal.py` | Volume 7's community-detection pair signal for Ama and Ben. |
-| `scn01.py` ... `scn07_*.py` | The opinion and salience values of scenarios SCN-01 to SCN-07. Some scenarios are split over several scripts, one per part of the scenario. |
+| `scn01.py` ... `scn06_*.py` | The opinion values of scenarios SCN-01 to SCN-06. Some scenarios are split over several scripts, one per part of the scenario. |
+| `scn07.py` | Every value of SCN-07 and of Ontology sections 3.5.2 and 5.5.4: the integrity-discounted starting confidence, salience, the five studies with decay, the Belief changes and hysteresis, and the erasure example of Volume 1, DLA-PRV-010. |
 
 Run one from inside the folder, for example `cd tools/derivations && python scn04_claim_exchange.py`. These scripts print values; they do not assert them. The scenario text was checked against their output by hand. They are kept so that a figure can be recomputed when a parameter or an operator changes.

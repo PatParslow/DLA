@@ -138,6 +138,7 @@ A knowledge artefact: a document, web page, book, paper, video, dataset, code re
 | `retrieved_at` | timestamp | When the DLA last obtained it. |
 | `authors` | list of entity ids | Persons or organisations credited. |
 | `published_at` | date or null | |
+| `editorial_control` | enum | `peer-reviewed` (refereed journal or conference), `edited` (a publisher's or standards body's editorial process: textbooks, specifications), `none` (blogs, personal web pages, forum posts, unrefereed preprints, transcripts) or `unknown`. Taken from the Resource's metadata at ingestion and correctable by `EntityRevised`. It decides how integrity weighs the Resource's evidence (Chapter 4, section 4.5.1). |
 | `excerpts` | list of excerpt refs | Passages the DLA has extracted, each addressable (section 2.1.5.1). |
 
 A Resource is a claimant: when the DLA extracts Claims from a textbook, the textbook is the claimant and its authors are linked to it by `authored` Relationships. Trust in a Resource (in a domain) and trust in its authors are separate Trust relations, related by a propagation rule (Chapter 4).
@@ -219,7 +220,7 @@ Amanda posts a link to a paper in a study group the DLA observes. Bob re-shares 
 1. `ResourceIngested` for the paper (observation), producing Resource `R`.
 2. An Activity for Amanda's post, and `RelationshipChanged` creating `shared_with(Amanda → study-group-S, scope = R)`.
 3. An Activity for Bob's re-share, and `RelationshipChanged` creating `shared_with(Bob → group-T, scope = R)` with attribute `credited = Amanda`.
-4. `TrustObserved` events: the re-share with credit is positive evidence for Bob's integrity facet (they give attribution) and positive evidence for Amanda's ability facet in the role domain `explorer` (Bob found her find worth passing on).
+4. `TrustObserved` events: the re-share with credit is positive evidence for Bob's integrity facet (they give attribution) and positive evidence for Amanda's ability facet in the role domain `explorer` (Bob found Amanda's find worth passing on).
 
 Without the credit, step 4 would record positive evidence for Bob in the role `explorer` among observers in T who could not see Amanda's original post, and no evidence about Amanda: precisely the asymmetry the folksonomological reification paper describes between its two figures. Volume 8, SCN-03, follows this pattern through a community's formation.
 

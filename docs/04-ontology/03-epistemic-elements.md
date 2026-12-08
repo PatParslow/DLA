@@ -239,7 +239,7 @@ For a Claim `C` with domain `D`:
 
 1. **Collect** accepted Evidence items `e₁ ... eₙ` bearing on `C`.
 2. **Per item, form a base opinion.** Item `eᵢ` with adjusted raw weight `wᵢ` and direction `supports` contributes evidence weights `(r = wᵢ, s = 0)`; `refutes` contributes `(0, wᵢ)`; `qualifies` contributes `(wᵢ/2, wᵢ/2)`, reflecting that a qualification both partly supports and partly undercuts an unqualified proposition. Convert to an opinion with `W = 2`.
-3. **Discount by source trust.** Discount the item's opinion by the DLA's trust in `eᵢ.source`, in domain `D`, facet `ability` (Chapter 4). If no such Trust relation exists, use the domain-transfer rule (Chapter 4, section 4.5) and, failing that, the default opinion for unknown sources `(0, 0, 1; 0.5)`, which reduces the item to pure uncertainty.
+3. **Discount by source trust.** Discount the item's opinion by the source's trust in domain `D`: its ability in `D`, discounted by its effective integrity in `D` (`ω_I ⊗ ω_A`, Chapter 4, sections 4.3.1 and 4.4.3). For ability, if no Trust relation exists, use the domain-transfer rule (Chapter 4, section 4.4.2), and failing that the default opinion for unknown sources `(0, 0, 1; 0.5)`, which reduces the item to pure uncertainty. For integrity, if the source is a person, a DLA or a Community and the DLA holds no integrity evidence about it in any domain, apply the presumption of good faith `(1/2, 0, 1/2)` (section 4.4.3). If the source is a reviewed document (`editorial_control` `peer-reviewed` or `edited`), discount on doubt only: use `(1 − d_I, d_I, 0)`, where `d_I` is the disbelief in the Resource's effective integrity, which is derived from its own record and its authors' and publisher's. An unreviewed document is weighed like its author's testimony (Chapter 4, section 4.5.1). When the source is the DLA itself (its own observations and inferences), only self-trust in the ability facet applies (Chapter 4, section 4.8): integrity concerns honesty towards others, and has no meaning for the DLA's record of what it observed. The same holds for an instrument, meaning software or a device whose output is recorded directly, such as an exercise checker, a quiz engine or the isolated runner. It has no conduct to be honest or dishonest about; its reliability is its ability, and the integrity of whoever configured it is a matter for its maintainers' trust, not the item's.
 4. **Discount by method trust.** Discount the result by the DLA's trust in `eᵢ.method` in domain `D`. Methods are trusted entities too (Chapter 5).
 5. **Fuse.** Within each independence group, combine items by averaging fusion. Across groups, combine by cumulative fusion.
 6. **Include the prior.** The fused evidence is combined with the Claim's base rate, which defaults to 0.5 and may be set per predicate (rare events have lower base rates).
@@ -251,23 +251,27 @@ The model-service performs this computation whenever Evidence is attached or rej
 
 Claim: "Spaced practice improves retention compared with massed practice", domain `learning-science`, base rate 0.5. Evidence:
 
-| Item | Kind | Source | Direction | Raw | Source trust (learning-science, ability) | Method trust |
-|------|------|--------|-----------|-----|------------------------------------------|--------------|
-| e1 | document | Review article R1 | supports | 1 | (0.85, 0.05, 0.10) | literature review (0.80, 0.05, 0.15) |
-| e2 | document | Blog post R2 that cites R1 | supports | 1 | (0.30, 0.20, 0.50) | literature review |
-| e3 | conversation | Sam (lecturer) | supports | 1 | (0.70, 0.05, 0.25) | testimony (0.60, 0.10, 0.30) |
-| e4 | conversation | Eli (student) | refutes | 1 | (0.20, 0.10, 0.70) | testimony |
+| Item | Kind | Source | Direction | Raw | Source ability (learning-science) | Source integrity (learning-science) | Method trust |
+|------|------|--------|-----------|-----|-----------------------------------|-------------------------------------|--------------|
+| e1 | document | Review article R1 (peer-reviewed) | supports | 1 | (0.85, 0.05, 0.10) | no evidence against (`d_I = 0`) | literature review (0.80, 0.05, 0.15) |
+| e2 | document | Blog post R2 that cites R1 (unreviewed) | supports | 1 | (0.30, 0.20, 0.50) | author unknown: presumption (0.5, 0, 0.5) | literature review |
+| e3 | conversation | Sam (lecturer) | supports | 1 | (0.70, 0.05, 0.25) | (0.90, 0.02, 0.08) | testimony (0.60, 0.10, 0.30) |
+| e4 | conversation | Eli (student) | refutes | 1 | (0.20, 0.10, 0.70) | (0.60, 0.05, 0.35) | testimony |
+
+R1 is peer-reviewed, so its integrity discounts on doubt only, and nothing is recorded against it. R2 is an unreviewed blog post whose author the DLA does not know, so it is weighed like a stranger's testimony, under the presumption of good faith. Sam's integrity is a long record of kept commitments and Eli's a few tutorials' worth, both in `general`, so both count in full in `learning-science` (Chapter 4, section 4.4.3).
 
 Step 2: each item with weight 1 gives `(1/3, 0, 2/3)` if supporting or `(0, 1/3, 2/3)` if refuting.
 
-Step 3, e1: discount `(1/3, 0, 2/3)` by `(0.85, 0.05, 0.10)`: `b = 0.85·0.333 = 0.283`, `d = 0`, `u = 0.05 + 0.10 + 0.85·0.667 = 0.717`.
+Step 3, e1: R1 has no integrity doubt, so the source trust is its ability. Discount `(1/3, 0, 2/3)` by `(0.85, 0.05, 0.10)`: `b = 0.85·0.333 = 0.283`, `d = 0`, `u = 0.05 + 0.10 + 0.85·0.667 = 0.717`.
 Step 4, e1: discount by method `(0.80, 0.05, 0.15)`: `b = 0.80·0.283 = 0.227`, `d = 0`, `u = 0.773`.
 
-Carrying out the same steps for the others gives approximately: e2 `(0.080, 0, 0.920)`, e3 `(0.140, 0, 0.860)`, e4 `(0, 0.040, 0.960)`.
+Step 3, e3: Sam's source trust is their ability discounted by their integrity, `(0.90, 0.02, 0.08) ⊗ (0.70, 0.05, 0.25)`: `b = 0.90·0.70 = 0.630`, `d = 0.90·0.05 = 0.045`, `u = 0.02 + 0.08 + 0.90·0.25 = 0.325`. Eli's, likewise, is `(0.120, 0.060, 0.820)`.
 
-Step 5: e2 cites R1, so e1 and e2 share an independence group and fuse by averaging: approximately `(0.160, 0, 0.840)`. The groups {e1, e2}, {e3}, {e4} then fuse cumulatively. Converting to evidence weights with `W = 2` (`r = 2b/u`): {e1,e2} ≈ (0.380, 0), {e3} ≈ (0.326, 0), {e4} ≈ (0, 0.083). Sum: `r ≈ 0.706`, `s ≈ 0.083`. Back to an opinion: `b ≈ 0.706/2.789 ≈ 0.253`, `d ≈ 0.030`, `u ≈ 0.717`.
+Carrying out the remaining steps gives approximately: e2 `(0.040, 0, 0.960)` (source trust `(0.150, 0.100, 0.750)`), e3 `(0.126, 0, 0.874)`, e4 `(0, 0.024, 0.976)`.
 
-The result says: the evidence so far leans clearly in favour, the refutation from a weakly trusted source barely registers, and uncertainty is high because four pieces of testimony and secondary literature are not much evidence. The belief policy (section 3.3.2) leaves the DLA's Belief at `suspend`. The high uncertainty on a Claim relevant to the DLA's own teaching practice makes it a candidate Gap (Chapter 5): the discovery-service may propose reading the primary studies, which would add `experiment`-kind evidence with raw weight 3.
+Step 5: e2 cites R1, so e1 and e2 share an independence group and fuse by averaging: approximately `(0.143, 0, 0.857)`. The groups {e1, e2}, {e3}, {e4} then fuse cumulatively. Converting to evidence weights with `W = 2` (`r = 2b/u`): {e1,e2} ≈ (0.335, 0), {e3} ≈ (0.288, 0), {e4} ≈ (0, 0.049). Sum: `r ≈ 0.623`, `s ≈ 0.049`. Back to an opinion: `b ≈ 0.623/2.672 ≈ 0.233`, `d ≈ 0.018`, `u ≈ 0.748`.
+
+The result says: the evidence so far leans clearly in favour, the refutation from a weakly trusted source barely registers, and uncertainty is high because four pieces of testimony and secondary literature are not much evidence. Integrity lowers the conversational items and the blog post: Sam's support counts for 0.126 rather than the 0.140 their ability alone would give, Eli's refutation for 0.024 rather than 0.040, and the blog's support for 0.040 rather than 0.080. Had R1 been retracted for misconduct, its integrity disbelief would remove most of e1 and, through the shared group, much of e2. The belief policy (section 3.3.2) leaves the DLA's Belief at `suspend`. The high uncertainty on a Claim relevant to the DLA's own teaching practice makes it a candidate Gap (Chapter 5): the discovery-service may propose reading the primary studies, which would add `experiment`-kind evidence with raw weight 3.
 
 Note what did not happen: the blog post did not double the support of the review it cites; the student's disagreement was neither ignored nor allowed to outweigh the lecturer; and the DLA did not round "leans in favour" up to "true".
 

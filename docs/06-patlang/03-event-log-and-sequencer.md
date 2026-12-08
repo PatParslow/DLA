@@ -548,7 +548,7 @@ end
 
 **Numbers.** The writer accepts only `int` and `bigint` as JSON numbers (another `require`), and the parser rejects fractions and exponents. A rational is always written through `cj_rat` or `cj_exact` as a string. The parser does not check the ±(2⁵³ − 1) range; the sequencer's schema check (check 5) does, because it knows which fields are integers.
 
-**Rationals on the wire.** `cj_rat(242862/959887)` gives `"242862/959887"`, and PatLang's `to_num` reads it back as the same rational; zero is written `"0/1"` and an integer opinion component `"1/1"`. This is the representation chapter 4, section 4.1 relies on, and an opinion in a payload is the object `{"a": ..., "b": ..., "d": ..., "u": ...}` of four such strings (Volume 5, chapter 2).
+**Rationals on the wire.** `cj_rat(11560537/49579537)` gives `"11560537/49579537"`, and PatLang's `to_num` reads it back as the same rational; zero is written `"0/1"` and an integer opinion component `"1/1"`. This is the representation chapter 4, section 4.1 relies on, and an opinion in a payload is the object `{"a": ..., "b": ..., "d": ..., "u": ...}` of four such strings (Volume 5, chapter 2).
 
 ## 3.4 Reproducing Volume 5's examples
 

@@ -269,7 +269,7 @@ The reviewer-approved form carries a `signature` by the reviewer's key (EVT-ENV-
 | `detail` | string | R | |
 | `fallback` | `local` \| `none` | R | Whether the broker will run the task locally (with a note in provenance) or complete it as `denied`. |
 
-Example (committed as seq 21220): a phrasing call for Ben would have sent his personal data externally, and Ben has not consented to external processing.
+Example (committed as seq 21220): a phrasing call for Ben would have sent their personal data externally, and Ben has not consented to external processing.
 
 ```json
 {
@@ -293,7 +293,7 @@ Example (committed as seq 21220): a phrasing call for Ben would have sent his pe
 }
 ```
 
-Ben is deliberately not named: the denial concerns the DLA's processing, and naming him would make an `internal` record personal without need. The consent read names him as its subject, which is enough for audit.
+Ben is deliberately not named: the denial concerns the DLA's processing, and naming Ben would make an `internal` record personal without need. The consent read names Ben as its subject, which is enough for audit.
 
 ### 7.2.6 `EscalationCompleted`
 

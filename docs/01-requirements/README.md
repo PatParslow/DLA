@@ -24,9 +24,9 @@ Numerical values in requirements are policy defaults (Ontology chapter 1, sectio
 
 ## Acceptance scenarios
 
-Scenarios are written to run on PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`), so they use only what it supports: `Feature`, `Background`, `Scenario`, `Given`/`When`/`Then`/`And`, `@tag` lines and doc strings. They use no scenario outlines and no data tables; values a step needs are written in double quotes so that step templates with `{placeholders}` capture them. Each area begins with a feature header whose Background sets the fixture log and parameters; the area's scenarios, in order, complete its feature file. All 272 scenarios have been run through the runner with no step definitions registered; every step was reported as undefined and none failed to parse (traceability, section T.5).
+Scenarios are written to run on PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`), so they use only what it supports: `Feature`, `Background`, `Scenario`, `Given`/`When`/`Then`/`And`, `@tag` lines and doc strings. They use no scenario outlines and no data tables; values a step needs are written in double quotes so that step templates with `{placeholders}` capture them. Each area begins with a feature header whose Background sets the fixture log and parameters; the area's scenarios, in order, complete its feature file. All 276 scenarios have been run through the runner with no step definitions registered; every step was reported as undefined and none failed to parse (traceability, section T.5).
 
-Scenarios use the suite's example world: learners Ama, Ben, Chen, Dara and Eli; the researcher Rowan; the lecturer and owner Sam; the instance `dla.pat-01`; peers `dla.reading-cop-01` and `dla.ben-01`; and unconsented forum accounts named `forum-user-<n>`. Opinions are the Ontology's worked values (for example the spaced-practice confidence `(0.253, 0.030, 0.717)`, Rowan's discount `(0.56, 0.08, 0.36)`, the Dara propagation `(0.645, 0.065, 0.290)`, the gating weight 0.72) or new values computed with the Ontology's operators and stated with their derivation where they first appear.
+Scenarios use the suite's example world: learners Ama, Ben, Chen, Dara and Eli; the researcher Rowan; the lecturer and owner Sam; the instance `dla.pat-01`; peers `dla.reading-cop-01` and `dla.ben-01`; and unconsented forum accounts named `forum-user-<n>`. Opinions are the Ontology's worked values (for example the spaced-practice confidence `(0.233, 0.018, 0.748)`, Rowan's discount `(0.56, 0.08, 0.36)`, the Dara propagation `(0.645, 0.065, 0.290)`, the gating weight 0.72) or new values computed with the Ontology's operators and stated with their derivation where they first appear.
 
 Scenarios start from named fixture logs, which the phase P0 test harness provides:
 
@@ -54,7 +54,7 @@ Scenarios start from named fixture logs, which the phase P0 test harness provide
 | [6. Language models and interaction](06-language-models-and-interaction.md) | LMI: the broker as only caller, prompt contracts, validation, recorded outputs, consented escalation, injection, degraded operation. INT: model-driven response planning, traceable speech, the open learner model, contests, owner views. |
 | [7. Privacy and safety](07-privacy-and-safety.md) | PRV: consent, default-deny disclosure, grants, erasure in the append-only log, data subject rights, retention. SAF: claims discipline, trust-gated learning, coordination detection, freeze and rollback, bootstrapping, isolation, safeguarding. |
 | [8. Performance and other qualities](08-non-functional.md) | PER: reference-scale capacity, latency, recovery, bounded memory, benchmarks at four sizes (including the sequencer and subject-index benchmarks), evolvability, portability, usability of the open learner model. |
-| [Traceability](traceability.md) | Forward matrix of all 320 requirements; reverse coverage of decision records, principles, anti-patterns, scenarios and exit-gate criteria; findings. |
+| [Traceability](traceability.md) | Forward matrix of all 321 requirements; reverse coverage of decision records, principles, anti-patterns, scenarios and exit-gate criteria; findings. |
 
 ## Requirement counts
 
@@ -69,7 +69,7 @@ Scenarios start from named fixture logs, which the phase P0 test harness provide
 | COM | 16 | 12 | SAF | 19 | 19 |
 | FED | 19 | 16 | PER | 24 | 19 |
 
-In all, 320 requirements (254 Must, 60 Should, 6 Could) with 272 acceptance scenarios.
+In all, 321 requirements (255 Must, 60 Should, 6 Could) with 276 acceptance scenarios.
 
 ## Additions
 
