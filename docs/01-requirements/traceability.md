@@ -413,7 +413,7 @@ ADD chapter 13 labels each phase's acceptance criteria `P<n>-AC<m>`, in the orde
 | DLA-PRV-015 Sensitive data has the strictest handling | M | P1 | 1.8 | 10.8, 11.5.5 | EVT-TYP-12, EVT-SUB-06, EVT-LPF-02 | — | SCN-01 | — |
 | DLA-PRV-016 Owner and reviewer roles are separated in institutional deployments | S | P5 | — | — | —  | — | — | P5-AC5 |
 | DLA-PRV-017 Data subject requests are events and completion is reported | M | P5 | — | 11.4.3, 5.3.3 | `PrivacyRequestReceived`, `ErasureRequested`, `ErasureCompleted` | — | SCN-01 | P5-AC3 |
-| DLA-PRV-018 Crypto-shredding replaces rewriting only by decision | C | P5 | — | — | —  | — | — | — |
+| DLA-PRV-018 Crypto-shredding replaces rewriting only by decision | C | P5 | — | — | `ErasureCompleted` | ADR-022 | — | — |
 | DLA-PRV-019 Learner models end with export and erasure by default | S | P5 | 7.10 | — | `ErasureRequested` | — | SCN-01 | — |
 
 ### SAF
@@ -498,6 +498,7 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | ADR-019 (Declared incoming listeners) | FED-003, DEP-002 | 2 |
 | ADR-020 (Synced commits) | DEP-018 | 1 |
 | ADR-021 (Domain-scoped integrity) | EPI-011, TRU-026, SAF-005 | 3 |
+| ADR-022 (Crypto-shredding transition) | PRV-018 | 1 |
 
 **Table T.3: Coverage of architectural principles.**
 
@@ -605,14 +606,14 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | AUD | 15 | 0 | 0 | 15 | 15 | P0 2, P1 4, P3 1, P4 2, P5 6 |
 | LMI | 15 | 4 | 1 | 20 | 18 | P4 20 |
 | INT | 16 | 2 | 0 | 18 | 16 | P4 9, P5 9 |
-| PRV | 16 | 2 | 1 | 19 | 16 | P1 4, P4 1, P5 14 |
+| PRV | 16 | 2 | 1 | 19 | 17 | P1 4, P4 1, P5 14 |
 | SAF | 19 | 0 | 0 | 19 | 19 | P2 5, P3 2, P4 2, P5 10 |
 | PER | 19 | 5 | 0 | 24 | 19 | P0 2, P1 7, P2 3, P3 1, P4 2, P5 8, P6 1 |
-| **All** | 258 | 60 | 6 | 324 | 284 | |
+| **All** | 258 | 60 | 6 | 324 | 285 | |
 
 ## T.5 Coverage findings
 
-**Every item is covered.** Each of the 21 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 258 Must requirements has at least one acceptance scenario (284 scenarios in all).
+**Every item is covered.** Each of the 22 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 258 Must requirements has at least one acceptance scenario (285 scenarios in all).
 
 **Thin coverage.** Some items are covered by only one requirement, which is adequate where the item is narrow and worth watching where it is broad:
 
@@ -625,4 +626,4 @@ The tables below list, for each item, the requirements that cite it (area and nu
 
 **Exit-gate criteria that depend on artefacts outside the system.** P5-AC5 (pilot readiness) depends on a completed DPIA and P6-AC1 on a synthetic dataset with planted structure. The requirements specify what the system must produce for them (DLA-PRV-014, DLA-COM-006); the DPIA template and the dataset are test assets to be built in P5 and P6.
 
-**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 284 scenarios and 1,732 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.
+**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 285 scenarios and 1,741 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.

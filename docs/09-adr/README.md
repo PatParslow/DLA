@@ -109,7 +109,7 @@ Performance.** <Each concern that applies.>
 
 ## Index of decisions
 
-All twenty-one records are accepted by the DLA architecture group: ADR-001 to ADR-018 on 2026-12-07, and ADR-019 to ADR-021 on 2026-12-08. ADR-019 replaces the first compliance check of ADR-016, and ADR-021 replaces the integrity term of ADR-014's gating formula; the rest of both stands.
+All twenty-two records are accepted by the DLA architecture group: ADR-001 to ADR-018 on 2026-12-07, and ADR-019 to ADR-022 on 2026-12-08. ADR-019 replaces the first compliance check of ADR-016, and ADR-021 replaces the integrity term of ADR-014's gating formula; the rest of both stands.
 
 | ADR | Title | Decision in one sentence |
 |-----|-------|--------------------------|
@@ -134,6 +134,7 @@ All twenty-one records are accepted by the DLA architecture group: ADR-001 to AD
 | ADR-019 | [Declared incoming listeners, with TLS at the bridge](ADR-019-declared-incoming-listeners.md) | Only the interaction-service and the federation-gateway may declare `tcp_allow_incoming()`; browser traffic keeps the TLS bridge, and a federation inbox may take connections directly only when every message body is sealed end to end. |
 | ADR-020 | [Commits are synced to stable storage before acknowledgement](ADR-020-synced-commits.md) | The sequencer syncs each commit batch's segment, directory, `head` and key index with `file_sync` before acknowledging any message in it, and halts if a sync is refused. |
 | ADR-021 | [Domain-scoped integrity, with the general record as prior](ADR-021-domain-scoped-integrity.md) | Integrity is recorded in the domain where conduct occurred and combined across domains with the general record as a prior. It discounts testimony in full and reviewed publications on doubt only, and it is never inferred from association. |
+| ADR-022 | [Crypto-shredding by cut-over, with opportunistic re-encryption](ADR-022-crypto-shredding-transition.md) | When PatLang's encryption package is adopted, events after a recorded cut-over seal personal fields under per-person keys and are erased by destroying the key; older data keeps segment rewriting, and any segment rewritten anyway is re-encrypted. |
 
 ### Decisions by concern
 
@@ -141,7 +142,7 @@ The records cluster around a few concerns, and reading them in these groups is o
 
 - **What the DLA is for and what it is made of:** ADR-001, ADR-002, ADR-006, ADR-007, ADR-008.
 - **Confidence and trust:** ADR-003, ADR-012, ADR-014, ADR-018, ADR-021.
-- **The substrate:** ADR-004, ADR-005, ADR-011, ADR-015, ADR-016, ADR-019, ADR-020.
+- **The substrate:** ADR-004, ADR-005, ADR-011, ADR-015, ADR-016, ADR-019, ADR-020, ADR-022.
 - **Language models:** ADR-009, ADR-010.
 - **People and claims about the DLA:** ADR-013, ADR-017.
 

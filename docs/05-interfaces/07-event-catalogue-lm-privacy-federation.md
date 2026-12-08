@@ -668,6 +668,7 @@ Once the erasure completes, this record itself is rewritten: its `person`, `acto
 | `segments` | [ChainRepair] | R | As in `CompactionPerformed` (chapter 3, section 3.2.10), copied from the event-service's step report. |
 | `services_confirmed` | {string} | R | Services whose erasure step completed. |
 | `register_entry` | string | R | SHA-256 identifying the entry in the erasure register used on restore (ADD chapter 11, section 11.4.4, step 7). |
+| `mechanism` | `segment-rewrite` \| `key-destroyed` | O | How the erasure was done; absent means `segment-rewrite`. `key-destroyed` applies only after the crypto-shredding cut-over (ADR-022); `segments` is then empty unless pre-cut-over segments were also rewritten. |
 
 The event contains no personal data: the person is identified only through the erasure request, which is itself rewritten.
 

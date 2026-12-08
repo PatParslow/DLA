@@ -100,3 +100,10 @@ Judgement calls made without a question:
 
 - **Decision.** ADD chapter 13 now carries the `P<n>-AC<m>` labels on its acceptance-criterion bullets, in the order traceability §T.2 already used. All 37 were checked one by one against T.2's short forms. T.2 is now described as repeating the ADD's labels. `tools/traceability.py --check` fails if the two lists differ; this was tested by mislabelling one criterion.
 - **Why the ADD holds the labels.** The roadmap defines the criteria, so it should own their identifiers, and the requirements cite them.
+
+## #12 Adopt PatLang's authenticated-encryption package (2026-12-08): left open (upstream)
+
+- **Decided now: OQ-12, the transition, as ADR-022.** A cut-over by sequence number, recorded as a policy-parameter Claim. Personal fields after the cut-over are sealed under per-person keys drawn with `random_bytes` and held in a key store outside the log, and erasing that data means destroying the key. Pre-cut-over data keeps segment rewriting, and any old segment rewritten anyway (for erasure or compaction) is re-encrypted at the same time, so the chain-repair cost is paid once.
+- **Rejected alternatives.** A bulk re-encryption of the whole log (concentrated risk); cut-over only (leaves plaintext for the full retention period); a separate personal store (splits the system of record).
+- **Interfaces prepared.** Vol 5 `Sealed` type (§2.15), `ErasureCompleted.mechanism`, DLA-PRV-018 restated with a scenario, ADD §11.4.4 and GAP-08 updated, OQ-12 marked settled.
+- **Still open.** Adoption waits for the package. The issue stays open until it ships; sealed federation and encrypted backups follow from the same package.

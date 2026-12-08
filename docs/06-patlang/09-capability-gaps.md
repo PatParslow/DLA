@@ -137,7 +137,7 @@ Incident response uses the withdrawal. When an operator takes the DLA off the ne
 
 **Proposed change.** The separate package should expose, at a minimum, sealing and opening with ChaCha20-Poly1305 (key, nonce, associated data, plaintext), HKDF extract and expand, and X25519 key agreement, with nonces from `random_bytes`. When it is published the DLA can:
 
-- migrate to crypto-shredding for new events, the question OQ-12 asks;
+- migrate to crypto-shredding by the cut-over of ADR-022, which settles OQ-12;
 - seal federation payloads end to end, so the federation-gateway can take peer connections directly (GAP-01, GAP-02);
 - encrypt backups.
 

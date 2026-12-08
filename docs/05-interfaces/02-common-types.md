@@ -651,6 +651,16 @@ Goal desired states, Method preconditions and effects, and gap resolution condit
 }
 ```
 
+## 2.15 Sealed
+
+From the crypto-shredding cut-over (ADR-022), a payload field classed personal is carried sealed under its data subject's key instead of in clear:
+
+```
+{"sealed": {"key": "<key id>", "nonce": "<96-bit nonce, hex>", "ct": "<ciphertext, base64>"}}
+```
+
+The plaintext is the field's canonical JSON value. It is sealed with ChaCha20-Poly1305 under the subject's data key, with the event's canonical envelope without its payload as associated data. The hash chain and any signature cover the sealed form. A consumer whose key lookup fails, because the key was destroyed by erasure, applies the field as an erasure marker. Before the cut-over no field is sealed. The type is defined now so that schemas and validators can accept it when the cut-over is made.
+
 ## 2.14 Enumerations used across chapters
 
 For reference, the enumerations that several catalogue entries share, each taken from the Ontology:

@@ -22,7 +22,7 @@ This repository holds the specification. There is no implementation yet. The des
 | # | Volume | Words |
 |---|--------|------:|
 | 0 | [Conventions and glossary](docs/00-conventions/) | 5,159 |
-| 1 | [Requirements specification](docs/01-requirements/): 324 requirements, 284 Gherkin acceptance scenarios, traceability matrix | 67,310 |
+| 1 | [Requirements specification](docs/01-requirements/): 324 requirements, 285 Gherkin acceptance scenarios, traceability matrix | 67,310 |
 | 2 | [Architecture description](docs/02-architecture/) | 35,016 |
 | 3 | [Cognitive foundations and rationale](docs/03-rationale/) | 47,829 |
 | 4 | [Ontology and epistemic framework](docs/04-ontology/) | 24,552 |
@@ -30,7 +30,7 @@ This repository holds the specification. There is no implementation yet. The des
 | 6 | [PatLang mapping](docs/06-patlang/), with the register of PatLang capability gaps | 49,893 |
 | 7 | [Federation and community architecture](docs/07-federation-community/) | 51,371 |
 | 8 | [Worked scenarios](docs/08-scenarios/) SCN-01 to SCN-07 | 32,621 |
-| 9 | [Architecture decision records](docs/09-adr/) ADR-001 to ADR-021, and anti-patterns | 43,621 |
+| 9 | [Architecture decision records](docs/09-adr/) ADR-001 to ADR-022, and anti-patterns | 43,621 |
 
 ## How the specification is checked
 

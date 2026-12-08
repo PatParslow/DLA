@@ -308,12 +308,28 @@ Feature: DLA-PRV Privacy, consent, disclosure and data subject rights
 
 ### DLA-PRV-018: Crypto-shredding replaces rewriting only by decision
 
-**Statement.** When PatLang publishes its authenticated encryption as a package separate from `tls`, and suitable key handling exists, the DLA MAY move to per-person encryption with erasure by key destruction for new events, but only by an ADR that settles the transition for existing events (OQ-12).
+**Statement.** When PatLang publishes its authenticated encryption as a package separate from `tls`, and a protected key store exists, the DLA MAY move to per-person encryption with erasure by key destruction. If it does, it SHALL follow ADR-022:
+- record the cut-over as a policy parameter Claim;
+- seal personal fields of events after the cut-over under per-person keys;
+- erase post-cut-over data by destroying the key;
+- keep segment rewriting for pre-cut-over data, sealing other subjects' personal fields in any segment it rewrites;
+- apply a field whose key is gone as an erasure marker on replay.
 
-**Rationale.** Crypto-shredding avoids segment rewrites (ADD chapter 11, section 11.4.4; Volume 6, GAP-08).
+**Rationale.** Crypto-shredding avoids segment rewrites and covers backups, and the cut-over with opportunistic re-encryption avoids a bulk rewrite of history (ADD chapter 11, section 11.4.4; Volume 6, GAP-08; ADR-022).
 
-**Priority:** Could. **Phase:** P5. **Verification:** Inspection. **Gate:** —.
-**Sources:** ADD 11.4.4, 14.3 (OQ-12). **Interfaces:** — . **Scenarios:** —.
+**Priority:** Could. **Phase:** P5. **Verification:** Test. **Gate:** —.
+**Sources:** ADD 11.4.4, 14.3 (OQ-12); ADR-022. **Interfaces:** `ErasureCompleted`. **Scenarios:** —.
+
+```gherkin
+  @DLA-PRV-018 @P5
+  Scenario: Replay after crypto-shredding equals replay after rewriting
+    Given a fixture log with a crypto-shredding cut-over
+    And learner "Eli" has personal data only after the cut-over and learner "Dara" only before it
+    When both are erased
+    Then the "ErasureCompleted" for "Eli" has mechanism "key-destroyed" and no segment repairs
+    And the "ErasureCompleted" for "Dara" has mechanism "segment-rewrite"
+    And a full replay yields projections identical to a fixture in which both were erased by rewriting
+```
 
 ### DLA-PRV-019: Learner models end with export and erasure by default
 
