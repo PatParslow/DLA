@@ -6,35 +6,35 @@ The register is numbered GAP-01 to GAP-25. Volume 7 used GAP-04 to GAP-10 and GA
 
 ## 9.1 Summary
 
-| Gap | Title | Severity for the DLA | Phase first affected |
-|---|---|---|---|
-| GAP-01 | No listener reachable from another machine | closed | |
-| GAP-02 | No TLS server | high | P4 (remote learners); P7 until GAP-08 closes |
-| GAP-03 | No networked queue driver | medium | multi-machine deployment |
-| GAP-04 | No HTTP server-side request handling | medium | P4, P7 |
-| GAP-05 | JSON library: no canonical writer; parser not total | high (workaround in place) | P0 |
-| GAP-06 | Trust package record kinds and transition-making | medium | P7 |
-| GAP-07 | No protected key store | medium | P5 (reviewer keys), P7 |
-| GAP-08 | No public authenticated-encryption interface | high | P5 (erasure), P7 |
-| GAP-09 | No differential privacy primitives | low in version 1 | P6, P7 |
-| GAP-10 | No coordinator for multi-party computation rounds | low in version 1 | P7 |
-| GAP-11 | One writer per queue topic | low (designed around) | P0 |
-| GAP-12 | Queue consume interface: fixed order, no message id | medium (workaround in place) | P0 |
-| GAP-13 | No homomorphic encryption | none in version 1 | later |
-| GAP-14 | No vetted deterministic random bit generator | low | P7 |
-| GAP-15 | No deterministic graph clustering library | medium | P6 |
-| GAP-16 | No sandbox | medium | P3 (simulation, benchmarking Methods) |
-| GAP-17 | Ollama client: no embeddings, no options, no token counts | medium | P4 |
-| GAP-18 | `ollama.patlang` and `http_client.patlang` cannot be used together | low (workaround in place) | P4 |
-| GAP-19 | RDBMS library unsuited to an event store | none (not used) | |
-| GAP-20 | Rule stores in memory only | medium | P1 |
-| GAP-21 | A failed contract halts the program | low (designed around) | P0 |
-| GAP-22 | Logic syntax in the TUTORIAL differs from the interpreter | low | P0 |
-| GAP-23 | No cycle-safe recursion in rule stores | medium (workaround in place) | P2 |
-| GAP-24 | Actions and goals belong to the world; no store-scoped numeric planning | low (workaround in place) | P3 |
-| GAP-25 | No call to flush a file to stable storage | closed | |
+| Gap | Title | Severity for the DLA | Phase first affected | Upstream issue |
+|---|---|---|---|---|
+| GAP-01 | No listener reachable from another machine | closed | | — |
+| GAP-02 | No TLS server | high | P4 (remote learners); P7 until GAP-08 closes | — |
+| GAP-03 | No networked queue driver | medium | multi-machine deployment | — |
+| GAP-04 | No HTTP server-side request handling | medium | P4, P7 | — |
+| GAP-05 | JSON library: no canonical writer; parser not total | high (workaround in place) | P0 | — |
+| GAP-06 | Trust package record kinds and transition-making | medium | P7 | — |
+| GAP-07 | No protected key store | medium | P5 (reviewer keys), P7 | — |
+| GAP-08 | No public authenticated-encryption interface | high | P5 (erasure), P7 | [PatLang#291](https://github.com/PatParslow/PatLang/issues/291) |
+| GAP-09 | No differential privacy primitives | low in version 1 | P6, P7 | — |
+| GAP-10 | No coordinator for multi-party computation rounds | low in version 1 | P7 | — |
+| GAP-11 | One writer per queue topic | low (designed around) | P0 | — |
+| GAP-12 | Queue consume interface: fixed order, no message id | medium (workaround in place) | P0 | — |
+| GAP-13 | No homomorphic encryption | none in version 1 | later | — |
+| GAP-14 | No vetted deterministic random bit generator | low | P7 | — |
+| GAP-15 | No deterministic graph clustering library | medium | P6 | — |
+| GAP-16 | No sandbox | medium | P3 (simulation, benchmarking Methods) | — |
+| GAP-17 | Ollama client: no embeddings, no options, no token counts | medium | P4 | — |
+| GAP-18 | `ollama.patlang` and `http_client.patlang` cannot be used together | low (workaround in place) | P4 | — |
+| GAP-19 | RDBMS library unsuited to an event store | none (not used) | | — |
+| GAP-20 | Rule stores in memory only | medium | P1 | — |
+| GAP-21 | A failed contract halts the program | low (designed around) | P0 | — |
+| GAP-22 | Logic syntax in the TUTORIAL differs from the interpreter | low | P0 | — |
+| GAP-23 | No cycle-safe recursion in rule stores | medium (workaround in place) | P2 | — |
+| GAP-24 | Actions and goals belong to the world; no store-scoped numeric planning | low (workaround in place) | P3 | — |
+| GAP-25 | No call to flush a file to stable storage | closed | | [PatLang#290](https://github.com/PatParslow/PatLang/issues/290) |
 
-Severity reflects the gap's effect after the workaround: "high" means the workaround leaves a real limitation or risk; "low" means the design has absorbed it; "closed" means PatLang now provides the capability.
+The upstream column links the issue on PatLang's public tracker ([github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang/issues)) where one exists; "—" means none has been filed. When an upstream issue is filed or closed, this table is updated with it. Severity reflects the gap's effect after the workaround: "high" means the workaround leaves a real limitation or risk; "low" means the design has absorbed it; "closed" means PatLang now provides the capability.
 
 ## 9.2 The register
 

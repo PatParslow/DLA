@@ -107,3 +107,8 @@ Judgement calls made without a question:
 - **Rejected alternatives.** A bulk re-encryption of the whole log (concentrated risk); cut-over only (leaves plaintext for the full retention period); a separate personal store (splits the system of record).
 - **Interfaces prepared.** Vol 5 `Sealed` type (§2.15), `ErasureCompleted.mechanism`, DLA-PRV-018 restated with a scenario, ADD §11.4.4 and GAP-08 updated, OQ-12 marked settled.
 - **Still open.** Adoption waits for the package. The issue stays open until it ships; sealed federation and encrypted backups follow from the same package.
+
+## #13 Track remaining PatLang gaps upstream (2026-12-08)
+
+- **Decision.** The gap register's summary table (Volume 6 §9.1) gains an "Upstream issue" column. It links PatLang#291 (authenticated encryption as its own package, GAP-08) and PatLang#290 (`file_sync`, GAP-25, closed on the DLA side). Every other gap has no upstream issue ("—").
+- **Not done.** No new issues were filed on PatLang's public GitHub repository. Filing is the owner's call, since the issues would be posted publicly under the owner's account. The DLA issue comment lists the candidate upstream issues in priority order, so the owner can file them; the register column is then updated.
