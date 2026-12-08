@@ -38,23 +38,28 @@ exp = from_counts(rq + 3 * rs, sq); red = 1 - exp[2] / b0[2]
 print("expected after 3 studies", fmt(exp), "reducible", round(float(red), 3), "salience", round(float(F(7, 10) * red * 1), 3))   # urgency 1: operational knowledge (#3)
 allnow = from_counts(rq + 5 * rs, sq); print("all five on 1 March, no decay", fmt(allnow))
 
-k = F(99, 100); r, s = rq, sq; last = date(2027, 3, 1)
+k = F(499, 500)   # standard decay class for operational knowledge (#5; Ontology 1.5.2)
+r, s = rq, sq; last = date(2027, 3, 1)
 for i, d in enumerate([date(2027, 3, 10), date(2027, 3, 12), date(2027, 3, 14), date(2027, 3, 16), date(2027, 3, 18)], 1):
     r, s = decay(r, s, k, (d - last).days); last = d; r = quant(r + rs)
     o = from_counts(r, s)
-    print(f"study {i} {d}", fmt(o), belief_policy(o, "suspend"), "r s", r, s, "P", round(float(P(o)), 3))
-res_r, res_s = r, s
-r, s = decay(r, s, k, 28); o = from_counts(r, s)
-print("15 Apr review", fmt(o), "r s", float(r), float(s), "hyst", belief_policy(o, "accept"), "no-hyst", belief_policy(o, None))
-r, s = decay(r, s, k, 2)
-qa, qb = to_counts(item("qualifies", 3, src["R1"], lit)); print("qualifying item", fmt(item("qualifies", 3, src["R1"], lit)))
-r, s = quant(r + qa), quant(s + qb); o = from_counts(r, s)
-print("17 Apr qualifying", fmt(o), "r s", float(r), float(s), "hyst", belief_policy(o, "accept"), "no-hyst", belief_policy(o, None))
-for n in range(1, 40):
-    x, y = decay(r, s, k, n); oo = from_counts(x, y)
-    if oo[0] < F(65, 100) or oo[2] > F(3, 10):
-        print("band crossed after", n, "days", fmt(oo)); break
-x, y = decay(r, s, k, 28); oo = from_counts(x, y)
-print("15 May review", fmt(oo), "r s", float(x), float(y), belief_policy(oo, "accept"))
+    print(f"study {i} {d}", fmt(o), belief_policy(o, "suspend"), "r s", r, s, float(r), float(s), "P", round(float(P(o)), 3))
+def step(label, when, add=None):
+    global r, s, last
+    r, s = decay(r, s, k, (when - last).days); last = when
+    if add is not None:
+        a, b = to_counts(add); r, s = quant(r + a), quant(s + b)
+    o = from_counts(r, s)
+    print(label, when, fmt(o), "r s", float(r), float(s), "hyst", belief_policy(o, "accept"), "no-hyst", belief_policy(o, None))
+step("15 Apr review", date(2027, 4, 15))
+qual = item("qualifies", 3, src["R1"], lit); print("qualifying item", fmt(qual))
+step("17 Apr qualifying study", date(2027, 4, 17), qual)
+pre = item("refutes", 3, discount(op(.5, 0, .5), r1_ab), lit)   # unreviewed preprint, authors unknown: good faith
+print("preprint item", fmt(pre))
+step("12 May preprint of a failed replication", date(2027, 5, 12), pre)
+step("21 Jun before", date(2027, 6, 21))
+pub = item("refutes", 3, src["R1"], lit); print("published replication item", fmt(pub))
+r, s = quant(r + to_counts(pub)[0]), quant(s + to_counts(pub)[1]); o = from_counts(r, s)
+print("21 Jun published independent replication", fmt(o), "r s", float(r), float(s), belief_policy(o, "accept"))
 # Eli's erasure (Volume 1, PRV): recompute without e4
 noeli = cumulative(g12, e3); print("without e4", fmt(noeli), fx(noeli))

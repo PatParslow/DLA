@@ -177,9 +177,17 @@ Decay parameters depend on what is decaying. Defaults:
 | Trust, ability facet | 1 day | 0.998 | about 1 year |
 | Trust, integrity facet | 1 day | 0.999 | about 2 years |
 | Learner competence Claim | 1 day | 0.995 | about 4.5 months |
-| Operational Claim confidence | 1 day | 0.99 | about 10 weeks |
+| Operational Claim confidence, `standard` class | 1 day | 0.998 | about 1 year |
+| Operational Claim confidence, `volatile` class | 1 day | 0.99 | about 10 weeks |
 | Foundational Claim confidence | none | 1 | no decay; reviewed instead |
 | Ephemeral Claim | not decayed; expires (Chapter 7) | | |
+
+Operational Claims carry a **decay class**, set by policy for each predicate or domain and recorded on the Claim (`decay_class`):
+
+- **`volatile`**, for knowledge that changes as activities move on: schedules and timetables, current assignments, project status, tool and library versions, the state of a community (cohesion, Community-of-Practice status, norms in use), and the DLA's own capability Claims, which change whenever its models, prompts or policies do.
+- **`standard`**, the default for every other operational Claim: findings, explanations and facts about a subject that have not been consolidated. At this rate a well-supported finding keeps its support for months. The stability review can then observe it holding steady and propose consolidation (Chapter 7, section 7.9.4).
+
+With the `volatile` rate as the only rate, an established result that had not been consolidated would lose half its evidence every ten weeks, and could never show the steady confidence that stability requires.
 
 This is the discrete realisation of the calculus's `−γ·T_uncertainty` term. Decay is applied lazily (when an opinion is next read for a decision, or during scheduled reviews) and always by an event (`TrustReviewed`, `ConfidenceUpdated`), so it is replayable.
 

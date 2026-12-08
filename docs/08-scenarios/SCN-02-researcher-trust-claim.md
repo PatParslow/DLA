@@ -122,13 +122,13 @@ The discovery-service re-requests with a minimised bundle: the two public Resour
 
 The synthesis is a derived Resource with the DLA as author (DLA-LMI-019). It is not evidence about C1; nothing a language model writes is believed on its say-so. Its value is in pointing the desk study at the right passages and in two hypotheses, recorded as the DLA's own Claims at hypothesis modality: that misreporting intermediaries pass on overconfident opinions which the operator then propagates; and that the size of any overestimate grows with the misreporting rate. Both are now things the investigation can test.
 
-**Desk study (29 January).** The desk study reads the excerpt of the calculus of trust that says trust "degrades across hops rather than passing through unchanged, and an intermediary's own untrustworthiness should suppress, not just relay, what they vouch for". Like the logical result, it qualifies C1: degradation per hop is expected, but the text does not say the operator alone is enough. Document item, discounted by the paper's ability and its author's integrity: `(0.090, 0.090, 0.820)`. C1, with three days' decay of the first item at the operational rate `k = 0.99`: `(0.168, 0.168, 0.665)`.
+**Desk study (29 January).** The desk study reads the excerpt of the calculus of trust that says trust "degrades across hops rather than passing through unchanged, and an intermediary's own untrustworthiness should suppress, not just relay, what they vouch for". Like the logical result, it qualifies C1: degradation per hop is expected, but the text does not say the operator alone is enough. Document item, discounted by the paper's ability and its author's integrity: `(0.090, 0.090, 0.820)`. C1, with three days' decay of the first item at the standard operational rate `k = 0.998` (Ontology chapter 1, section 1.5.2): `(0.169, 0.169, 0.662)`.
 
-**Benchmarking (2 February).** The DLA runs its own propagation code, with `λ` switched off, against synthetic networks whose true trustworthiness is known, for four misreporting rates (0%, 10%, 15%, 20%) on three-hop chains. With no misreporting the estimates are not overestimated (supports C1); at each nonzero rate they are, by more as the rate rises (refutes). The four runs share code and source, so they form one independence group and fuse by averaging (Ontology chapter 1, section 1.5.5): each refuting run alone would be `(0, 0.340, 0.660)`; the group is `(0.085, 0.255, 0.660)`. C1: `(0.185, 0.314, 0.500)`, P = 0.436.
+**Benchmarking (2 February).** The DLA runs its own propagation code, with `λ` switched off, against synthetic networks whose true trustworthiness is known, for four misreporting rates (0%, 10%, 15%, 20%) on three-hop chains. With no misreporting the estimates are not overestimated (supports C1); at each nonzero rate they are, by more as the rate rises (refutes). The four runs share code and source, so they form one independence group and fuse by averaging (Ontology chapter 1, section 1.5.5): each refuting run alone would be `(0, 0.340, 0.660)`; the group is `(0.085, 0.255, 0.660)`. C1: `(0.189, 0.316, 0.495)`, P = 0.436.
 
-**Reading-group discussion (Thursday 4 February).** The group discusses the question. Pat argues the operator does not model misreporting (refutes); two regulars and two newer participants agree with M (supports). The DLA observes the discussion under the group's observation agreement. Pat's item, discounted by Pat's ability and integrity and by peer discussion as a method, is `(0, 0.070, 0.930)`; each regular's is `(0.022, 0, 0.978)`; the two newer participants have no trust history and contribute `(0, 0, 1)` each. Five voices, four of them for C1, move it hardly at all: C1 becomes `(0.195, 0.329, 0.476)`. The DLA records every contribution, attributed, and learns from each only in proportion to trust (ADD chapter 7, section 7.6). For the newer participants this is the zero-trust case, and it is the correct outcome: majority opinion in a discussion is not evidence about how a formula behaves.
+**Reading-group discussion (Thursday 4 February).** The group discusses the question. Pat argues the operator does not model misreporting (refutes); two regulars and two newer participants agree with M (supports). The DLA observes the discussion under the group's observation agreement. Pat's item, discounted by Pat's ability and integrity and by peer discussion as a method, is `(0, 0.070, 0.930)`; each regular's is `(0.022, 0, 0.978)`; the two newer participants have no trust history and contribute `(0, 0, 1)` each. Five voices, four of them for C1, move it hardly at all: C1 becomes `(0.199, 0.333, 0.468)`. The DLA records every contribution, attributed, and learns from each only in proportion to trust (ADD chapter 7, section 7.6). For the newer participants this is the zero-trust case, and it is the correct outcome: majority opinion in a discussion is not evidence about how a formula behaves.
 
-**Rowan's simulation (10 February).** Rowan's model runs in the isolated runner for the same four misreporting rates with independent random seeds supplied by Rowan. Results agree in direction with the benchmark. Source Rowan, method `simulation`: single runs `(0.222, 0, 0.778)` and `(0, 0.222, 0.778)`; the averaged group `(0.056, 0.167, 0.778)`. With decay applied to every earlier item for the days since it was recorded, C1 is `r = 0.912781`, `s = 1.729988`, `(0.197, 0.373, 0.431)`, P = 0.412.
+**Rowan's simulation (10 February).** Rowan's model runs in the isolated runner for the same four misreporting rates with independent random seeds supplied by Rowan. Results agree in direction with the benchmark. Source Rowan, method `simulation`: single runs `(0.222, 0, 0.778)` and `(0, 0.222, 0.778)`; the averaged group `(0.056, 0.167, 0.778)`. With decay applied to every earlier item for the days since it was recorded, C1 is `r = 0.984898`, `s = 1.836495`, `(0.204, 0.381, 0.415)`, P = 0.412.
 
 | Seq | Event type | Producer | Key payload fields | Causation |
 |-----|-----------|----------|--------------------|-----------|
@@ -138,21 +138,21 @@ The synthesis is a derived Resource with the DLA as author (DLA-LMI-019). It is 
 | 36421 | `InvestigationStepCompleted` | discovery-service | `method: benchmarking`, four `EvidenceProposed`, `independence_group: bench-36421` | 36420 |
 | 36530–36536 | `ParticipationObserved`, `EvidenceProposed` ×5 | perception-gateway | discussion contributions, `method: peer-discussion` | channel observation |
 | 37204 | `InvestigationStepCompleted` | discovery-service | `method: simulation`, `requested_by: Rowan`, evidence group `sim-37204` | 37198 |
-| 37210 | `ConfidenceUpdated` | model-service | C1 `(0.197, 0.373, 0.431)` | 37209 |
+| 37210 | `ConfidenceUpdated` | model-service | C1 `(0.204, 0.381, 0.415)` | 37209 |
 
 **State snapshot, 10 February.**
 
 | Date | Evidence added | C1 confidence | Total weight `r + s` | P |
 |------|----------------|---------------|----------------------|---|
 | 26 Jan | logical inference | (0.113, 0.113, 0.773) | 0.586 | 0.500 |
-| 29 Jan | desk study | (0.168, 0.168, 0.665) | 1.008 | 0.500 |
-| 2 Feb | benchmark (4 runs, one group) | (0.185, 0.314, 0.500) | 1.998 | 0.436 |
-| 4 Feb | discussion (5 voices) | (0.195, 0.329, 0.476) | 2.200 | 0.433 |
-| 10 Feb | simulation (4 runs, one group) | (0.197, 0.373, 0.431) | 2.643 | 0.412 |
+| 29 Jan | desk study | (0.169, 0.169, 0.662) | 1.022 | 0.500 |
+| 2 Feb | benchmark (4 runs, one group) | (0.189, 0.316, 0.495) | 2.044 | 0.436 |
+| 4 Feb | discussion (5 voices) | (0.199, 0.333, 0.468) | 2.277 | 0.433 |
+| 10 Feb | simulation (4 runs, one group) | (0.204, 0.381, 0.415) | 2.821 | 0.412 |
 
 ## 6. Phase 4: resolution and method-trust feedback (10 February)
 
-After the simulation step, the discovery-service checks the resolution condition: total weight 2.643 ≥ 5/2, discriminating weight (benchmark 1.030 decayed over eight days to 0.951, plus simulation 0.571, about 1.522) ≥ 3/2. The Gap is resolved. Resolution here means the DLA now has enough evidence to say something, not that it believes or disbelieves C1: C1's opinion `(0.197, 0.373, 0.431)` meets neither the accept nor the reject thresholds, so the DLA's Belief is `suspend`, leaning against. The contradiction with the designers' rationale is resolved `scope_split`: the evidence supports C1 when intermediaries report faithfully and contradicts it when they misreport, so C1 is revised to carry the scope "when intermediaries report their opinions faithfully", and the rationale Claim gains the qualifier "when intermediaries may misreport". The DLA's own `λ` is unchanged; policy parameters are changed by the owner and reviewer at the termly policy review, with this investigation as evidence (DLA-REF-005).
+After the simulation step, the discovery-service checks the resolution condition: total weight 2.821 ≥ 5/2, discriminating weight (benchmark 1.030 decayed over eight days to 1.014, plus simulation 0.571, about 1.585) ≥ 3/2. The Gap is resolved. Resolution here means the DLA now has enough evidence to say something, not that it believes or disbelieves C1: C1's opinion `(0.204, 0.381, 0.415)` meets neither the accept nor the reject thresholds, so the DLA's Belief is `suspend`, leaning against. The contradiction with the designers' rationale is resolved `scope_split`: the evidence supports C1 when intermediaries report faithfully and contradicts it when they misreport, so C1 is revised to carry the scope "when intermediaries report their opinions faithfully", and the rationale Claim gains the qualifier "when intermediaries may misreport". The DLA's own `λ` is unchanged; policy parameters are changed by the owner and reviewer at the termly policy review, with this investigation as evidence (DLA-REF-005).
 
 Method-trust feedback compares each Method's evidence with the direction of the resolution, which leans to disbelief (Ontology chapter 5, section 5.4.3):
 
@@ -180,7 +180,7 @@ The self-prediction made at planning ("will resolve the Gap within budget") is c
 | 37227 | `QuestionAnswered` | discovery-service | `answer: C1 (revised)`, `answer_confidence` | 37212 |
 | 37230 | `ResponseDelivered` | interaction-service | report to Rowan | 37227 |
 
-**Pat's replication (24 February).** Pat writes an independent implementation and runs the four configurations. A new independence group, source Pat, whose report is testimony: `(0.044, 0.131, 0.825)`. With fourteen days' further decay on everything else, C1 is `r = 0.899036`, `s = 1.821102`, `(0.190, 0.386, 0.424)`. The total weight, 2.720, is barely higher than on 10 February: decay at the operational rate has removed almost as much as the replication added. This is a feature of the design worth seeing plainly: an operational Claim's support erodes on a ten-week half-life, so findings that matter must either be re-evidenced or, once strong and stable enough, proposed for consolidation (Ontology chapter 7, section 7.9.4).
+**Pat's replication (24 February).** Pat writes an independent implementation and runs the four configurations. A new independence group, source Pat, whose report is testimony: `(0.044, 0.131, 0.825)`. With fourteen days' further decay on everything else, C1 is `r = 1.063737`, `s = 2.103918`, `(0.206, 0.407, 0.387)`. The total weight rises from 2.821 to 3.168: at the `standard` rate, a fortnight's decay removes little, and an independent replication adds what it should. Research findings of this kind hold their support for months (a half-life of about a year), long enough for the stability review to judge whether C1, once its scope is settled, should be proposed for consolidation (Ontology chapter 7, section 7.9.4).
 
 ## 7. What each person sees
 
@@ -204,7 +204,7 @@ The self-prediction made at planning ("will resolve the Gap within budget") is c
 
 ## 9. Postconditions
 
-- C1 revised with a scope qualifier, confidence `(0.190, 0.386, 0.424)` on 24 February, Belief `suspend`; the designers' rationale Claim qualified; `λ` unchanged pending policy review.
+- C1 revised with a scope qualifier, confidence `(0.206, 0.407, 0.387)` on 24 February, Belief `suspend`; the designers' rationale Claim qualified; `λ` unchanged pending policy review.
 - Two DLA hypotheses recorded at hypothesis modality, each with evidence from the benchmark and simulation.
 - Method trust in `trust-systems`: benchmarking `(0.818, 0, 0.182)`, simulation `(0.842, 0.053, 0.105)`, peer discussion `(0.250, 0.500, 0.250)`.
 - The escalation episode recorded in full, including the denial.

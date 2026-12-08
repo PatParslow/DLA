@@ -522,6 +522,7 @@ Example (committed as seq 20335): a second extraction from the handbook's summar
 | `domain` | ElementRef<concept\|role> | R | Assigned domain. |
 | `modality` | Claim `modality` | R | |
 | `classification` | Claim `classification` | R | Decided classification. |
+| `decay_class` | `standard` \| `volatile` | O | For operational Claims; absent means `standard` (Ontology chapter 1, section 1.5.2). |
 | `confidence` | Opinion | R | Initial confidence. |
 | `evidence_weights` | EvidenceWeights | R | Weights behind `confidence` (EVT-TYP-05). |
 | `content_hash` | string | R | SHA-256 of the normalised form (Ontology chapter 3, section 3.2.4). |

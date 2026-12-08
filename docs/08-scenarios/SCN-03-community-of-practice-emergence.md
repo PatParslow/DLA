@@ -32,7 +32,7 @@ Each Sunday night the agenda dispatches a `community-window` item. The community
 
 In week 1 the cluster {Ama, Chen, Dara} appears around the first recursion exercise. In week 2 it recurs with p4 (overlap 3/4). In week 3 it recurs again; a second cluster {p5, n1, n2} also appears, about revision timetables, and lapses two windows later. At the close of week 3 the first candidate has persisted for three windows with at least three participants, so the community-service proposes it and accepts it.
 
-Cohesion takes each matched window as one unit of positive evidence, decayed by `0.99⁷` per window: after three windows `r = 1 + 0.99⁷ + 0.99¹⁴` (quantised), giving `(0.583, 0, 0.417)`. Without decay it would be `(3/5, 0, 2/5)`, the figure Volume 7 quotes. `is_cop` starts at `(0, 0, 1)`: no Community-of-Practice evidence has been assessed yet.
+Cohesion takes each matched window as one unit of positive evidence, decayed at the `volatile` rate for community state, `0.99⁷` per window: after three windows `r = 1 + 0.99⁷ + 0.99¹⁴` (quantised), giving `(0.583, 0, 0.417)`. Without decay it would be `(3/5, 0, 2/5)`, the figure Volume 7 quotes. `is_cop` starts at `(0, 0, 1)`: no Community-of-Practice evidence has been assessed yet.
 
 **Table 3.1: Detection events (close of week 3, Sunday 1 November).**
 

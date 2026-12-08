@@ -56,3 +56,17 @@ Judgement calls made without a question:
 - **Where it is written.** Ontology §6.2.2, ADD §8.4.4 (the planning prediction is now checked against an external assessment, not the DLA-computed goal state) and §8.4.3. New DLA-REF-018 with two scenarios. The Vol 5 example names Ben's recorded answer as the outcome. SCN-05's readiness predictions are stated to be checked against the learners' marks.
 - **Rejected alternative.** Allowing self-judged checks at a reduced weight. Any weight greater than zero still lets the DLA confirm itself, and the reduced weight would be arbitrary.
 - **Unchanged.** An unresolvable prediction, one whose admissible observable never arrived, still counts against the predictor (DLA-REF-008).
+
+## #5 Operational Claim decay of 0.99/day (2026-12-08)
+
+- **Finding.** At 0.99 a day, an operational Claim without new evidence drifts by more than 0.05 in projected probability within weeks. So it can never meet the stability criterion (Ontology §7: steady across reviews), and so can never be consolidated. The decay rate and the consolidation route contradicted each other.
+- **Decision.** Operational Claims carry a `decay_class`, set by policy per predicate or domain:
+  - `standard`, 0.998 a day (half-life about a year, the same as ability trust), the default;
+  - `volatile`, 0.99 a day, for timetables, assignments, project status, tool versions, community state and the DLA's own capability Claims.
+
+  Ontology §1.5.2, §3.2 and §7; `ClaimClassified.decay_class`; new DLA-EPI-028.
+- **Rejected alternatives.** A single slower rate, which would keep community state and schedules confident long after they had changed. Per-domain volatility estimated from data, which is attractive but needs a track record the DLA does not have at the start; it is a candidate later refinement.
+- **Scenario consequences:**
+  - SCN-03, SCN-05 and Volume 7's community chapters already used 0.99 for volatile material (community state, self-capabilities). Only the wording changed.
+  - SCN-02 was recomputed at 0.998. Its outcomes hold, and its passage on "erosion on a ten-week half-life" is replaced.
+  - SCN-07 was recomputed: accept now comes at study 4 again. Its later subplot is rewritten. Hysteresis was previously exercised by fast decay, which is now gone. It is now exercised by an unreviewed preprint of a failed replication during exams: the band keeps `accept` where the policy without hysteresis would revert. A peer-reviewed independent replication in June then reverts the Belief and reopens the Gap. This also exercises the unreviewed-document rule from #1. The new events use seqs 41291, 47711–47715 and 50310–50330, all checked unused. The old row at 41403 was dropped.

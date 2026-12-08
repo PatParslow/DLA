@@ -73,7 +73,7 @@ The capability Claim follows the same record from a different angle, as evidence
 | 30 Jun 2027 | (0.615, 0.141, 0.244) | suspend |
 | 30 Sep 2027 | (0.448, 0.103, 0.449) | suspend |
 
-Over the summer, with no teaching and so no checks, the capability Claim loses most of its support: operational decay at 0.99 a day roughly halves evidence every ten weeks. The self model is not allowed to keep a capability Claim confident on old evidence. At the start of the second year the DLA's account of this capability is "some evidence, now dated".
+Over the summer, with no teaching and so no checks, the capability Claim loses most of its support: capability Claims about the DLA itself are `volatile` (its capabilities change whenever its models, prompts or policies do), and decay at 0.99 a day roughly halves their evidence every ten weeks. The self model is not allowed to keep a capability Claim confident on old evidence. At the start of the second year the DLA's account of this capability is "some evidence, now dated".
 
 ### 3.3 What the DLA says about itself
 

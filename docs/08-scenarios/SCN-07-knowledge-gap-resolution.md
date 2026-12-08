@@ -1,6 +1,6 @@
 # SCN-07: A Knowledge Gap from Uncertainty to Resolution
 
-This scenario follows one Gap through its whole life in `dla.pat-01`: the low-confidence Claim "Spaced practice improves retention compared with massed practice", which the Ontology uses as its worked example of confidence (chapter 3, section 3.5.2) and of investigation planning (chapter 5, section 5.5.4). Here the investigation is given in full, event by event: detection, salience, planning with method costs, a failed step and re-planning, the steps that succeed, resolution, method-trust feedback, a Belief change, and then the less tidy part, in which ageing evidence and a qualifying study test the Belief's hysteresis and the Gap reopens. All opinions are exact rationals shown to three places; the Claim is operational, so its evidence decays at `k = 0.99` a day.
+This scenario follows one Gap through its whole life in `dla.pat-01`: the low-confidence Claim "Spaced practice improves retention compared with massed practice", which the Ontology uses as its worked example of confidence (chapter 3, section 3.5.2) and of investigation planning (chapter 5, section 5.5.4). Here the investigation is given in full, event by event: detection, salience, planning with method costs, a failed step and re-planning, the steps that succeed, resolution, method-trust feedback, a Belief change, and then the less tidy part, in which a qualifying study and two failed replications test the Belief's hysteresis and the Gap reopens. All opinions are exact rationals shown to three places; the Claim is operational knowledge of the `standard` decay class, so its evidence decays at `k = 0.998` a day (Ontology chapter 1, section 1.5.2).
 
 ## 1. Actors
 
@@ -100,18 +100,18 @@ The open-access search returns nine candidates; five are primary experimental st
 
 Before attaching them, the model-service applies the independence rules (Ontology chapter 1, section 1.5.5). Items are dependent when they rest on the same finding: a shared source or Resource, one item's grounds including the other's source, overlapping grounds, or a `derived_from` or `influence` Relationship. Citing the same background literature does not count. The five studies have different authors and report their own data, so each is a primary item with no grounds beyond its own experiment. One further check matters: R1 is a review, and if any of the five were among the studies R1 summarised, e1 and that study would rest on the same experiment and must share an independence group. R1 was published before all five, so none can be in it. The five studies are five independent groups.
 
-Each study contributes `(51/125, 0, 74/125)` ≈ (0.408, 0, 0.592), that is `51/37` ≈ 1.378 units of positive evidence. The desk study reads one study every second day from 10 March, and each attachment first decays the stored weights for the days since the last update (`k = 0.99` a day, quantised):
+Each study contributes `(51/125, 0, 74/125)` ≈ (0.408, 0, 0.592), that is `51/37` ≈ 1.378 units of positive evidence. The desk study reads one study every second day from 10 March, and each attachment first decays the stored weights for the days since the last update (`k = 0.998` a day, quantised):
 
 | After | Confidence in C | Belief |
 |-------|-----------------|--------|
 | starting state, 1 March | (0.233, 0.018, 0.748) | suspend |
-| study 1, 10 March | (0.488, 0.011, 0.501) | suspend |
-| study 2, 12 March | (0.617, 0.008, 0.375) | suspend |
-| study 3, 14 March | (0.692, 0.006, 0.301) | suspend |
-| study 4, 16 March | (0.742, 0.005, 0.252) | suspend |
-| study 5, 18 March | (0.778, 0.005, 0.218) | accept |
+| study 1, 10 March | (0.493, 0.012, 0.495) | suspend |
+| study 2, 12 March | (0.621, 0.009, 0.370) | suspend |
+| study 3, 14 March | (0.698, 0.007, 0.295) | suspend |
+| study 4, 16 March | (0.748, 0.006, 0.246) | accept |
+| study 5, 18 March | (0.784, 0.005, 0.211) | accept |
 
-After the fourth study `b ≥ 0.7` holds but `u = 0.252` is just above 0.25, so the Belief stays `suspend`: the thresholds are applied as written, not rounded. After the fifth, on 18 March, both hold and the reflection-service revises the Belief from `suspend` to `accept`. The stored weights are then `r = 7.148236`, `s = 0.041456`, and the projected probability is 0.887. Had all five studies been attached on 1 March, with no decay, the result would be `(0.786, 0.005, 0.209)`, the figure of Ontology chapter 5, section 5.5.4 and Volume 6, chapter 4; the difference is the seventeen days of decay the investigation took, which an operational Claim's evidence always undergoes.
+After the fourth study, `b ≥ 0.7` and `u ≤ 0.25` hold, and the reflection-service revises the Belief from `suspend` to `accept`. After the fifth, on 18 March, the stored weights are `r = 7.43928`, `s = 0.047535`, and the projected probability is 0.890. Had all five studies been attached on 1 March, with no decay, the result would be `(0.786, 0.005, 0.209)`, the figure of Ontology chapter 5, section 5.5.4 and Volume 6, chapter 4. The small difference is the seventeen days of decay the investigation took.
 
 | Seq | Event type | Producer | Key payload fields | Causation |
 |-----|-----------|----------|--------------------|-----------|
@@ -120,9 +120,10 @@ After the fourth study `b ≥ 0.7` holds but `u = 0.252` is just above 0.25, so 
 | 40704–40708 | `ResourceIngested` ×5 | discovery-service | the five studies, `content_hash`, `authors` | 40702 |
 | 40811 | `EvidenceProposed` | discovery-service | study 1, `evidence_kind: document`, `raw_weight: 3`, `independence_group: s1`, excerpt reference | 40810 |
 | 40812 | `EvidenceAttached` | model-service | `adjusted_weight: 3`, note: independence check against R1 | 40811 |
-| 40813 | `ConfidenceUpdated` | model-service | `(0.488, 0.011, 0.501)`, `explanation` | 40812 |
-| … | as above for studies 2–4; the Belief is unchanged | | | |
-| 41402 | `ConfidenceUpdated` | model-service | `(0.778, 0.005, 0.218)`, `evidence_weights: {r: 7148236/1000000, s: 41456/1000000, W: 2}` | 41401 |
+| 40813 | `ConfidenceUpdated` | model-service | `(0.493, 0.012, 0.495)`, `explanation` | 40812 |
+| … | as above for studies 2–4 | | | |
+| 41291 | `BeliefRevised` | reflection-service | `position: accept`, `trigger: 41290` (study 4's `ConfidenceUpdated`), `thresholds` | 41290 |
+| 41402 | `ConfidenceUpdated` | model-service | `(0.784, 0.005, 0.211)`, `evidence_weights: {r: 7439280/1000000, s: 47535/1000000, W: 2}` | 41401 |
 
 ## 7. Phase 5: resolution and feedback (18 March)
 
@@ -143,8 +144,7 @@ Chen's Question is answered: the answer Claim C now meets the asker's required c
 
 | Seq | Event type | Producer | Key payload fields | Causation |
 |-----|-----------|----------|--------------------|-----------|
-| 41403 | `BeliefRevised` | reflection-service | `position: accept`, `trigger: 41402`, `thresholds` | 41402 |
-| 41404 | `GapResolved` | discovery-service | `resolution: [41402]`, `investigation: 40612`, `condition` | 41403 |
+| 41404 | `GapResolved` | discovery-service | `resolution: [41402]`, `investigation: 40612`, `condition` | 41402 |
 | 41405 | `InvestigationCompleted` | discovery-service | `outcome`, `spent`, `method_feedback: [literature-review +, desk-study +]` | 41404 |
 | 41406 / 41407 | `TrustObserved` ×2 | discovery-service | methods, `learning-science`, positive, `cause: 41405` | 41405 |
 | 41408 / 41409 | `TrustRevised` ×2 | trust-service | as in the table | 41406 / 41407 |
@@ -154,40 +154,48 @@ Chen's Question is answered: the answer Claim C now meets the asker's required c
 
 **What Chen sees.** "I said I'd look into it. Five experimental studies from different groups found that spreading practice out improves how much people remember later, compared with cramming. I'm now fairly confident: a little each day is better. Here are the studies." The explanation link shows every item, its source and its discount.
 
-## 8. Phase 6: ageing evidence, a qualifying study, and hysteresis (April and May)
+## 8. Phase 6: a qualifying study, two failed replications, and hysteresis (April to June)
 
-An operational Claim's evidence decays. At the monthly review on 15 April, 28 days after resolution, the stored weights decay to `r = 5.394912`, `s = 0.031288`, and C is `(0.726, 0.004, 0.269)`. Uncertainty now exceeds 0.25. Without hysteresis the belief policy would revert the Belief to `suspend`; with the hysteresis of ADD chapter 7, section 7.5, reversion requires `b < 0.65` or `u > 0.3`, and neither holds. The Belief stays `accept`.
+An operational Claim's evidence decays, but at the `standard` rate a well-supported finding holds for months. At the monthly review on 15 April, 28 days after resolution, the stored weights decay to `r = 7.033736`, `s = 0.044944`, and C is `(0.775, 0.005, 0.220)`. Nothing changes.
 
-On 17 April a large preregistered study is ingested that finds no spacing advantage for a specific kind of material (highly integrated procedural tasks practised in a single session) while confirming it for factual material. It does not refute C; it qualifies it. As a `qualifies` item with raw weight 3 it contributes evenly to both sides, `(0.204, 0.204, 0.592)`, after the same discounts. Two more days' decay and the new item give `r = 5.976742`, `s = 0.719854`, and C is `(0.687, 0.083, 0.230)`. Belief mass is now below 0.7 as well, and still the Belief stays `accept`: `b = 0.687 ≥ 0.65` and `u = 0.230 ≤ 0.3`. The qualification is also recorded as a candidate scope refinement for C (the reflection-service proposes a reformulation with a scope qualifier, to be reviewed at the termly review). During the revision weeks the DLA goes on recommending spaced revision, now mentioning the exception for procedural material.
+On 17 April a large preregistered study is ingested that finds no spacing advantage for a specific kind of material (highly integrated procedural tasks practised in a single session) while confirming it for factual material. It does not refute C; it qualifies it. As a `qualifies` item with raw weight 3 it contributes evenly to both sides, `(0.204, 0.204, 0.592)`, after the same discounts. Two more days' decay and the new item give `r = 7.694818`, `s = 0.733953`, and C is `(0.738, 0.070, 0.192)`: still `accept` on its own terms. The qualification is recorded as a candidate scope refinement for C: the reflection-service proposes a reformulation with a scope qualifier, to be reviewed at the termly review.
 
-At the monthly review on 15 May, 28 days later, decay takes C to `r = 4.510762`, `s = 0.543288`, `(0.639, 0.077, 0.284)`, below 0.65 (the band was crossed on the 23rd day after the qualifying study, but nothing read the Claim for a decision between reviews, and decay is applied lazily). The Belief reverts to `suspend`. The resolution that rested on C no longer holds, and the Gap reopens (Ontology chapter 7, section 7.7). Its salience is now low: the revision-support goal's horizon has passed and the goal is satisfied, so its importance falls to the knowledge-model floor. The discovery-service considers it, finds that the obvious method (re-reading the same studies) adds no new evidence, and accepts it, with the reason "re-evidence before next revision season" and a `reconsider_above` threshold. The accepted Gap remains visible as a known unknown.
+On 12 May, in the middle of the revision weeks, an unreviewed preprint reports a failed replication: in a classroom setting, spacing showed no advantage. The preprint's authors are unknown to the DLA, so it is weighed like a stranger's testimony, under the presumption of good faith (Ontology chapter 4, section 4.5.1). Its refutation, raw weight 3, contributes `(0, 0.204, 0.796)`. C becomes `r = 7.319171`, `s = 1.210686`, `(0.695, 0.115, 0.190)`. Belief mass is now below 0.7, so without hysteresis the belief policy would revert the Belief to `suspend`. With the hysteresis of ADD chapter 7, section 7.5, reversion requires `b < 0.65` or `u > 0.3`, and neither holds. The Belief stays `accept`, and the DLA goes on recommending spaced revision through the exam period, now mentioning the exception for procedural material and the unreviewed replication.
+
+On 21 June, after the exams, a second failed replication is ingested, this one peer-reviewed and from an independent group, so it is weighed like the original studies. After five weeks' decay C stood at `(0.684, 0.113, 0.203)`. The new refutation, `(0, 0.408, 0.592)`, takes it to `r = 6.755905`, `s = 2.495893`, `(0.600, 0.222, 0.178)`, below 0.65. The Belief reverts to `suspend`. The resolution that rested on C no longer holds, and the Gap reopens (Ontology chapter 7, section 7.7). Its salience is now low: the revision-support goal's horizon has passed and the goal is satisfied, so its importance falls to the knowledge-model floor. The discovery-service considers it and accepts it, with the reason "re-evidence before next revision season, including the replications" and a `reconsider_above` threshold. The accepted Gap remains visible as a known unknown.
 
 | Date | Event | Confidence in C | b | u | Belief | Without hysteresis |
 |------|-------|-----------------|---|---|--------|--------------------|
-| 18 Mar | resolution | (0.778, 0.005, 0.218) | 0.778 | 0.218 | accept | accept |
-| 15 Apr | review (decay) | (0.726, 0.004, 0.269) | 0.726 | 0.269 | accept | suspend |
-| 17 Apr | qualifying study | (0.687, 0.083, 0.230) | 0.687 | 0.230 | accept | suspend |
-| 15 May | review (decay) | (0.639, 0.077, 0.284) | 0.639 | 0.284 | suspend | suspend |
+| 18 Mar | resolution | (0.784, 0.005, 0.211) | 0.784 | 0.211 | accept | accept |
+| 15 Apr | review (decay) | (0.775, 0.005, 0.220) | 0.775 | 0.220 | accept | accept |
+| 17 Apr | qualifying study | (0.738, 0.070, 0.192) | 0.738 | 0.192 | accept | accept |
+| 12 May | unreviewed failed replication | (0.695, 0.115, 0.190) | 0.695 | 0.190 | accept | suspend |
+| 21 Jun | peer-reviewed failed replication | (0.600, 0.222, 0.178) | 0.600 | 0.178 | suspend | suspend |
 
 | Seq | Event type | Producer | Key payload fields | Causation |
 |-----|-----------|----------|--------------------|-----------|
-| 44811 | `ConfidenceUpdated` | model-service | `(0.726, 0.004, 0.269)`, `trigger: review` | 44810 (`AgendaItemDispatched`) |
-| 44812 | `ReviewCompleted` | model-service | `review_kind: claim-review`, Belief unchanged (reflection-service applied hysteresis) | 44810 |
-| 44960 | `ResourceIngested` | perception-gateway | the preregistered study | none |
+| 44811 | `ConfidenceUpdated` | model-service | `(0.775, 0.005, 0.220)`, `trigger: review` | 44810 (`AgendaItemDispatched`) |
+| 44812 | `ReviewCompleted` | model-service | `review_kind: claim-review`, Belief unchanged | 44810 |
+| 44960 | `ResourceIngested` | perception-gateway | the preregistered study, `editorial_control: peer-reviewed` | none |
 | 44966 | `EvidenceAttached` | model-service | `direction: qualifies`, `adjusted_weight: 3` | 44965 |
-| 44967 | `ConfidenceUpdated` | model-service | `(0.687, 0.083, 0.230)` | 44966 |
+| 44967 | `ConfidenceUpdated` | model-service | `(0.738, 0.070, 0.192)` | 44966 |
 | 44970 | `ClaimProposed` | reflection-service | scope-qualified reformulation of C, for review | 44967 |
-| 48120 | `ConfidenceUpdated` | model-service | `(0.639, 0.077, 0.284)` | 48119 |
-| 48121 | `BeliefRevised` | reflection-service | `accept → suspend`, `trigger: 48120`, `thresholds: {revert: b < 13/20 or u > 3/10}` | 48120 |
-| 48122 | `GapRevised` | discovery-service | `state: open`, `reason: resolving Claim weakened`, `salience` | 48121 |
-| 48123 | `QuestionReopened` | discovery-service | `question: 40523`, `reason: answer confidence fell` | 48121 |
-| 48130 | `GapAccepted` | discovery-service | `reason: re-evidence before next revision season`, `reconsider_above` | 48129 |
+| 47711 | `ResourceIngested` | perception-gateway | the replication preprint, `editorial_control: none` | none |
+| 47714 | `EvidenceAttached` | model-service | `direction: refutes`, `adjusted_weight: 3`, integrity: presumption of good faith | 47713 |
+| 47715 | `ConfidenceUpdated` | model-service | `(0.695, 0.115, 0.190)`; the reflection-service applies hysteresis and records no Belief change | 47714 |
+| 50310 | `ResourceIngested` | perception-gateway | the published replication, `editorial_control: peer-reviewed` | none |
+| 50316 | `EvidenceAttached` | model-service | `direction: refutes`, `adjusted_weight: 3` | 50315 |
+| 50317 | `ConfidenceUpdated` | model-service | `(0.600, 0.222, 0.178)` | 50316 |
+| 50318 | `BeliefRevised` | reflection-service | `accept → suspend`, `trigger: 50317`, `thresholds: {revert: b < 13/20 or u > 3/10}` | 50317 |
+| 50319 | `GapRevised` | discovery-service | `state: open`, `reason: resolving Claim weakened`, `salience` | 50318 |
+| 50320 | `QuestionReopened` | discovery-service | `question: 40523`, `reason: answer confidence fell` | 50318 |
+| 50330 | `GapAccepted` | discovery-service | `reason: re-evidence before next revision season, including the replications`, `reconsider_above` | 50329 |
 
-The hysteresis band did what it is for. Without it, the DLA would have stopped recommending spaced revision in the middle of the revision period because evidence had aged by a month and a study had qualified one case, and then could have flipped back and forth with each review. With it, the DLA kept a stable position through the period in which learners needed advice, while recording every change in the evidence, and let go of the Belief only when the evidence had weakened past the reversion threshold. Whether this threshold is right for advice of this kind is open question OQ-03.
+The hysteresis band did what it is for. Without it, the DLA would have stopped recommending spaced revision in the middle of the exam period on the strength of one unreviewed preprint, and could have flipped back if a rebuttal appeared a week later. With it, the DLA kept a stable position while learners needed advice, recorded every change in the evidence and told learners about it, and let go of the Belief when a reviewed, independent replication pushed the evidence past the reversion threshold. Whether this threshold is right for advice of this kind is open question OQ-03.
 
 ## 9. What each person sees
 
-**Chen and other learners.** The answer to the question, with the evidence and the confidence in words; in May, if they ask again, "the studies I read in March still point the same way, but I haven't rechecked them recently and one newer study found an exception, so treat this as likely rather than settled."
+**Chen and other learners.** The answer to the question, with the evidence and the confidence in words; in May, if they ask again, "the studies I read in March still point the same way, but a newer study found an exception for procedural tasks, and a not-yet-reviewed replication found no advantage in classrooms, so treat this as likely rather than settled"; in late June, "two replications have now failed, so I'm no longer confident spacing helps in every setting."
 
 **Pat (owner).** The goal and its progress; the failed step and the request to renew the library credentials; the investigation's cost; the accepted Gap in the weekly knowledge-model health report.
 
@@ -205,10 +213,10 @@ The hysteresis band did what it is for. Without it, the DLA would have stopped r
 
 ## 11. Postconditions
 
-- C is `(0.639, 0.077, 0.284)` on 15 May, Belief `suspend`, with a pending scope reformulation.
+- C is `(0.600, 0.222, 0.178)` on 21 June, Belief `suspend`, with a pending scope reformulation.
 - The Gap has passed through `open → investigating → resolved → open → accepted`, each transition an event with its reason.
 - Method trust in `learning-science`: `literature-review` `(0.814, 0.047, 0.140)`, `desk-study` `(0.773, 0.045, 0.182)`.
-- Chen's Question answered in March and reopened in May.
+- Chen's Question answered in March and reopened in June.
 
 ## 12. Requirements and design exercised
 

@@ -74,6 +74,7 @@ A **Claim** is a reified proposition. It extends the base element with:
 | `modality` | enum | `assertion`, `hypothesis`, `prediction`, `definition`, `norm`, `report` (section 3.2.2). |
 | `confidence` | Opinion | Computed from evidence (section 3.5). |
 | `classification` | enum | `foundational`, `operational`, `ephemeral` (Chapter 7). |
+| `decay_class` | enum | For operational Claims: `standard` (default) or `volatile`, setting the decay rate (Chapter 1, section 1.5.2). Set by policy for the Claim's predicate or domain. |
 | `valid_from`, `valid_to` | timestamps | When the proposition holds, for time-bounded propositions. |
 | `supersedes` | claim id or null | A Claim this one refines or replaces (same claimant). |
 | `evidence` | list of evidence ids | Maintained index of Evidence bearing on it. |

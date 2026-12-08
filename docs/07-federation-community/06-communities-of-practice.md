@@ -30,7 +30,7 @@ Each window, after detection and matching (Chapter 5, section 5.3.10), the commu
 - negative (`s + 1`) if `min(D, E, P) < 1/4`;
 - nothing if the minimum lies between, because the window is not decisive either way.
 
-`is_cop` is the opinion from these counts with `W = 2` (Ontology chapter 1, section 1.4.2), decayed with the operational-Claim default (Ontology chapter 1, section 1.5.2: `k = 0.99` a day, about 0.932 per weekly window). Table 6.1 shows the undecayed values, for clarity; the last column gives the decayed values, and decay does not change any threshold decision below. The rule produces an opinion that says how much evidence there is, not only what it suggests: a group observed for two decisive windows has high uncertainty whatever those windows showed.
+`is_cop` is the opinion from these counts with `W = 2` (Ontology chapter 1, section 1.4.2), decayed at the `volatile` rate for community state (Ontology chapter 1, section 1.5.2: `k = 0.99` a day, about 0.932 per weekly window). Table 6.1 shows the undecayed values, for clarity; the last column gives the decayed values, and decay does not change any threshold decision below. The rule produces an opinion that says how much evidence there is, not only what it suggests: a group observed for two decisive windows has high uncertainty whatever those windows showed.
 
 **Table 6.1: The study group's Community-of-Practice evidence, weeks 4 to 12.**
 

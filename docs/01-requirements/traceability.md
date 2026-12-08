@@ -96,6 +96,7 @@ ADD chapter 13 gives each phase's acceptance criteria as prose. This volume labe
 | DLA-EPI-025 Learners' misconceptions are not resolved by overriding them | M | P5 | 3.6.4, 6.3.2 | 9.2.3 | `ContradictionDetected`, `StanceRevised`, `ContradictionResolved` | ADR-017 | SCN-01 | P5-AC1 |
 | DLA-EPI-026 Revision changes form; supersession changes substance | S | P1 | 7.2, 1.10, 3.2 | 6.1 | `ClaimRevised`, `ClaimRecorded`; EVT-TYP-17 | — | SCN-01 | — |
 | DLA-EPI-027 Claims change state only by valid lifecycle transitions | M | P1 | 7.1, 7.2 | 6.7.1 | `ProposalRejected`, `ClaimRetired` | — | — | — |
+| DLA-EPI-028 Operational confidence decays at its class's rate | M | P1 | 1.5.2, 3.2, 7.9.2 | — | `ClaimClassified`, `ConfidenceUpdated` | — | SCN-02, SCN-03, SCN-05, SCN-07 | — |
 
 ### TRU
 
@@ -537,12 +538,12 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | Item | Requirements | Count |
 |---|---|---|
 | SCN-01 | EPI-001, EPI-007, EPI-008, EPI-009, EPI-010, EPI-019, EPI-022, EPI-025, EPI-026, TRU-006, GOL-001, GOL-002, GOL-003, GOL-005, GOL-006, GOL-007, GOL-008, GOL-009, GOL-010, GOL-015, GOL-018, DIS-002, DIS-007, DIS-011, REF-001, REF-006, REF-018, IDN-003, IDN-004, IDN-005, IDN-006, IDN-007, IDN-008, IDN-009, IDN-010, IDN-016, IDN-017, EVT-013, DEP-002, DEP-007, AUD-005, LMI-005, LMI-008, LMI-010, LMI-015, INT-001, INT-002, INT-003, INT-006, INT-007, INT-008, INT-009, INT-010, INT-011, INT-012, INT-014, INT-017, INT-018, PRV-001, PRV-002, PRV-004, PRV-006, PRV-008, PRV-009, PRV-010, PRV-011, PRV-012, PRV-015, PRV-017, PRV-019, SAF-015, SAF-016, PER-003, PER-007, PER-020, PER-024 | 76 |
-| SCN-02 | EPI-001, EPI-004, EPI-005, EPI-006, EPI-011, EPI-022, TRU-009, TRU-011, TRU-017, TRU-018, TRU-023, TRU-025, GOL-001, DIS-006, DIS-008, DIS-009, DIS-011, DIS-017, DIS-019, DEP-014, AUD-005, AUD-006, LMI-002, LMI-009, LMI-010, LMI-011, LMI-013, LMI-019, INT-004, INT-013, SAF-014 | 31 |
-| SCN-03 | EPI-007, EPI-017, TRU-005, TRU-006, TRU-019, TRU-020, GOL-018, DIS-015, DIS-020, REF-012, IDN-002, IDN-003, IDN-009, IDN-015, IDN-018, COM-001, COM-002, COM-003, COM-004, COM-005, COM-006, COM-007, COM-008, COM-009, COM-010, COM-011, COM-012, COM-013, COM-014, COM-015, COM-016, FED-013, PRV-006, PRV-007, PER-012 | 35 |
+| SCN-02 | EPI-001, EPI-004, EPI-005, EPI-006, EPI-011, EPI-022, EPI-028, TRU-009, TRU-011, TRU-017, TRU-018, TRU-023, TRU-025, GOL-001, DIS-006, DIS-008, DIS-009, DIS-011, DIS-017, DIS-019, DEP-014, AUD-005, AUD-006, LMI-002, LMI-009, LMI-010, LMI-011, LMI-013, LMI-019, INT-004, INT-013, SAF-014 | 32 |
+| SCN-03 | EPI-007, EPI-017, EPI-028, TRU-005, TRU-006, TRU-019, TRU-020, GOL-018, DIS-015, DIS-020, REF-012, IDN-002, IDN-003, IDN-009, IDN-015, IDN-018, COM-001, COM-002, COM-003, COM-004, COM-005, COM-006, COM-007, COM-008, COM-009, COM-010, COM-011, COM-012, COM-013, COM-014, COM-015, COM-016, FED-013, PRV-006, PRV-007, PER-012 | 36 |
 | SCN-04 | TRU-002, TRU-003, TRU-004, TRU-013, TRU-015, IDN-019, FED-001, FED-002, FED-003, FED-004, FED-005, FED-006, FED-007, FED-008, FED-009, FED-010, FED-011, FED-012, FED-013, FED-014, FED-015, FED-016, FED-017, FED-018, FED-019, AUD-007, PRV-002, PRV-003, PRV-004, PRV-005 | 30 |
-| SCN-05 | EPI-002, EPI-005, EPI-020, EPI-021, TRU-004, TRU-016, TRU-021, GOL-004, GOL-011, GOL-016, GOL-017, DIS-005, REF-002, REF-005, REF-006, REF-007, REF-008, REF-009, REF-010, REF-015, REF-016, REF-017, REF-018, IDN-001, IDN-011, IDN-012, IDN-013, IDN-014, EVT-001, EVT-012, EVT-016, EVT-021, DEP-011, AUD-003, AUD-013, AUD-014, LMI-012, INT-015, PRV-013, SAF-001, SAF-002, SAF-003, SAF-004, PER-001, PER-008, PER-019 | 46 |
+| SCN-05 | EPI-002, EPI-005, EPI-020, EPI-021, EPI-028, TRU-004, TRU-016, TRU-021, GOL-004, GOL-011, GOL-016, GOL-017, DIS-005, REF-002, REF-005, REF-006, REF-007, REF-008, REF-009, REF-010, REF-015, REF-016, REF-017, REF-018, IDN-001, IDN-011, IDN-012, IDN-013, IDN-014, EVT-001, EVT-012, EVT-016, EVT-021, DEP-011, AUD-003, AUD-013, AUD-014, LMI-012, INT-015, PRV-013, SAF-001, SAF-002, SAF-003, SAF-004, PER-001, PER-008, PER-019 | 47 |
 | SCN-06 | EPI-012, EPI-013, EPI-014, EPI-015, EPI-018, EPI-019, EPI-023, TRU-001, TRU-002, TRU-003, TRU-005, TRU-008, TRU-012, TRU-014, TRU-015, TRU-022, TRU-024, REF-011, IDN-012, COM-012, FED-011, EVT-005, EVT-006, EVT-011, EVT-014, EVT-015, EVT-018, EVT-025, AUD-004, AUD-009, AUD-010, AUD-011, AUD-012, AUD-015, LMI-002, LMI-007, LMI-014, INT-016, SAF-005, SAF-006, SAF-007, SAF-008, SAF-009, SAF-010, SAF-011, SAF-012, SAF-013, SAF-019, PER-004, PER-005, PER-013 | 51 |
-| SCN-07 | EPI-009, EPI-010, EPI-011, EPI-012, EPI-022, EPI-023, EPI-024, TRU-017, GOL-012, DIS-001, DIS-002, DIS-003, DIS-004, DIS-005, DIS-006, DIS-008, DIS-009, DIS-010, DIS-012, DIS-013, DIS-014, DIS-015, DIS-016, DIS-018, DIS-019, REF-002, INT-005, PRV-010 | 28 |
+| SCN-07 | EPI-009, EPI-010, EPI-011, EPI-012, EPI-022, EPI-023, EPI-024, EPI-028, TRU-017, GOL-012, DIS-001, DIS-002, DIS-003, DIS-004, DIS-005, DIS-006, DIS-008, DIS-009, DIS-010, DIS-012, DIS-013, DIS-014, DIS-015, DIS-016, DIS-018, DIS-019, REF-002, INT-005, PRV-010 | 29 |
 
 **Table T.6: Coverage of exit-gate criteria.**
 
@@ -590,7 +591,7 @@ The tables below list, for each item, the requirements that cite it (area and nu
 
 | Area | Must | Should | Could | Total | Scenarios | Phases |
 |---|---|---|---|---|---|---|
-| EPI | 22 | 5 | 0 | 27 | 29 | P0 1, P1 14, P2 8, P3 2, P4 1, P5 1 |
+| EPI | 23 | 5 | 0 | 28 | 30 | P0 1, P1 15, P2 8, P3 2, P4 1, P5 1 |
 | TRU | 20 | 5 | 1 | 26 | 26 | P2 21, P3 1, P5 1, P6 2, P7 1 |
 | GOL | 13 | 6 | 0 | 19 | 14 | P1 1, P3 17, P5 1 |
 | DIS | 15 | 4 | 1 | 20 | 18 | P3 18, P5 1, P6 1 |
@@ -606,11 +607,11 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | PRV | 16 | 2 | 1 | 19 | 16 | P1 4, P4 1, P5 14 |
 | SAF | 19 | 0 | 0 | 19 | 19 | P2 5, P3 2, P4 2, P5 10 |
 | PER | 19 | 5 | 0 | 24 | 19 | P0 2, P1 7, P2 3, P3 1, P4 2, P5 8, P6 1 |
-| **All** | 256 | 60 | 6 | 322 | 282 | |
+| **All** | 257 | 60 | 6 | 323 | 283 | |
 
 ## T.5 Coverage findings
 
-**Every item is covered.** Each of the 21 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 256 Must requirements has at least one acceptance scenario (282 scenarios in all).
+**Every item is covered.** Each of the 21 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 257 Must requirements has at least one acceptance scenario (283 scenarios in all).
 
 **Thin coverage.** Some items are covered by only one requirement, which is adequate where the item is narrow and worth watching where it is broad:
 
@@ -623,4 +624,4 @@ The tables below list, for each item, the requirements that cite it (area and nu
 
 **Exit-gate criteria that depend on artefacts outside the system.** P5-AC5 (pilot readiness) depends on a completed DPIA and P6-AC1 on a synthetic dataset with planted structure. The requirements specify what the system must produce for them (DLA-PRV-014, DLA-COM-006); the DPIA template and the dataset are test assets to be built in P5 and P6.
 
-**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 282 scenarios and 1,716 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.
+**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 283 scenarios and 1,724 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.

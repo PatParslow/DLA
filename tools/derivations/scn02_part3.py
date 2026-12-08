@@ -1,6 +1,6 @@
 exec(open('scn02_corroboration.py').read().split("def total")[0])
 from datetime import date
-k=F(99,100); D0=date(2027,1,26)
+k=F(499,500); D0=date(2027,1,26)   # standard decay class (#5)
 dated=[("logic",date(2027,1,26)),("calc",date(2027,1,29)),("bench_self",date(2027,2,2)),
        ("pat_disc",date(2027,2,4)),("reg1",date(2027,2,4)),("reg2",date(2027,2,4)),("unk1",date(2027,2,4)),("unk2",date(2027,2,4)),
        ("sim_rowan",date(2027,2,10)),("sim_pat",date(2027,2,24))]

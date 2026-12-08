@@ -10,7 +10,7 @@ Requirement format, priorities, phases, verification methods, exit-gate labels a
 
 The DLA does not store facts. It stores Claims, reified propositions attributed to a claimant, with evidence, provenance, a computed confidence opinion and a classification (Ontology chapter 3; AP2; ADR-002). Positions on Claims are Stances, and the DLA's own positions are Beliefs. Confidence is a subjective-logic opinion computed from Evidence by a fixed algorithm (Ontology chapter 3, section 3.5) over exact rationals (ADR-018). Contradictions are first-class elements, never silently resolved (ADR-006).
 
-The requirements in this area fall into five groups. EPI-001 to EPI-008 fix what a Claim and a Stance are and what the model-service must check before recording one. EPI-009 states the belief policy. EPI-010 to EPI-017 fix how Evidence is recorded and how confidence is computed from it, including the treatment of dependent sources, unknown sources, rejected evidence and the DLA's own echoed suggestions. EPI-018 to EPI-021 fix classification and migration. EPI-022 to EPI-027 cover contradictions, revision and the lifecycle.
+The requirements in this area fall into five groups. EPI-001 to EPI-008 fix what a Claim and a Stance are and what the model-service must check before recording one. EPI-009 states the belief policy. EPI-010 to EPI-017 fix how Evidence is recorded and how confidence is computed from it, including the treatment of dependent sources, unknown sources, rejected evidence and the DLA's own echoed suggestions. EPI-018 to EPI-021 fix classification and migration. EPI-022 to EPI-027 cover contradictions, revision and the lifecycle, and EPI-028 how operational confidence decays by class.
 
 Two properties run through the area. First, everything is attributed and nothing is overwritten: a change in knowledge is a new Claim, a revised confidence or a changed Stance, and the old state remains in the log. Second, every computed value is reproducible: given the same events, the same confidence results on any machine, which is what makes the explanation records trustworthy and the acceptance scenarios exact. The worked example of Ontology chapter 3, section 3.5.2 (the spaced-practice Claim) is used throughout as a regression fixture, because its expected value, `(0.233, 0.018, 0.748)`, was computed by hand from the algorithm and has been recomputed independently.
 
@@ -521,6 +521,25 @@ Feature: DLA-EPI Claims, stances, evidence, confidence, classification and contr
     Given an ephemeral Claim that has been retired with reason "expired"
     When an "EvidenceProposed" supporting it arrives
     Then the log contains a "ProposalRejected" with failed check "references"
+```
+
+### DLA-EPI-028: Operational confidence decays at its class's rate
+
+**Statement.** The model-service SHALL decay the evidence weights of each operational Claim at the rate of its `decay_class`: `standard`, 0.998 a day, by default; `volatile`, 0.99 a day, for the predicates and domains policy marks as volatile. Policy SHALL mark as volatile at least timetables and schedules, current assignments, project status, tool and library versions, community state, and the DLA's capability Claims about itself. Foundational Claims SHALL NOT be decayed. Ephemeral Claims SHALL expire rather than decay.
+
+**Rationale.** A single fast rate would make established, unconsolidated knowledge lose half its support every ten weeks, and would prevent it ever showing the steady confidence that stability and consolidation require (Ontology chapter 1, section 1.5.2; chapter 7, section 7.9).
+
+**Priority:** Must. **Phase:** P1. **Verification:** Test. **Gate:** —.
+**Sources:** Ontology 1.5.2, 3.2, 7.9.2. **Interfaces:** `ClaimClassified`, `ConfidenceUpdated`. **Scenarios:** SCN-07, SCN-02, SCN-03, SCN-05.
+
+```gherkin
+  @DLA-EPI-028 @P1
+  Scenario: A finding keeps its support for months; a timetable entry does not
+    Given an operational Claim in "learning-science" of decay class "standard" with evidence weights r "6" and s "0"
+    And an operational Claim about a lab timetable of decay class "volatile" with evidence weights r "6" and s "0"
+    When both are reviewed after "70" days without new evidence
+    Then the first has r above "5.2"
+    And the second has r below "3.0"
 ```
 
 ## 2.2 Area TRU: Trust

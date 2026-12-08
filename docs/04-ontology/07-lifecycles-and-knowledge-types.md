@@ -146,7 +146,7 @@ Every Claim has a classification. Classification governs how much the Claim may 
 
 **Properties.**
 
-- Confidence evidence decays (default per-day retention 0.99, Chapter 1, section 1.5.2).
+- Confidence evidence decays at the rate of the Claim's decay class (Chapter 1, section 1.5.2): `standard`, 0.998 a day, by default; `volatile`, 0.99 a day, for knowledge that changes as activities move on, such as timetables, project status, community state and the DLA's own capabilities.
 - Reviewed when the associated Activity, Goal or period changes (end of term, project milestone) and on a medium schedule (default: monthly).
 - Retained while referenced by an active Goal, model or Investigation, then for a retention period (default: two years after last reference for non-personal Claims; personal Claims follow the learner's retention terms).
 
