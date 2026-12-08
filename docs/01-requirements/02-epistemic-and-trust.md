@@ -251,20 +251,34 @@ Feature: DLA-EPI Claims, stances, evidence, confidence, classification and contr
 
 ### DLA-EPI-012: Dependent sources are not double counted
 
-**Statement.** Evidence items that share a claimant, cite the same Resource, or are connected by an `influence` or `derived_from` Relationship SHALL be placed in the same independence group and fused by averaging fusion; repeated identical evidence within one Activity SHALL likewise share a group. The grouping decision and the rule that made it SHALL be recorded in the explanation record.
+**Statement.** Evidence items on a Claim SHALL be placed in the same independence group, and fused by averaging fusion, when they rest on the same finding, by the rules of Ontology chapter 1, section 1.5.5: they share a source or Resource; one item's `grounds` include the other's source; their `grounds` overlap; they are connected by an `influence` or `derived_from` Relationship; they repeat identical evidence within one Activity; or one echoes the DLA's own suggestion. Secondary items whose grounds are unknown SHALL share a group with each other. Sharing citations for other purposes SHALL NOT make items dependent. The grouping decision and the rule that made it SHALL be recorded in the explanation record.
 
 **Rationale.** A blog post that cites a review article is not independent support; counting both cumulatively would let repetition masquerade as corroboration (Ontology chapter 1, section 1.5.5).
 
 **Priority:** Must. **Phase:** P1. **Verification:** Test. **Gate:** —.
-**Sources:** Ontology 1.5.5, 3.4.3, 3.5.2; ADD 7.8. **Interfaces:** `ConfidenceUpdated`. **Scenarios:** SCN-07, SCN-06.
+**Sources:** Ontology 1.5.5, 3.4, 3.4.3, 3.5.2; ADD 7.6.1, 7.8. **Interfaces:** `ConfidenceUpdated`. **Scenarios:** SCN-07, SCN-06.
 
 ```gherkin
   @DLA-EPI-012 @P1 @negative
   Scenario: A blog post citing a review does not double the review's support
     Given the Claim "Spaced practice improves retention compared with massed practice" has evidence "e1" from review "R1"
     When evidence "e2" from blog "R2", which cites "R1", is attached
-    Then "e1" and "e2" are fused by averaging into the group opinion "(0.160, 0, 0.840)"
+    Then "e1" and "e2" are fused by averaging into the group opinion "(0.143, 0, 0.857)"
     And the group's contribution is not the cumulative fusion of "e1" and "e2"
+    And the explanation record names the rule "one rests on the other"
+
+  @DLA-EPI-012 @P1
+  Scenario: Studies that share background references remain independent
+    Given two primary studies "S1" and "S2" of spacing, from different research groups, report their own experiments on the spaced-practice Claim
+    And both cite the textbook "T9" in their introductions but not as grounds for their findings
+    When their evidence items are attached
+    Then they are placed in different independence groups and fuse cumulatively
+
+  @DLA-EPI-012 @P1
+  Scenario: Secondary items of unknown basis are grouped together
+    Given two blog posts support the spaced-practice Claim and neither cites its basis
+    When their evidence items are attached with grounds "unknown"
+    Then they share one independence group and fuse by averaging
 ```
 
 ### DLA-EPI-013: Evidence from unknown sources contributes only uncertainty

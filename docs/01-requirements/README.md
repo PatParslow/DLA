@@ -24,7 +24,7 @@ Numerical values in requirements are policy defaults (Ontology chapter 1, sectio
 
 ## Acceptance scenarios
 
-Scenarios are written to run on PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`), so they use only what it supports: `Feature`, `Background`, `Scenario`, `Given`/`When`/`Then`/`And`, `@tag` lines and doc strings. They use no scenario outlines and no data tables; values a step needs are written in double quotes so that step templates with `{placeholders}` capture them. Each area begins with a feature header whose Background sets the fixture log and parameters; the area's scenarios, in order, complete its feature file. All 276 scenarios have been run through the runner with no step definitions registered; every step was reported as undefined and none failed to parse (traceability, section T.5).
+Scenarios are written to run on PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`), so they use only what it supports: `Feature`, `Background`, `Scenario`, `Given`/`When`/`Then`/`And`, `@tag` lines and doc strings. They use no scenario outlines and no data tables; values a step needs are written in double quotes so that step templates with `{placeholders}` capture them. Each area begins with a feature header whose Background sets the fixture log and parameters; the area's scenarios, in order, complete its feature file. All 278 scenarios have been run through the runner with no step definitions registered; every step was reported as undefined and none failed to parse (traceability, section T.5).
 
 Scenarios use the suite's example world: learners Ama, Ben, Chen, Dara and Eli; the researcher Rowan; the lecturer and owner Sam; the instance `dla.pat-01`; peers `dla.reading-cop-01` and `dla.ben-01`; and unconsented forum accounts named `forum-user-<n>`. Opinions are the Ontology's worked values (for example the spaced-practice confidence `(0.233, 0.018, 0.748)`, Rowan's discount `(0.56, 0.08, 0.36)`, the Dara propagation `(0.645, 0.065, 0.290)`, the gating weight 0.72) or new values computed with the Ontology's operators and stated with their derivation where they first appear.
 
@@ -69,7 +69,7 @@ Scenarios start from named fixture logs, which the phase P0 test harness provide
 | COM | 16 | 12 | SAF | 19 | 19 |
 | FED | 19 | 16 | PER | 24 | 19 |
 
-In all, 321 requirements (255 Must, 60 Should, 6 Could) with 276 acceptance scenarios.
+In all, 321 requirements (255 Must, 60 Should, 6 Could) with 278 acceptance scenarios.
 
 ## Additions
 

@@ -116,7 +116,9 @@ Example (committed as seq 20330): the perception-gateway extracts the assignment
 | `content` | ContentRef | R | The evidence itself (chapter 2, section 2.8). |
 | `raw_weight` | Rational | R | Weight before modifiers and discounting; defaults by kind are in Ontology Table 3.1. |
 | `modifiers` | [Modifier] | O | `{"rule": string, "factor": Rational}`, the raw-weight modifiers the proposer believes apply (Ontology chapter 3, section 3.4.3); the model-service recomputes them. |
-| `independence_group` | string | O | Proposed group; the model-service decides. |
+| `grounds` | [ElementRef<resource\|claim\|evidence>] \| `"unknown"` | O | What the item cites as its basis for this Claim (Ontology chapter 3, section 3.4); absent or `[]` for a primary item. |
+| `primary` | boolean | O | The source reports its own data or observation. Absent means `false` for `document` and `testimony` kinds and `true` for `observation`, `measurement` and `experiment`. |
+| `independence_group` | string | O | Proposed group; the model-service decides by the rules of Ontology chapter 1, section 1.5.5. |
 | `supersedes` | ElementRef<evidence> | O | Evidence this corrects. |
 
 **Preconditions.** For `content.ref_kind` `excerpt` with text, the hash matches (EVT-TYP-13). For self-reported evidence, `source` is the person.

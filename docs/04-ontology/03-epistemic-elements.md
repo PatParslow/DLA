@@ -192,7 +192,9 @@ Stances of other people are recorded only when they state a position, or when th
 | `content` | reference | Excerpt reference, observation event, measurement value, conversation turn. |
 | `raw_weight` | rational ≥ 0 | Evidence weight before discounting (section 3.4.3). |
 | `strength` | Opinion | The evidence's contribution after discounting (section 3.5). |
-| `independence_group` | string | Evidence items in the same group are treated as dependent (Chapter 1, section 1.5.5). |
+| `grounds` | list of element ids | The studies, datasets or Resources the item cites as its basis for this Claim; empty for a primary item that reports its own data. Recorded at extraction; `unknown` when a secondary item's basis could not be determined. |
+| `primary` | boolean | True when the source reports its own data or observation (an experiment, a measurement, a learner's answer); false for reviews, textbook passages, blog posts and relayed testimony. |
+| `independence_group` | string | Evidence items in the same group are treated as dependent; the rules are in Chapter 1, section 1.5.5. |
 | `status` | enum | `accepted`, `rejected`, `superseded`. |
 | `rejection_reason` | text + element ids | When rejected. |
 

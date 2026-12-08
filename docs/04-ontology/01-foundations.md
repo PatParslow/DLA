@@ -224,7 +224,17 @@ d = (d₁·u₂ + d₂·u₁) / (u₁ + u₂)
 u = (2·u₁·u₂) / (u₁ + u₂)
 ```
 
-Whether two sources are independent is itself a judgement, recorded in the explanation record. The default is conservative: sources are treated as dependent when they share a claimant, share a cited Resource, or are connected by an `influence` or `derived_from` Relationship (Chapter 2).
+Whether two items are independent is itself a judgement, recorded in the explanation record with the rule that made it. The test is whether they **rest on the same finding**, not whether their authors read the same literature. Two evidence items on a Claim are placed in the same independence group when any of these holds:
+
+1. **Same source.** They share a source (claimant), or they are two excerpts of one Resource.
+2. **One rests on the other.** One item's `grounds` (Chapter 3, section 3.4), meaning the studies, datasets or Resources it cites as its basis for this Claim, include the other item's source. A blog post that cites a review for the Claim rests on the review.
+3. **Shared grounds.** Their `grounds` overlap: two reviews that both base the Claim on the same experiment, two reports of one dataset.
+4. **Recorded influence.** They are connected by an `influence` or `derived_from` Relationship (Chapter 2).
+5. **Repetition.** They repeat identical evidence within one Activity (Chapter 3, section 3.4.3), or one echoes the DLA's own suggestion (ADD chapter 7, section 7.6.1).
+
+Citing common literature for other purposes does not make two items dependent. Almost any two papers in a field share some references, and treating that as dependence would place nearly all literature in one group, so that independent studies could never add up.
+
+Grounds are recorded when the evidence is extracted. A **primary** item reports its source's own data or observation (an experiment, a measurement, a learner's answer) and rests on nothing else unless its grounds say so. A **secondary** item (a review, a textbook passage, a blog post, relayed testimony) rests on what it cites. When a secondary item's grounds could not be extracted, it is placed in a group shared with every other secondary item on the same Claim whose grounds are likewise unknown. The conservative default thus applies where it is needed, to secondary material of unknown basis, and not to primary reports.
 
 ### 1.5.6 Quantisation of stored evidence weights
 

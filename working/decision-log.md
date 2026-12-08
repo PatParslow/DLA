@@ -19,3 +19,19 @@ Judgement calls made without a question:
   - SCN-01: Ama's self-reports are discounted by their assigned integrity (1/2, 0, 1/2).
 - **Vouching weight 1/2.** Weaker than direct fabrication (weight 2), because the voucher was deceived or careless rather than the author.
 - **Accepted ADRs are not edited** (ADR-007 kept its old rounded figure); ADR-021 supersedes where they differ.
+
+## #2 Dependence rule "share a cited Resource" (2026-12-08)
+
+- **Decision.** Dependence means resting on the same finding. Items share an independence group when they:
+  - share a source or Resource;
+  - have one item's `grounds` include the other's source;
+  - have overlapping `grounds`;
+  - are linked by `influence` or `derived_from`;
+  - repeat within one Activity;
+  - or echo the DLA itself.
+
+  Shared bibliography alone is not dependence (Ontology §1.5.5).
+- **New Evidence fields.** `grounds` (what the item cites as its basis for this Claim) and `primary` (it reports its own data). Both are recorded at extraction. Added to the Ontology (§3.4) and to `EvidenceProposed` in Volume 5, as optional fields.
+- **Unknown grounds.** Secondary items whose grounds are unknown are grouped together per Claim. This keeps the conservative default for secondary material of unknown basis without applying it to primary reports. Rejected alternative: treating unknown grounds as independent, which would let a stack of unsourced blog posts add up.
+- **Rejected alternative: an overlap threshold** on bibliographies. It is arbitrary, and it still conflates reading the same papers with resting on the same finding.
+- **No values changed**: the existing groupings (R2 with R1; SCN-07's five studies independent; SCN-02's benchmark runs sharing a source) all follow from the new rules. DLA-EPI-012's scenario value was stale from #1 and is corrected to (0.143, 0, 0.857). Two scenarios added.
