@@ -1,0 +1,116 @@
+include "seq.patlang"
+
+make a function called mk takes type_name, category, service, instance, n, text returns env
+  return ["obj", [
+    ["actor", cj_s("dla.pat-01/dla/0000000001")], ["category", cj_s(category)],
+    ["disclosure", cj_s("internal")], ["occurred_at", cj_n(1794049262000 + n)],
+    ["payload", ["obj", [["text", cj_s(text)]]]],
+    ["producer", ["obj", [["instance", cj_s(instance)], ["service", cj_s(service)]]]],
+    ["producer_event_key", cj_s(service + "/" + instance + ".e1/" + pad_n(n, 12))],
+    ["provenance", ["obj", [["origin", cj_s("proposed")]]]],
+    ["subjects", ["arr", [cj_s("dla.pat-01/concept/0000000903")]]],
+    ["type", cj_s(type_name)], ["type_version", cj_s("1.0")]]]
+end
+
+make a function called configure takes sq returns sq2
+  sq.segment_size = 4
+  sq.fake_clock = 1794049263000
+  register(sq, "ClaimProposed", "proposal", "perception-gateway")
+  register(sq, "ClaimRecorded", "state", "model-service")
+  register(sq, "TrustObserved", "observation", "reflection-service")
+  subscribe(sq, "ClaimProposed", "model-service")
+  rule_add_to(sq.registry, "owner", ["ClaimProposed", "model-service"], [])
+  subscribe(sq, "ClaimProposed", "audit-service")
+  subscribe(sq, "ClaimRecorded", "reflection-service")
+  subscribe(sq, "ClaimRecorded", "audit-service")
+  subscribe(sq, "TrustObserved", "trust-service")
+  return sq
+end
+
+make a function called setup takes dir returns sq
+  if file_exists(dir) then
+    let old = list_dir(dir)
+    let i = 0
+    while i < list_len(old) do
+      remove_file(dir + "/" + old[i])
+      let i = i + 1
+    end
+  else
+    make_directory(dir)
+  end
+  return configure(seq_new(dir, ["perception-gateway", "model-service", "reflection-service"]))
+end
+
+queue_use_driver("vfs")
+let sq = setup("es-demo")
+let i = 1
+while i <= 5 do
+  queue_publish("dla.perception-gateway.outbox", canonical(mk("ClaimProposed", "proposal", "perception-gateway", "pg-1", i, "claim " + i)))
+  let i = i + 1
+end
+queue_publish("dla.model-service.outbox", canonical(mk("ClaimRecorded", "state", "model-service", "ms-1", 1, "recorded")))
+queue_publish("dla.reflection-service.outbox", canonical(mk("TrustObserved", "observation", "reflection-service", "rs-1", 1, "outcome")))
+# four faulty messages
+queue_publish("dla.perception-gateway.outbox", "{\"type\": \"ClaimProposed\"}")
+queue_publish("dla.model-service.outbox", canonical(cj_with(mk("ClaimRecorded", "state", "model-service", "ms-1", 2, "x"), "seq", cj_n(99))))
+queue_publish("dla.reflection-service.outbox", canonical(mk("ClaimRecorded", "state", "reflection-service", "rs-1", 2, "not mine")))
+queue_publish("dla.perception-gateway.outbox", canonical(mk("ClaimProposed", "proposal", "perception-gateway", "pg-1", 3, "claim 3")))
+
+print("-- sequencing with round robin")
+let r = seq_step(sq)
+while r != "" do
+  print(r)
+  let r = seq_step(sq)
+end
+print("rejection report: " + queue_consume("dla.perception-gateway.rejected"))
+print("inbox of model-service: " + list_len(queue_pending("dla.model-service.inbox")) + " events")
+
+print("-- a learning freeze on ClaimProposed")
+sq.frozen_types = ["ClaimProposed"]
+queue_publish("dla.perception-gateway.outbox", canonical(mk("ClaimProposed", "proposal", "perception-gateway", "pg-1", 6, "claim 6")))
+print(seq_step(sq))
+
+print("-- verification")
+let segs = segment_names("es-demo")
+print(segs)
+print(verify_log("es-demo", segs))
+
+print("-- a crash between append and commit, then a torn write")
+queue_publish("dla.model-service.outbox", canonical(mk("ClaimRecorded", "state", "model-service", "ms-1", 3, "recorded again")))
+# the sequencer takes the message, appends the next record, and dies before writing head,
+# fanning out or acknowledging
+let pending = queue_consume_multi(["dla.model-service.outbox"])
+commit(sq, validate(sq, pending[1])[1])
+write_file("es-demo/head", "" + (sq.head - 1))
+append_file(segment_for(sq, sq.head + 1), "{\"actor\":\"dla.pat-01/dla/0000000001\",\"categ")
+print("on disk: head file says " + read_file("es-demo/head") + "; " + segment_for(sq, sq.head + 1) + " ends in a torn record")
+# the restarted sequencer: same configuration, state rebuilt from disk
+let sq2 = configure(seq_new("es-demo", ["perception-gateway", "model-service", "reflection-service"]))
+print(seq_recover(sq2))
+print("head " + sq2.head + "; next turn: " + seq_step(sq2))
+print(verify_log("es-demo", segment_names("es-demo")))
+
+print("-- tampering with a closed segment")
+let lines = split_lines(read_file("es-demo/segment-0000000005.evl"))
+let forged = cj_parse(lines[1])[1]
+let forged = cj_with(forged, "payload", ["obj", [["text", cj_s("claim 5, altered")]]])
+write_file("es-demo/segment-0000000005.evl", lines[0] + chr(10) + canonical(forged) + chr(10) + lines[2] + chr(10) + lines[3] + chr(10))
+print(verify_log("es-demo", segment_names("es-demo")))
+
+print("-- the same outboxes without rotation")
+let sq3 = setup("es-fixed")
+sq3.rotate = false
+let j = 1
+while j <= 5 do
+  queue_publish("dla.perception-gateway.outbox", canonical(mk("ClaimProposed", "proposal", "perception-gateway", "pg-2", j, "claim " + j)))
+  let j = j + 1
+end
+queue_publish("dla.model-service.outbox", canonical(mk("ClaimRecorded", "state", "model-service", "ms-2", 1, "recorded")))
+queue_publish("dla.reflection-service.outbox", canonical(mk("TrustObserved", "observation", "reflection-service", "rs-2", 1, "outcome")))
+let order = []
+let r3 = seq_step(sq3)
+while r3 != "" do
+  let order = list_push(order, r3)
+  let r3 = seq_step(sq3)
+end
+print(str_join(order, " | "))

@@ -1,0 +1,81 @@
+include "sl.patlang"
+
+# Ontology 3.5.2: "Spaced practice improves retention compared with massed practice".
+make a function called item_opinion takes direction, raw returns o
+  if direction == "supports" then
+    return sl_from_evidence(raw, 0, 2, 1/2)
+  elif direction == "refutes" then
+    return sl_from_evidence(0, raw, 2, 1/2)
+  end
+  return sl_from_evidence(raw / 2, raw / 2, 2, 1/2)
+end
+
+make a function called item_strength takes direction, raw, source_trust, method_trust returns o
+  let base = item_opinion(direction, raw)
+  let by_source = sl_discount(source_trust, base)
+  return sl_discount(method_trust, by_source)
+end
+
+let half = 1/2
+let r1 = sl_opinion(85/100, 5/100, 10/100, half)
+let r2 = sl_opinion(30/100, 20/100, 50/100, half)
+let sam = sl_opinion(70/100, 5/100, 25/100, half)
+let eli = sl_opinion(20/100, 10/100, 70/100, half)
+let litrev = sl_opinion(80/100, 5/100, 15/100, half)
+let testimony = sl_opinion(60/100, 10/100, 30/100, half)
+
+let e1 = item_strength("supports", 1, r1, litrev)
+let e2 = item_strength("supports", 1, r2, litrev)
+let e3 = item_strength("supports", 1, sam, testimony)
+let e4 = item_strength("refutes", 1, eli, testimony)
+print("e1 " + sl_show(e1) + "   exact " + e1[0] + ", " + e1[1] + ", " + e1[2])
+print("e2 " + sl_show(e2))
+print("e3 " + sl_show(e3))
+print("e4 " + sl_show(e4))
+
+# e2 cites R1: same independence group, averaging fusion.
+let g12 = sl_averaging(e1, e2)
+print("{e1,e2} averaged " + sl_show(g12))
+let ev12 = sl_to_evidence(g12, 2)
+let ev3 = sl_to_evidence(e3, 2)
+let ev4 = sl_to_evidence(e4, 2)
+print("evidence {e1,e2} r=" + sl_fmt(ev12[0], 3) + " s=" + sl_fmt(ev12[1], 3))
+print("evidence {e3}    r=" + sl_fmt(ev3[0], 3) + " s=" + sl_fmt(ev3[1], 3))
+print("evidence {e4}    r=" + sl_fmt(ev4[0], 3) + " s=" + sl_fmt(ev4[1], 3))
+
+let conf = sl_cumulative_all([g12, e3, e4], 2)
+print("confidence " + sl_show(conf))
+print("exact b = " + conf[0])
+let stored = sl_store_weights(sl_to_evidence(conf, 2))
+print("stored weights r=" + stored[0] + " s=" + stored[1])
+let requant = sl_from_evidence(stored[0], stored[1], 2, half)
+print("recomputed from stored " + sl_show(requant))
+
+# Belief policy (Ontology 3.3.2)
+let pos = "suspend"
+if (conf[0] >= 7/10) and (conf[2] <= 1/4) then
+  let pos = "accept"
+elif (conf[1] >= 7/10) and (conf[2] <= 1/4) then
+  let pos = "reject"
+end
+print("belief position: " + pos)
+
+# Ontology 5.5.4: five experimental results, raw weight 3, each from a
+# source trusted like R1 and obtained by literature review.
+let total_r = stored[0]
+let total_s = stored[1]
+let k = 0
+while k < 5 do
+  let item = item_strength("supports", 3, r1, litrev)
+  let ev = sl_to_evidence(item, 2)
+  let total_r = total_r + ev[0]
+  let total_s = total_s + ev[1]
+  let k = k + 1
+end
+let after = sl_from_evidence(total_r, total_s, 2, half)
+print("after investigation " + sl_show(after))
+let pos2 = "suspend"
+if (after[0] >= 7/10) and (after[2] <= 1/4) then
+  let pos2 = "accept"
+end
+print("belief position: " + pos2)

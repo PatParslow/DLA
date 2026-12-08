@@ -1,0 +1,52 @@
+# Concentration monitoring for one community's recursion vocabulary, four weekly
+# windows (exact rationals). Each window: label usage counts, sorted descending,
+# and how many uses trace back through causation to a DLA suggestion.
+let weeks = ["w12", "w13", "w14", "w15"]
+let counts = [[9, 6, 5, 4, 3, 3], [12, 9, 3, 3, 2, 1], [15, 10, 2, 2, 1], [17, 10, 2, 1]]
+let suggested = [2, 7, 10, 12]
+
+make a function called total takes xs returns t
+  let t = 0
+  let i = 0
+  while i < list_len(xs) do
+    let t = t + xs[i]
+    let i = i + 1
+  end
+  return t
+end
+
+make a function called top3 takes xs returns t
+  let t = 0
+  let i = 0
+  while i < 3 and i < list_len(xs) do
+    let t = t + xs[i]
+    let i = i + 1
+  end
+  return t
+end
+
+# Inverse Simpson index: the "effective number" of labels in use.
+make a function called effective takes xs returns e
+  let n = total(xs)
+  let s = 0
+  let i = 0
+  while i < list_len(xs) do
+    let s = s + (xs[i] / n) * (xs[i] / n)
+    let i = i + 1
+  end
+  return 1 / s
+end
+
+let first = top3(counts[0]) / total(counts[0])
+let i = 0
+while i < 4 do
+  let share = top3(counts[i]) / total(counts[i])
+  let follow = suggested[i] / top3(counts[i])
+  print(weeks[i] + ": top-3 share " + to_s(share) + ", effective labels " + to_s(effective(counts[i])) + ", suggestion-following share of top-3 uses " + to_s(follow))
+  let i = i + 1
+end
+let last = top3(counts[3]) / total(counts[3])
+let rise = last - first
+let follow = suggested[3] / top3(counts[3])
+print("rise over the four windows: " + to_s(rise))
+print("finding: " + to_s(rise >= 1/10 and follow >= 1/4))

@@ -6,13 +6,15 @@ The DLA is committed to PatLang by ADR-011. The volume does not argue that choic
 
 ## Toolchain assumptions
 
+PatLang's repository is [github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang). Paths such as `self_hosting/lib/queue.patlang` are relative to its root; the commands and `include` lines below use a checkout at `D:/PatLang`.
+
 Everything in this volume concerns the **v2 toolchain** of PatLang: the self-hosted compiler `self_hosting/build/v2.exe` and the interpreter `self_hosting/build/v2_interp.exe` built from the same sources and sharing one runtime (`self_hosting/v2/runtime/`). The earlier Rust runtime and the `patc1` compiler are not used and nothing here depends on them. Services are compiled to native Windows x64 executables with `v2.exe`; Linux native builds and WebAssembly builds exist and are subject to the same tests before use (ADD chapter 12, section 12.1).
 
 Libraries come from `self_hosting/lib/` (queue, JSON, Ollama client, HTTP client, signal discovery, task registry, isolate, event loop) and from the signed packages in `packages/` (sha256, sha512, curve25519, tls, signals, trust, port_marshal, file_marshal). Programs include them by path; an include path is resolved relative to the including file.
 
 ## How the examples were checked
 
-Every program presented as runnable was written to a scratch file, run with
+Every program presented as runnable is in the repository's `examples/` folder, listed with the output blocks it must reproduce, and `tools/check_examples.py` runs them all. Each was run with
 
 ```
 D:/PatLang/self_hosting/build/v2_interp.exe FILE.patlang < /dev/null

@@ -1,0 +1,12 @@
+# Methods as planner actions: preconditions, effects, cost.
+# The gap: does Ama's misconception about object references survive a worked trace?
+rule_add("available", ["ama"], [])
+action_add("literature_review", [], [["evidence", ["published_account"]]], [], 4)
+action_add("write_probe_program", [], [["artefact", ["probe"]]], [], 2)
+action_add("run_trace_with_learner", [["artefact", ["probe"]], ["available", ["ama"]]],
+  [["evidence", ["observed_prediction"]]], [], 3)
+action_add("peer_discussion", [["evidence", ["observed_prediction"]]],
+  [["evidence", ["peer_explanation"]]], [], 2)
+print(plan([["evidence", ["observed_prediction"]]]))
+print(plan([["evidence", ["observed_prediction"]], ["evidence", ["peer_explanation"]]]))
+print(plan([["evidence", ["published_account"]]]))

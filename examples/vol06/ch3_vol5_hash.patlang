@@ -1,0 +1,42 @@
+include "D:/PatLang/packages/sha256/sha256.patlang"
+include "cj.patlang"
+
+# Volume 5, section 1.12.1: Ben's utterance, sequenced as record 20512.
+let obs = ["obj", [
+  ["actor", cj_s("dla.pat-01/person/0000000219")],
+  ["category", cj_s("observation")],
+  ["correlation_id", cj_s("act-0000020510")],
+  ["disclosure", cj_s("personal")],
+  ["event_id", cj_s("dla.pat-01/event/0000020512")],
+  ["occurred_at", cj_n(1794049262140)],
+  ["payload", ["obj", [
+    ["activity", cj_s("dla.pat-01/activity/0000020510")],
+    ["addressed_to", ["arr", [cj_s("dla.pat-01/dla/0000000001")]]],
+    ["channel", cj_s("dla-chat")],
+    ["in_reply_to", cj_s("dla.pat-01/event/0000020511")],
+    ["lang", cj_s("en")],
+    ["speaker", cj_s("dla.pat-01/person/0000000219")],
+    ["text", cj_s("If I do b = a and change b.name, a changes too? I thought b was a copy.")],
+    ["turn_index", cj_n(3)]]]],
+  ["prev_hash", cj_s("92b52be1e798d94b6b921c23264b8cf503e43febb85b1e61db1fc598323adea3")],
+  ["producer", ["obj", [["service", cj_s("interaction-service")], ["instance", cj_s("is-1")]]]],
+  ["producer_event_key", cj_s("interaction-service/is-1.e1/000000008841")],
+  ["provenance", ["obj", [["sources", ["arr", [cj_s("dla.pat-01/person/0000000219")]]], ["origin", cj_s("observed")]]]],
+  ["recorded_at", cj_n(1794049262151)],
+  ["seq", cj_n(20512)],
+  ["subjects", ["arr", [cj_s("dla.pat-01/activity/0000020510"), cj_s("dla.pat-01/person/0000000219")]]],
+  ["type", cj_s("UtteranceReceived")],
+  ["type_version", cj_s("1.0")]]]
+let rec = cj_bytes(obs)
+print("bytes:  " + bytes_len(rec))
+print("sha256: " + sha256_hex(bytes_to_list(rec)))
+let text = bytes_to_str(rec)
+print(substr(text, 0, 120))
+let back = cj_parse(text)
+print("parse:  " + back[0])
+print("round trip identical: " + (canonical(back[1]) == text))
+print(cj_parse("{\"a\":1,\"a\":2}"))
+print(cj_parse("{\"x\":0.5}"))
+print(cj_parse("{\"incomplete"))
+print(cj_parse("[1,2] x"))
+print(canonical(["obj", [["t", cj_s("tab\there, bell" + chr(7) + ", caf" + chr(233) + "")]]]))

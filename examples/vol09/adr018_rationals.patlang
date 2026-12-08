@@ -1,0 +1,23 @@
+make a function called opinion takes r, s returns o
+  let w = 2
+  let t = r + s + w
+  return [r / t, s / t, w / t]
+end
+
+make a function called discount takes ab, bx returns o
+  let b = ab[0] * bx[0]
+  let d = ab[0] * bx[1]
+  let u = ab[1] + ab[2] + ab[0] * bx[2]
+  return [b, d, u]
+end
+
+let ben = opinion(4, 1)
+print(ben)
+print(ben[0] + ben[1] + ben[2])
+let peer = opinion(8, 2)
+print(peer)
+let d = discount(peer, opinion(1, 0))
+print(d)
+print(d[0] + d[1] + d[2])
+print((1/10 + 2/10 + 3/10) == (3/10 + 2/10 + 1/10))
+print((0.1 + 0.2 + 0.3) == (0.3 + 0.2 + 0.1))

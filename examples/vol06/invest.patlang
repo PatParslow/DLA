@@ -1,0 +1,132 @@
+# invest.patlang: Ontology 5.5.4 in miniature. Methods are planner actions,
+# costs are divided by the projected probability of method trust, a failed
+# step leads to re-planning, and outcomes become method trust evidence.
+include "sl.patlang"
+
+# A Method as the discovery-service holds it in its projection.
+# [name, base cost, method trust opinion in learning-science]
+make a function called catalogue returns ms
+  return [
+    ["desk_study", 1, sl_opinion(70/100, 10/100, 20/100, 1/2)],
+    ["literature_review", 4, sl_opinion(80/100, 5/100, 15/100, 1/2)],
+    ["ask_expert", 6, sl_opinion(60/100, 10/100, 30/100, 1/2)]]
+end
+
+make a function called planning_cost takes m returns c
+  return m[1] / sl_projected(m[2])
+end
+
+make a function called method_named takes ms, name returns m
+  let i = 0
+  while i < list_len(ms) do
+    if ms[i][0] == name then
+      return ms[i]
+    end
+    let i = i + 1
+  end
+  return []
+end
+
+# Plan in a fresh world, so that actions, facts and fluents of one planning
+# problem never meet another's. `excluded` lists failed method instances.
+make a function called plan_investigation takes ms, excluded returns result
+  let w = world_new()
+  let r = world_call(w, || do
+    let R = logic_var("R")
+    let W = logic_var("W")
+    rule_add("available", ["review-r1"], [])
+    rule_add("available", ["blog-r2"], [])
+    rule_add("doc_weight", ["review-r1", 1], [])
+    rule_add("doc_weight", ["primary-studies", 15], [])
+    rule_add("search_access", [], [])
+    rule_add("reachable", ["sam"], [])
+    let ds = method_named(ms, "desk_study")
+    let lr = method_named(ms, "literature_review")
+    let ae = method_named(ms, "ask_expert")
+    action_add_numeric("desk_study", [["available", [R]], ["doc_weight", [R, W]]], [], [["studied", [R]]], [["available", [R]]], [["evidence", "+=", W]], planning_cost(ds))
+    if not list_has(excluded, "literature_review") then
+      action_add_numeric("literature_review", [["search_access", []]], [], [["available", ["primary-studies"]]], [], [], planning_cost(lr))
+    end
+    action_add_numeric("ask_expert", [["reachable", [R]]], [], [["available", ["primary-studies"]], ["asked", [R]]], [["reachable", [R]]], [], planning_cost(ae))
+    fluent_set("evidence", 0)
+    return plan_numeric([], [["evidence", ">=", 3]])
+  end)
+  world_free(w)
+  return r[1]
+end
+
+make a function called list_has takes xs, x returns yes
+  let i = 0
+  while i < list_len(xs) do
+    if xs[i] == x then
+      return true
+    end
+    let i = i + 1
+  end
+  return false
+end
+
+make a function called show_plan takes p returns s
+  let parts = []
+  let i = 0
+  while i < list_len(p) do
+    let parts = list_push(parts, step_label(p[i]))
+    let i = i + 1
+  end
+  return str_join(parts, ", ")
+end
+
+# Execute a plan: each step's binding is a closure; a step returning false stops it.
+# The library is unreachable today, so literature_review fails.
+make a function called execute takes p, log returns failed
+  let i = 0
+  while i < list_len(p) do
+    let name = step_name(p[i])
+    let ok = true
+    if name == "literature_review" then
+      let ok = false
+    end
+    if ok then
+      vec_push(log, "InvestigationStepCompleted " + step_label(p[i]) + " outcome=succeeded next=continue")
+    else
+      vec_push(log, "InvestigationStepCompleted " + step_label(p[i]) + " outcome=failed next=replan")
+      return name
+    end
+    let i = i + 1
+  end
+  return ""
+end
+
+let ms = catalogue()
+let i = 0
+while i < list_len(ms) do
+  print(ms[i][0] + ": base " + ms[i][1] + ", trust " + sl_show(ms[i][2]) + ", P = " + sl_projected(ms[i][2]) + ", planning cost " + planning_cost(ms[i]) + " = " + sl_fmt(planning_cost(ms[i]), 3))
+  let i = i + 1
+end
+
+let log = vec_new()
+let p1 = plan_investigation(ms, [])
+vec_push(log, "InvestigationPlanned [" + show_plan(p1) + "]")
+let failed = execute(p1, log)
+let excluded = []
+if failed != "" then
+  let excluded = list_push(excluded, failed)
+  let p2 = plan_investigation(ms, excluded)
+  vec_push(log, "InvestigationPlanned replan_of=1 (without " + failed + ") [" + show_plan(p2) + "]")
+  execute(p2, log)
+end
+vec_push(log, "InvestigationCompleted")
+let j = 0
+while j < vec_len(log) do
+  print(vec_get(log, j))
+  let j = j + 1
+end
+
+# Method trust feedback (Ontology 5.4.3): positive evidence, alpha = 1, for the
+# methods whose evidence pointed toward the resolution.
+make a function called revise takes m, outcome_weight returns o
+  let ev = sl_to_evidence(m[2], 2)
+  return sl_from_evidence(ev[0] + outcome_weight, ev[1], 2, 1/2)
+end
+print("ask_expert trust after a positive outcome:  " + sl_show(revise(method_named(ms, "ask_expert"), 1)))
+print("desk_study trust after a positive outcome:  " + sl_show(revise(method_named(ms, "desk_study"), 1)))

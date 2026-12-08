@@ -1,0 +1,23 @@
+make a function called discount takes ab, bx returns o
+  return [ab[0] * bx[0], ab[0] * bx[1], ab[1] + ab[2] + ab[0] * bx[2]]
+end
+
+make a function called gate takes integrity, ability returns g
+  return discount(integrity, ability)[0]
+end
+
+let unknown = [0, 1 - 1, 1]
+let g_new = gate(unknown, unknown)
+let g_old = gate([9/10, 2/100, 8/100], [8/10, 5/100, 15/100])
+print(g_new)
+print(g_old)
+
+let flood = 0
+let i = 0
+while i < 500 do
+  let flood = flood + g_new
+  let i = i + 1
+end
+let established = 3 * g_old
+print(flood)
+print(established)

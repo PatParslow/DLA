@@ -1306,7 +1306,7 @@ Example (committed as seq 41260): a `claim.offer` to `dla.ben-01`.
   "producer": {"instance": "fg-1", "service": "federation-gateway"},
   "producer_event_key": "federation-gateway/fg-1.e1/000000000170",
   "provenance": {"origin": "observed", "reads": [{"as_of": 41259, "query": "may_disclose", "service": "policy-service", "subject": "dla.pat-01/claim/0000031177"}], "source_events": ["dla.pat-01/event/0000041258"]},
-  "signature": {"alg": "ed25519", "public_key": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c", "sig": "cd7e681d8a0528767743eed0e33ea0a423c6cbcd9da545b51b39bb89dbd72da55a8e0bc0a3609ff426161f230e557f6d0bef2496a1eec9b5807ecad508ba9605", "signer": "dla.pat-01/dla/0000000001"},
+  "signature": {"alg": "ed25519", "public_key": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c", "sig": "acd962830f406f12596203d37b1251d5254a015add82b42bba3c6c46c72a4dcc92fd69c9a58b6ce0ada05f89ea99155522fd20fcc9291c883a83a677e73ac60e", "signer": "dla.pat-01/dla/0000000001"},
   "subjects": ["dla.pat-01/claim/0000031177", "dla.pat-01/dla/0000024610"],
   "type": "FederatedMessageSent",
   "type_version": "1.0"

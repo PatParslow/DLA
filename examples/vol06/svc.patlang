@@ -1,0 +1,287 @@
+# svc.patlang: the DLA service skeleton, shown with a cut-down model-service.
+include "D:/PatLang/packages/signals/signals.patlang"
+include "D:/PatLang/self_hosting/lib/queue.patlang"
+include "cj.patlang"
+
+class Service {
+  field name = ""
+  field instance = ""
+  field epoch = 1
+  field dla = ""
+  field dir = ""
+  field mode = "starting"
+  field applied = 0
+  field current = ""
+  field store = 0
+  field journal = 0
+  field stop = false
+  field published = 0
+  field republished = 0
+  field skipped = 0
+  field poll_ms = 20
+}
+
+# ---- configuration ----
+make a function called svc_config takes name, instance, dla, dir returns svc
+  let svc = new("Service")
+  svc.name = name
+  svc.instance = instance
+  svc.dla = dla
+  svc.dir = dir
+  svc.store = logic_store_named("claims")
+  svc.journal = logic_store_named("journal")
+  return svc
+end
+
+make a function called svc_inbox takes svc returns t
+  return "dla." + svc.name + ".inbox"
+end
+
+make a function called svc_outbox takes svc returns t
+  return "dla." + svc.name + ".outbox"
+end
+
+make a function called pad takes n, width returns s
+  let s = "" + n
+  while str_len(s) < width do
+    let s = "0" + s
+  end
+  return s
+end
+
+# ---- producer event keys (EVT-ENV-16: persist the next value first) ----
+make a function called svc_next_key takes svc returns key
+  let path = svc.dir + "/counter"
+  let n = 1
+  if file_exists(path) then
+    let n = to_num(read_file(path))
+  end
+  write_file(path, "" + (n + 1))
+  return svc.name + "/" + svc.instance + ".e" + svc.epoch + "/" + pad(n, 12)
+end
+
+# ---- the effect journal: one line per step, key TAB status TAB data ----
+make a function called split_tabs takes line returns parts
+  let b = bytes_from_str(line)
+  let parts = []
+  let start = 0
+  let i = 0
+  while i < bytes_len(b) do
+    if bytes_get(b, i) == 9 then
+      let parts = list_push(parts, bytes_to_str(bytes_slice(b, start, i - start)))
+      let start = i + 1
+    end
+    let i = i + 1
+  end
+  return list_push(parts, bytes_to_str(bytes_slice(b, start, bytes_len(b) - start)))
+end
+
+make a function called journal_load takes svc returns n
+  let path = svc.dir + "/journal"
+  if not file_exists(path) then
+    return 0
+  end
+  let lines = split_lines(read_file(path))
+  let i = 0
+  while i < list_len(lines) do
+    let parts = split_tabs(lines[i])
+    if list_len(parts) == 3 then
+      journal_fact(svc, parts[0], parts[1], parts[2])
+    end
+    let i = i + 1
+  end
+  return list_len(lines)
+end
+
+make a function called journal_fact takes svc, key, status, data returns done
+  let old = solve_in(svc.journal, "j", [key, logic_var("S"), logic_var("D")])
+  let i = 0
+  while i < list_len(old) do
+    fact_remove_in(svc.journal, "j", old[i])
+    let i = i + 1
+  end
+  rule_add_to(svc.journal, "j", [key, status, data], [])
+  return true
+end
+
+make a function called journal_put takes svc, key, status, data returns done
+  append_file(svc.dir + "/journal", key + chr(9) + status + chr(9) + data + chr(10))
+  return journal_fact(svc, key, status, data)
+end
+
+make a function called journal_get takes svc, key returns entry
+  let found = solve_up_to_in(svc.journal, "j", [key, logic_var("S"), logic_var("D")], 1)
+  if list_len(found) == 0 then
+    return []
+  end
+  return [found[0][1], found[0][2]]
+end
+
+# ---- envelopes ----
+make a function called str_of takes v returns s
+  if v[0] == "str" then
+    return v[1]
+  end
+  return ""
+end
+
+make a function called envelope takes svc, type_name, category, causation, payload, subjects returns env
+  return ["obj", [
+    ["actor", cj_s(svc.dla + "/dla/0000000001")],
+    ["category", cj_s(category)],
+    ["causation_id", cj_s(causation)],
+    ["disclosure", cj_s("personal")],
+    ["occurred_at", cj_n(1794049300000)],
+    ["payload", payload],
+    ["producer", ["obj", [["instance", cj_s(svc.instance)], ["service", cj_s(svc.name)]]]],
+    ["provenance", ["obj", [["origin", cj_s("proposed")]]]],
+    ["subjects", ["arr", subjects]],
+    ["type", cj_s(type_name)],
+    ["type_version", cj_s("1.0")]]]
+end
+
+# ---- apply functions: projection only, deterministic, total ----
+make a function called apply_event takes svc, ev returns done
+  let t = str_of(cj_get(ev, "type"))
+  let seq = cj_get(ev, "seq")[1]
+  if t == "ClaimRecorded" then
+    let p = cj_get(ev, "payload")
+    let id = svc.dla + "/claim/" + pad(seq, 10)
+    rule_add_to(svc.store, "claim", [id, str_of(cj_get(p, "text")), str_of(cj_get(p, "claimant"))], [])
+  end
+  if (t == "ClaimRecorded") or (t == "ProposalRejected") then
+    rule_add_to(svc.store, "decided", [str_of(cj_get(cj_get(ev, "payload"), "proposal"))], [])
+  end
+  return true
+end
+
+# ---- reactions: live mode only; give an outbox envelope or [] ----
+make a function called react takes svc, ev returns env
+  let t = str_of(cj_get(ev, "type"))
+  if t != "ClaimProposed" then
+    return []
+  end
+  let p = cj_get(ev, "payload")
+  let text = str_of(cj_get(p, "text"))
+  let claimant = str_of(cj_get(p, "claimant"))
+  let cause = str_of(cj_get(ev, "event_id"))
+  if (text == "") or (claimant == "") then
+    return envelope(svc, "ProposalRejected", "state", cause, ["obj", [["proposal", cj_s(cause)], ["reason", cj_s("schema: text and claimant are required")]]], [cj_s(cause)])
+  end
+  return envelope(svc, "ClaimRecorded", "state", cause, ["obj", [["claim", cj_s("@self")], ["claimant", cj_s(claimant)], ["proposal", cj_s(cause)], ["text", cj_s(text)]]], [cj_s("@self"), cj_s(claimant)])
+end
+
+# The reaction to one event, at most once in effect: the journal names the
+# outbox message before it is published, so a restart republishes the same bytes.
+make a function called react_once takes svc, ev returns outcome
+  let seq = cj_get(ev, "seq")[1]
+  let jkey = str_of(cj_get(ev, "event_id")) + "#0"
+  let j = journal_get(svc, jkey)
+  if (list_len(j) > 0) and (j[0] == "published") then
+    return "already published"
+  end
+  if (list_len(j) > 0) and (j[0] == "intended") then
+    queue_publish(svc_outbox(svc), j[1])
+    journal_put(svc, jkey, "published", j[1])
+    svc.republished = svc.republished + 1
+    return "republished the journalled message"
+  end
+  let cause = str_of(cj_get(ev, "event_id"))
+  if list_len(solve_up_to_in(svc.store, "decided", [cause], 1)) > 0 then
+    return "already decided in the log"
+  end
+  let env = react(svc, ev)
+  if list_len(env) == 0 then
+    return "no reaction"
+  end
+  let text = canonical(cj_with(env, "producer_event_key", cj_s(svc_next_key(svc))))
+  journal_put(svc, jkey, "intended", text)
+  queue_publish(svc_outbox(svc), text)
+  journal_put(svc, jkey, "published", text)
+  svc.published = svc.published + 1
+  return "published " + str_of(cj_get(env, "type"))
+end
+
+# One sequenced event, in either mode.
+make a function called handle takes svc, ev, live returns outcome
+  let seq = cj_get(ev, "seq")[1]
+  let note = ""
+  if seq > svc.applied then
+    apply_event(svc, ev)
+    svc.applied = seq
+    let note = "applied"
+  else
+    let note = "already applied"
+  end
+  if live then
+    let note = note + "; " + react_once(svc, ev)
+  end
+  return note
+end
+
+# ---- start: snapshot, then replay from the log, then live ----
+make a function called load_snapshot takes svc, path returns seq
+  let v = cj_parse(read_file(path))[1]
+  let claims = cj_get(v, "claims")[1]
+  let i = 0
+  while i < list_len(claims) do
+    let c = claims[i][1]
+    rule_add_to(svc.store, "claim", [c[0][1], c[1][1], c[2][1]], [])
+    let i = i + 1
+  end
+  let decided = cj_get(v, "decided")[1]
+  let k = 0
+  while k < list_len(decided) do
+    rule_add_to(svc.store, "decided", [decided[k][1]], [])
+    let k = k + 1
+  end
+  svc.applied = cj_get(v, "seq")[1]
+  return svc.applied
+end
+
+make a function called replay takes svc, segment returns n
+  svc.mode = "replaying"
+  let lines = split_lines(read_file(segment))
+  let n = 0
+  let i = 0
+  while i < list_len(lines) do
+    if lines[i] != "" then
+      let ev = cj_parse(lines[i])[1]
+      if cj_get(ev, "seq")[1] > svc.applied then
+        print("  replay seq " + cj_get(ev, "seq")[1] + " " + str_of(cj_get(ev, "type")) + ": " + handle(svc, ev, false))
+        let n = n + 1
+      end
+    end
+    let i = i + 1
+  end
+  return n
+end
+
+make a function called status_text takes svc returns s
+  return canonical(["obj", [["service", cj_s(svc.name)], ["mode", cj_s(svc.mode)],
+    ["watermark", cj_n(svc.applied)], ["instance", cj_s(svc.instance)], ["current_work", cj_s(svc.current)],
+    ["inbox_depth", cj_n(list_len(queue_pending(svc_inbox(svc))))],
+    ["published", cj_n(svc.published)], ["republished", cj_n(svc.republished)],
+    ["skipped", cj_n(svc.skipped)],
+    ["claims", cj_n(list_len(solve_in(svc.store, "claim", [logic_var("I"), logic_var("T"), logic_var("C")])))]]])
+end
+
+# One pass of the live loop: take the next inbox message, if any.
+make a function called live_step takes svc returns worked
+  let text = queue_consume(svc_inbox(svc))
+  if text == "" then
+    return false
+  end
+  let id = q_first_pending(svc_inbox(svc))
+  let parsed = cj_parse(text)
+  let ev = parsed[1]
+  let seq = cj_get(ev, "seq")[1]
+  svc.current = str_of(cj_get(ev, "type")) + " " + seq
+  if seq <= svc.applied then
+    svc.skipped = svc.skipped + 1
+  end
+  print("  live   seq " + seq + " " + str_of(cj_get(ev, "type")) + ": " + handle(svc, ev, true))
+  queue_ack(svc_inbox(svc), id)
+  svc.current = ""
+  return true
+end

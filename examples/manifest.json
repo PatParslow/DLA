@@ -1,0 +1,916 @@
+[
+ {
+  "program": "vol03/opinions.patlang",
+  "kind": "check",
+  "doc": "docs/03-rationale/06-trust-and-confidence.md",
+  "doc_output_lines": [
+   188
+  ],
+  "expected": [
+   [
+    "no history:       [0, 0, 1]  P=1/2",
+    "balanced history: [10/21, 10/21, 1/21]  P=1/2",
+    "DLA->Ben:  [8/11, 1/11, 2/11]",
+    "Ben->Chen: [2/3, 0, 1/3]",
+    "DLA->Chen via Ben: [16/33, 0, 17/33]",
+    "fuse(3/0, 1/1): [4/7, 1/7, 2/7]  pooled: [4/7, 1/7, 2/7]",
+    "before: [8/11, 1/11, 2/11]",
+    "after one failure (beta=3): [4/7, 2/7, 1/7]",
+    "after three successes (alpha=1): [11/17, 4/17, 2/17]",
+    "after one half-life: [8/13, 1/13, 4/13]"
+   ]
+  ]
+ },
+ {
+  "program": "vol03/confidence.patlang",
+  "kind": "check",
+  "doc": "docs/03-rationale/06-trust-and-confidence.md",
+  "doc_output_lines": [
+   268
+  ],
+  "expected": [
+   [
+    "textbook evidence after discounting: [18/25, 0, 7/25]",
+    "forum evidence after discounting:    [0, 2/5, 3/5]",
+    "fused confidence: [54/89, 14/89, 21/89]",
+    "projected probability (a = 1/2): 129/178"
+   ]
+  ]
+ },
+ {
+  "program": "vol03/methods.patlang",
+  "kind": "check",
+  "doc": "docs/03-rationale/07-claims-gaps-and-discovery.md",
+  "doc_output_lines": [
+   152
+  ],
+  "expected": [
+   [
+    "[[write_probe_program, [], []], [run_trace_with_learner, [], []]]",
+    "[[write_probe_program, [], []], [run_trace_with_learner, [], []], [peer_discussion, [], []]]",
+    "[[literature_review, [], []]]"
+   ]
+  ]
+ },
+ {
+  "program": "vol03/selfpred.patlang",
+  "kind": "check",
+  "doc": "docs/03-rationale/08-identity-and-the-self-model.md",
+  "doc_output_lines": [
+   72
+  ],
+  "expected": [
+   [
+    "[SelfPredictionChecked, 2, 1, true]",
+    "[SelfPredictionChecked, 2, 4, false]",
+    "2"
+   ]
+  ]
+ },
+ {
+  "program": "vol03/events.patlang",
+  "kind": "check",
+  "doc": "docs/03-rationale/10-why-events-and-why-patlang.md",
+  "doc_output_lines": [
+   154
+  ],
+  "expected": [
+   [
+    "[[ama, c1]]",
+    "3",
+    "true"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch1_objects.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   75
+  ],
+  "expected": [
+   [
+    "evidence on dla.pat-01/claim/0000014630: refutes 1 -> [0, 1/3, 2/3]",
+    "evidence on dla.pat-01/claim/0000014630: refutes 3 -> [0, 2/3, 1/3]",
+    "4",
+    "Claim",
+    "apply ClaimRecorded seq 20523 for dla.pat-01/claim/0000020523"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch1_logic1.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   134
+  ],
+  "expected": [
+   [
+    "[]",
+    "[[tom, ann]]",
+    "[]",
+    "[[kim, cat]]",
+    "[[sam, tea]]",
+    "[[compile_b, [], []], [compile_a, [], []], [link, [], []]]",
+    "[compile_b, compile_a, link]"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch1_logic2.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   162
+  ],
+  "expected": [
+   [
+    "[[dla, sam], [sam, ama]]",
+    "[[dla, ama]]"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ex_logic3.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   176
+  ],
+  "expected": [
+   [
+    "error: ex_logic3.patlang: line 1: expected name after .",
+    "error: ex_logic3.patlang: line 1: unexpected OP '.'"
+   ]
+  ],
+  "exit": 1
+ },
+ {
+  "program": "vol06/ch1_plan.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   221
+  ],
+  "expected": [
+   [
+    "[[literature_review, [], []], [desk_study, [primary-studies], [R]]]",
+    "[literature_review, desk_study(R=primary-studies)]",
+    "  retrieving primary studies",
+    "  reading primary-studies",
+    "true"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch1_contracts.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   263
+  ],
+  "expected": [
+   [
+    "[4/7, 1/7, 2/7]",
+    "[[opinion_from_evidence, require:r >= 0 and s >= 0], [opinion_from_evidence, ensure:o[0] + o[1] + o[2] == 1]]",
+    "[stopped, 3]",
+    "contract violation: precondition failed in opinion_from_evidence(): r >= 0 and s >= 0",
+    "",
+    "the service is still running",
+    "contract violation: precondition failed in opinion_from_evidence(): r >= 0 and s >= 0"
+   ]
+  ],
+  "exit": 3
+ },
+ {
+  "program": "vol06/ch1_concurrency.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   333
+  ],
+  "expected": [
+   [
+    "[5/7, 7/9, 1/2, 3/4]",
+    "reviewed c1",
+    "reviewed c2",
+    "sweep complete",
+    "false",
+    "done after 398 slices; iterations 2000000"
+   ]
+  ],
+  "variable": {
+   "5": "done after \\d+ slices; iterations 2000000"
+  }
+ },
+ {
+  "program": "vol06/ch1_io.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   426
+  ],
+  "expected": [
+   [
+    "[{\"seq\":1}, {\"seq\":2}]",
+    "true",
+    "[snap/model-service.json]",
+    "pong for ping",
+    "[stopped, 96]",
+    "tcp_connect: 192.0.2.10 is not this machine: TCP connects to localhost or 127.x.x.x",
+    "",
+    "replaying to 20512",
+    "[dla.model-service.outbox, m1]",
+    "[dla.model-service.outbox, m1]",
+    "[dla.model-service.outbox, m2]",
+    "[1]"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch1_sync_incoming.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   471
+  ],
+  "expected": [
+   [
+    "true",
+    "true",
+    "false",
+    "[stopped, 96]",
+    "tcp_listen_incoming: the program has not declared tcp_allow_incoming(), so it listens only on this machine",
+    "",
+    "true",
+    "true"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch1_packages.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/01-patlang-overview-for-dla.md",
+  "doc_output_lines": [
+   539
+  ],
+  "expected": [
+   [
+    "8134886d55463677013ee88c379eecc0e42335b3f9297aa20b26aee85f1e370c",
+    "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8",
+    "32",
+    "true",
+    "18446744073709551617",
+    "bigint",
+    "1/2"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/svc.patlang",
+  "kind": "library"
+ },
+ {
+  "program": "vol06/svc_demo.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/02-service-skeleton-and-lifecycle.md",
+  "doc_output_lines": [
+   547
+  ],
+  "expected": [
+   [
+    "journal lines loaded: 1",
+    "snapshot at seq 4",
+    "  replay seq 5 ClaimProposed: applied",
+    "  replay seq 6 ClaimProposed: applied",
+    "replayed 2 events",
+    "  live   seq 5 ClaimProposed: already applied; republished the journalled message",
+    "  live   seq 6 ClaimProposed: already applied; published ClaimRecorded",
+    "  live   seq 1 ClaimProposed: already applied; already decided in the log",
+    "  sequencer: committed ClaimRecorded as seq 7 (model-service/ms-1.e1/000000000003)",
+    "  live   seq 7 ClaimRecorded: applied; no reaction",
+    "  sequencer: committed ClaimRecorded as seq 8 (model-service/ms-1.e1/000000000004)",
+    "  live   seq 8 ClaimRecorded: applied; no reaction",
+    "  sequencer: committed ClaimProposed as seq 9 (perception-gateway/pg-1.e1/000000000045)",
+    "  live   seq 9 ClaimProposed: applied; published ClaimRecorded",
+    "  sequencer: committed ClaimRecorded as seq 10 (model-service/ms-1.e1/000000000005)",
+    "  live   seq 10 ClaimRecorded: applied; no reaction",
+    "  sequencer: perception-gateway/pg-1.e1/000000000045 already committed, redelivery dropped",
+    "status: {\"claims\":4,\"current_work\":\"\",\"inbox_depth\":0,\"instance\":\"ms-1\",\"mode\":\"live\",\"published\":2,\"republished\":1,\"service\":\"model-service\",\"skipped\":3,\"watermark\":10}",
+    "quit:   stopping at seq 10",
+    "claims in the projection:",
+    "  dla.pat-01/claim/0000000002  Assigning one object variable to another copies the object.",
+    "  dla.pat-01/claim/0000000007  Java classes support single inheritance only.",
+    "  dla.pat-01/claim/0000000008  Spaced practice improves retention compared with massed practice.",
+    "  dla.pat-01/claim/0000000010  Interfaces in Java can declare default methods."
+   ]
+  ]
+ },
+ {
+  "program": "vol06/cj.patlang",
+  "kind": "library"
+ },
+ {
+  "program": "vol06/ch3_vol5_hash.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
+  "doc_output_lines": [
+   606
+  ],
+  "expected": [
+   [
+    "bytes:  956",
+    "sha256: 79124977b1959166d9d35c5e4ba082ebf71913d7b60bd1b9cc53d16aa943edb7",
+    "{\"actor\":\"dla.pat-01/person/0000000219\",\"category\":\"observation\",\"correlation_id\":\"act-0000020510\",\"disclosure\":\"persona",
+    "parse:  ok",
+    "round trip identical: true",
+    "[err, duplicate key a, 7]",
+    "[err, non-integer number, 6]",
+    "[err, unterminated string, 12]",
+    "[err, content after the value, 6]",
+    "{\"t\":\"tab\\there, bell\\u0007, café\"}"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch3_signature.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
+  "doc_output_lines": [
+   697
+  ],
+  "expected": [
+   [
+    "signing input: 669 bytes, sha256 7db11fd99552675a9f7bd5fcbb81db9bcc71083eb765b0d43194aed2148ba98b",
+    "signature verifies: true",
+    "altered envelope verifies: false",
+    "re-signed equals published: true",
+    "ms: verify 2648, sign 1861"
+   ]
+  ],
+  "variable": {
+   "4": "ms: verify \\d+, sign \\d+"
+  }
+ },
+ {
+  "program": "vol06/seq.patlang",
+  "kind": "library"
+ },
+ {
+  "program": "vol06/seq_demo.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
+  "doc_output_lines": [
+   1031,
+   1215
+  ],
+  "expected": [
+   [
+    "-- sequencing with round robin",
+    "seq 1 ClaimProposed -> model-service.inbox, audit-service.inbox",
+    "seq 2 ClaimRecorded -> reflection-service.inbox, audit-service.inbox",
+    "seq 3 TrustObserved -> trust-service.inbox",
+    "seq 4 ClaimProposed -> model-service.inbox, audit-service.inbox",
+    "rejected from model-service: sequencer_field_present",
+    "rejected from reflection-service: producer_not_permitted",
+    "seq 5 ClaimProposed -> model-service.inbox, audit-service.inbox",
+    "seq 6 ClaimProposed -> model-service.inbox, audit-service.inbox",
+    "seq 7 ClaimProposed -> model-service.inbox, audit-service.inbox",
+    "rejected from perception-gateway: not_canonical",
+    "redelivery of seq 5 acknowledged",
+    "rejection report: {\"check\":2,\"detail\":\"\",\"message_sha256\":\"dab8280d7568e044c3ea022995093bbe18dfbcb034a36ea21f7f4e990dec8bf5\",\"producer_event_key\":\"\",\"reason\":\"not_canonical\",\"rejected_at\":1794049263000}",
+    "inbox of model-service: 5 events",
+    "-- a learning freeze on ClaimProposed",
+    "seq 8 ClaimProposed -> model-service.held, audit-service.inbox",
+    "-- verification",
+    "[segment-0000000001.evl, segment-0000000005.evl]",
+    "[8, ccd864d5c4b41cd1bf8eef7092ce5382d72257a46def899643ab17e77f5c3ea2, ok]"
+   ],
+   [
+    "-- a crash between append and commit, then a torn write",
+    "on disk: head file says 8; es-demo/segment-0000000009.evl ends in a torn record",
+    "[truncated a torn record of 43 bytes, completed seq 9 and re-ran its fan-out to reflection-service.inbox, audit-service.inbox]",
+    "head 9; next turn: redelivery of seq 9 acknowledged",
+    "[9, 88e7c134a53f4255577f9acc6cd4b55d841e2587e69283fcbdb801a4fbe7e408, ok]",
+    "-- tampering with a closed segment",
+    "[6, 225a01a40e3cf48d160e7f2e5781fcdc9e35e299bc7822971aefd90d7b085c81, chain break at seq 7]",
+    "-- the same outboxes without rotation",
+    "seq 1 ClaimProposed -> model-service.inbox, audit-service.inbox | seq 2 ClaimProposed -> model-service.inbox, audit-service.inbox | seq 3 ClaimProposed -> model-service.inbox, audit-service.inbox | seq 4 ClaimProposed -> model-service.inbox, audit-service.inbox | seq 5 ClaimProposed -> model-service.inbox, audit-service.inbox | seq 6 ClaimRecorded -> reflection-service.inbox, audit-service.inbox | seq 7 TrustObserved -> trust-service.inbox"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/seq_bench.patlang",
+  "kind": "benchmark",
+  "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
+  "args": [
+   "vfs"
+  ]
+ },
+ {
+  "program": "vol06/ch4_numbers.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
+  "doc_output_lines": [
+   37
+  ],
+  "expected": [
+   [
+    "22",
+    "7",
+    "3",
+    "int",
+    "3",
+    "-4",
+    "rational",
+    "22",
+    "int",
+    "124251499/125000000",
+    "224269343257001716702690972139746492416",
+    "bigint",
+    "true",
+    "true",
+    "3",
+    "3/4",
+    "3/4",
+    "rational",
+    "0.5",
+    "float"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/sl.patlang",
+  "kind": "library"
+ },
+ {
+  "program": "vol06/ch4_operators.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
+  "doc_output_lines": [
+   270
+  ],
+  "expected": [
+   [
+    "ben after 5:  4/7 1/7 2/7  P=5/7",
+    "  as decimals (0.571, 0.143, 0.286; 0.500)  P=0.714",
+    "ben after 25: 20/27 5/27 2/27  P=7/9",
+    "  as decimals (0.741, 0.185, 0.074; 0.500)  P=0.778",
+    "discounted:   14/25 2/25 9/25  = (0.560, 0.080, 0.360; 0.500)",
+    "type of b:    rational"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch4_confidence.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
+  "doc_output_lines": [
+   373
+  ],
+  "expected": [
+   [
+    "e1 (0.227, 0.000, 0.773; 0.500)   exact 17/75, 0, 58/75",
+    "e2 (0.080, 0.000, 0.920; 0.500)",
+    "e3 (0.140, 0.000, 0.860; 0.500)",
+    "e4 (0.000, 0.040, 0.960; 0.500)",
+    "{e1,e2} averaged (0.160, 0.000, 0.840; 0.500)",
+    "evidence {e1,e2} r=0.380 s=0.000",
+    "evidence {e3}    r=0.326 s=0.000",
+    "evidence {e4}    r=0.000 s=0.083",
+    "confidence (0.253, 0.030, 0.717; 0.500)",
+    "exact b = 242862/959887",
+    "stored weights r=705641/1000000 s=83333/1000000",
+    "recomputed from stored (0.253, 0.030, 0.717; 0.500)",
+    "belief position: suspend",
+    "after investigation (0.785, 0.009, 0.207; 0.500)",
+    "belief position: accept"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch4_trust_paths.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
+  "doc_output_lines": [
+   451
+  ],
+  "expected": [
+   [
+    "Sam on Kotlin      (0.240, 0.015, 0.745; 0.500)",
+    "dla.ben-01 beta=2  (0.667, 0.167, 0.167; 0.500)  exact 2/3 1/6 1/6",
+    "dla.ben-01 beta=1  (0.727, 0.091, 0.182; 0.500)",
+    "path 1 via Sam     (0.560, 0.080, 0.360; 0.500)",
+    "path 2 via Ama     (0.400, 0.000, 0.600; 0.500)",
+    "path evidence      r1=3.11 s1=0.44 r2=1.33 s2=0.00",
+    "fused              (0.645, 0.065, 0.290; 0.500)  exact 20/31 2/31 9/31",
+    "opinion-form check (0.645, 0.065, 0.290; 0.500)",
+    "gate opinion       (0.720, 0.045, 0.235; 0.500)  g = 18/25",
+    "unknown source g = 0, projected 1/2"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/ch4_recursive_rule.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
+  "doc_output_lines": [
+   507
+  ],
+  "expected": [
+   [
+    "[[dla, ama]]",
+    "solve: the search for rec went deeper than 2000 rules: a rule that leads back to itself, or a chain longer than solve follows (spec 1.13)"
+   ]
+  ],
+  "exit": 89
+ },
+ {
+  "program": "vol06/ch4_decay.patlang",
+  "kind": "slow",
+  "doc": "docs/06-patlang/04-opinions-and-trust-in-patlang.md",
+  "doc_output_lines": [
+   564
+  ],
+  "expected": [
+   [
+    "k=998/1000: 347 days",
+    "k=999/1000: 693 days",
+    "k=995/1000: 139 days",
+    "k=99/100:   69 days",
+    "exact r after 365 days: 9.631137, numerator digits 985, denominator digits 984",
+    "quantised r after 365 daily steps: 4815569/500000 = 9.631138",
+    "difference from exact: 0.000000890",
+    "opinion after a year (0.686, 0.172, 0.142; 0.500) (was (0.741, 0.185, 0.074; 0.500))",
+    "0 1/500000 1/500000 1/500000"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/stores.patlang",
+  "kind": "library"
+ },
+ {
+  "program": "vol06/stores_demo.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/05-logic-stores-and-reasoning.md",
+  "doc_output_lines": [
+   290
+  ],
+  "expected": [
+   [
+    "applied 16 events",
+    "direct:       []",
+    "exclusive:    [[2001, 2002]]",
+    "stance-claim: [[ben, 14630, 14700]]",
+    "gaps:         [[low-confidence, 1790], [contested, 3001], [misconception, 14630]]",
+    "satisfied:    []",
+    "severity of [2001, 2002] with centrality 3/10: 9/50 = 0.180",
+    "after ConfidenceUpdated 31400",
+    "  gaps:      [[contested, 3001], [misconception, 14630]]",
+    "  satisfied: [[support-revision]]",
+    "inferred stance from one clear statement: [3/5, 0, 2/5, 1/2]",
+    "disclose:     [[claim/2001, dla.ben-01], [claim/2001, dla.reading-cop-01], [claim/40211, dla.ben-01]]",
+    "never:        [[claim/40300, dla.ben-01], [claim/40300, dla.reading-cop-01], [claim/40211, dla.reading-cop-01]]",
+    "modes:        [[ama, core], [ben, peripheral], [dara, lurking]]",
+    "rebuilt answers identical: true",
+    "exclusive after retiring 2002: []"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/paths.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/05-logic-stores-and-reasoning.md",
+  "doc_output_lines": [
+   421
+  ],
+  "expected": [
+   [
+    "dla > sam > dara  (0.560, 0.080, 0.360; 0.500)",
+    "dla > sam > ama > dara  (0.307, 0.000, 0.693; 0.500)",
+    "dla > ama > dara  (0.400, 0.000, 0.600; 0.500)",
+    "dla > ama > sam > dara  (0.168, 0.024, 0.808; 0.500)",
+    "no path to eli: []"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/bench_rules.patlang",
+  "kind": "benchmark",
+  "doc": "docs/06-patlang/05-logic-stores-and-reasoning.md"
+ },
+ {
+  "program": "vol06/invest.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/06-goals-planning-and-investigations.md",
+  "doc_output_lines": [
+   210
+  ],
+  "expected": [
+   [
+    "desk_study: base 1, trust (0.700, 0.100, 0.200; 0.500), P = 4/5, planning cost 5/4 = 1.250",
+    "literature_review: base 4, trust (0.800, 0.050, 0.150; 0.500), P = 7/8, planning cost 32/7 = 4.571",
+    "ask_expert: base 6, trust (0.600, 0.100, 0.300; 0.500), P = 3/4, planning cost 8 = 8.000",
+    "InvestigationPlanned [literature_review, desk_study(R=primary-studies,W=15)]",
+    "InvestigationStepCompleted literature_review outcome=failed next=replan",
+    "InvestigationPlanned replan_of=1 (without literature_review) [ask_expert(R=sam), desk_study(R=primary-studies,W=15)]",
+    "InvestigationStepCompleted ask_expert(R=sam) outcome=succeeded next=continue",
+    "InvestigationStepCompleted desk_study(R=primary-studies,W=15) outcome=succeeded next=continue",
+    "InvestigationCompleted",
+    "ask_expert trust after a positive outcome:  (0.652, 0.087, 0.261; 0.500)",
+    "desk_study trust after a positive outcome:  (0.727, 0.091, 0.182; 0.500)"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/selfpred.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/07-contracts-self-predictions-and-instrumentation.md",
+  "doc_output_lines": [
+   184
+  ],
+  "expected": [
+   [
+    "SelfPredictionChecked [dla.pat-01/claim/0000030881, held, true, true]",
+    "SelfPredictionChecked [dla.pat-01/claim/0000030902, failed, false, false]",
+    "self-trust (explain, object-reference-semantics): (0.583, 0.250, 0.167; 0.500) from r=7 s=3",
+    "the checker's own contracts held: 5",
+    "ContractChecked [stopped, 3]: contract violation: precondition failed in check_prediction(): prediction[1] == observation[0]",
+    "",
+    "audit status:   perception-gateway [opaque] live, 3 extractions pending; trust-service [opaque] live, applied 31400; audit-instrumentation [transparent] collecting",
+    "reasoning view: [perception-gateway: live, 3 extractions pending, trust-service: live, applied 31400]",
+    "after trust-service set transparent, reasoning view: [perception-gateway: live, 3 extractions pending]",
+    "status still complete: true"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/broker.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/08-language-model-integration.md",
+  "args": [
+   "replay"
+  ],
+  "doc_output_lines": [
+   162
+  ],
+  "expected": [
+   [
+    "output: {\"claims\": [{\"span\": \"If I do b = a and change b.name, a changes too? I thought b was a copy.\", \"text\": \"b is a reference to a.\", \"modality\": \"assertion\", \"predicate\": \"shares_reference\"}]}",
+    "verdict: ok",
+    "[rejected, schema, not JSON: unterminated string at byte 32]",
+    "[rejected, grounding, span not in source: a is always copied]",
+    "[rejected, contract, predicate not in the supplied list: is_true]",
+    "[rejected, schema, not JSON: bad number at byte 0]"
+   ]
+  ]
+ },
+ {
+  "program": "vol06/escalate.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/08-language-model-integration.md",
+  "doc_output_lines": [
+   252
+  ],
+  "expected": [
+   [
+    "[EscalationDenied, disclosure: no consent to external processing]",
+    "[EscalationDenied, budget: 2020 exceeds 2000]",
+    "[pending, awaiting reviewer approval]",
+    "[EscalationApproved, all conditions hold]",
+    "[stopped, 96]",
+    "tcp_connect: api.anthropic.com is not an address: TCP connects to localhost or 127.x.x.x"
+   ]
+  ]
+ },
+ {
+  "program": "vol07/seeds.patlang",
+  "kind": "check",
+  "doc": "docs/07-federation-community/02-peer-identity-discovery-and-trust-negotiation.md",
+  "doc_output_lines": [
+   137
+  ],
+  "expected": [
+   [
+    "operational public key, epoch 0: ca26e0a7303e45280a1130f7aa2bcaa59a311219f34d682e96295b0ce45a31f1",
+    "nonce, counter 41: 2a5fff90be1688d4c4ad2a57646f2f1a9c70d95533b77fccdb4bf228572b2f05",
+    "nonce, counter 42: 44202d583c564c6ce26eba7bec173da5e3c6bdf702d55898b8d0d9f0b0174507",
+    "nonce, counter 42 again: 44202d583c564c6ce26eba7bec173da5e3c6bdf702d55898b8d0d9f0b0174507",
+    "dp-noise, counter 42: c398652a325950126e13abb94a938f187a16169ecf590deab7b2d10f9d797caf"
+   ]
+  ]
+ },
+ {
+  "program": "vol07/identity.patlang",
+  "kind": "check",
+  "doc": "docs/07-federation-community/02-peer-identity-discovery-and-trust-negotiation.md",
+  "doc_output_lines": [
+   204
+  ],
+  "expected": [
+   [
+    "public key: d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+    "identity pin (genesis hash): 3f63572b2f08fe3a4f8e8173db8d6a8f1ce3d22ae6bf48a03b0c0a71804ae4b0",
+    "genesis check: ok",
+    "envelope signature verifies: true",
+    "tampered envelope verifies: false"
+   ]
+  ]
+ },
+ {
+  "program": "vol07/smpc.patlang",
+  "kind": "check",
+  "doc": "docs/07-federation-community/03-selective-disclosure-and-privacy.md",
+  "doc_output_lines": [
+   344
+  ],
+  "expected": [
+   [
+    "dla.pat-01 publishes partial sums 2112345667899, 32403593201",
+    "dla.reading-cop-01 publishes partial sums 482516261625, 26685390391",
+    "dla.ben-01 publishes partial sums 2305840414360764427, 2305842950127710359",
+    "joint evidence r=9 s=3",
+    "joint opinion b=9/14 d=3/14 u=1/7"
+   ]
+  ]
+ },
+ {
+  "program": "vol07/reweigh.patlang",
+  "kind": "check",
+  "doc": "docs/07-federation-community/04-federation-protocol.md",
+  "doc_output_lines": [
+   375
+  ],
+  "expected": [
+   [
+    "relayed testimony: b=4/25 d=0 u=21/25",
+    "one verified study: b=51/125 d=0 u=74/125",
+    "local confidence: b=1219/1996 d=0 u=777/1996",
+    "r_total = 2438/777"
+   ]
+  ]
+ },
+ {
+  "program": "vol07/detect.patlang",
+  "kind": "check",
+  "doc": "docs/07-federation-community/05-community-formation-and-evolution.md",
+  "doc_output_lines": [
+   322
+  ],
+  "expected": [
+   [
+    "w(ama,chen) = 1",
+    "w(ama,dara) = 2/3",
+    "w(chen,dara) = 3/4",
+    "w(chen,p4) = 7/12",
+    "w(dara,p5) = 2/3",
+    "w(p4,p5) = 1/3",
+    "w(ama,p4) = 5/12",
+    "w(p5,n1) = 7/24",
+    "w(n1,n2) = 5/8",
+    "w(chen,n2) = 7/48",
+    "clusters ama:0 chen:0 dara:0 p4:0 p5:4 n1:4 n2:4",
+    "Q(found) = 25839/138338",
+    "Q(all one cluster) = 0",
+    "Q(study group split in two) = 23113/138338",
+    "Q(group of five + pair) = 24999/138338"
+   ]
+  ]
+ },
+ {
+  "program": "vol07/concentration.patlang",
+  "kind": "check",
+  "doc": "docs/07-federation-community/06-communities-of-practice.md",
+  "doc_output_lines": [
+   314
+  ],
+  "expected": [
+   [
+    "w12: top-3 share 2/3, effective labels 225/44, suggestion-following share of top-3 uses 1/10",
+    "w13: top-3 share 4/5, effective labels 225/62, suggestion-following share of top-3 uses 7/24",
+    "w14: top-3 share 9/10, effective labels 450/167, suggestion-following share of top-3 uses 10/27",
+    "w15: top-3 share 29/30, effective labels 450/197, suggestion-following share of top-3 uses 12/29",
+    "rise over the four windows: 3/10",
+    "finding: true"
+   ]
+  ]
+ },
+ {
+  "program": "vol07/pseudonyms.patlang",
+  "kind": "check",
+  "doc": "docs/07-federation-community/07-distributed-identity-and-trust-boundaries.md",
+  "doc_output_lines": [
+   64
+  ],
+  "expected": [
+   [
+    "Ama as seen by dla.ben-01:          pp-57c7e829a41ab928",
+    "Ama as seen by dla.reading-cop-01:  pp-01004979c511de55",
+    "Chen as seen by dla.reading-cop-01: pp-24865953f166cc8e",
+    "Ama to dla.ben-01, recomputed:      pp-57c7e829a41ab928"
+   ]
+  ]
+ },
+ {
+  "program": "vol07/collusion.patlang",
+  "kind": "check",
+  "doc": "docs/07-federation-community/07-distributed-identity-and-trust-boundaries.md",
+  "doc_output_lines": [
+   227
+  ],
+  "expected": [
+   [
+    "one peer's testimony: b=2/15 d=0 u=13/15",
+    "three peers, cumulative fusion: b=6/19 d=0 u=13/19",
+    "three peers, averaging fusion: b=2/15 d=0 u=13/15",
+    "specification excerpt (refuting): b=0 d=459/1000 u=541/1000",
+    "result if collusion is missed: b=1623/8123 d=5967/16246 u=7033/16246",
+    "result if collusion is detected: b=541/7041 d=1989/4694 u=7033/14082"
+   ]
+  ]
+ },
+ {
+  "program": "vol09/adr005_round_robin.patlang",
+  "kind": "check",
+  "doc": "docs/09-adr/ADR-005-single-sequencer-outboxes.md",
+  "doc_output_lines": [
+   84
+  ],
+  "expected": [
+   [
+    "1 ClaimProposed:spaced-practice",
+    "2 TrustObserved:sam/java/ability/positive",
+    "3 EvidenceProposed:e1"
+   ]
+  ]
+ },
+ {
+  "program": "vol09/adr012_opinions.patlang",
+  "kind": "check",
+  "doc": "docs/09-adr/ADR-012-subjective-logic-opinions.md",
+  "doc_output_lines": [
+   67
+  ],
+  "expected": [
+   [
+    "[4/7, 1/7, 2/7]",
+    "5/7",
+    "[20/27, 5/27, 2/27]",
+    "7/9"
+   ]
+  ]
+ },
+ {
+  "program": "vol09/adr014_gating.patlang",
+  "kind": "check",
+  "doc": "docs/09-adr/ADR-014-trust-gated-learning.md",
+  "doc_output_lines": [
+   86
+  ],
+  "expected": [
+   [
+    "0",
+    "18/25",
+    "0",
+    "54/25"
+   ]
+  ]
+ },
+ {
+  "program": "vol09/adr015_identifiers.patlang",
+  "kind": "check",
+  "doc": "docs/09-adr/ADR-015-deterministic-identifiers.md",
+  "doc_output_lines": [
+   65
+  ],
+  "expected": [
+   [
+    "dla.pat-01/claim/0000001834",
+    "dla.pat-01/dla/0000000001",
+    "true"
+   ]
+  ]
+ },
+ {
+  "program": "vol09/adr018_rationals.patlang",
+  "kind": "check",
+  "doc": "docs/09-adr/ADR-018-exact-rational-arithmetic.md",
+  "doc_output_lines": [
+   70
+  ],
+  "expected": [
+   [
+    "[4/7, 1/7, 2/7]",
+    "1",
+    "[2/3, 1/6, 1/6]",
+    "[2/9, 0, 7/9]",
+    "1",
+    "true",
+    "false"
+   ]
+  ]
+ }
+]

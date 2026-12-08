@@ -1,0 +1,21 @@
+# Durable writes: sync a file and the directory that holds it.
+make_directory("sync-demo")
+append_file("sync-demo/segment-0000000001.evl", "{\"seq\":1}" + chr(10))
+print(file_sync("sync-demo/segment-0000000001.evl"))
+print(file_sync("sync-demo"))
+print(file_sync("sync-demo/not-there.evl"))
+
+# An incoming listener without the declaration stops its world.
+let w = world_new()
+print(world_call(w, || do
+  return tcp_listen_incoming(0)
+end))
+print(world_output(w))
+
+# With the declaration: a listener on every address, then withdrawn.
+tcp_allow_incoming()
+let p = tcp_listen_incoming(0)
+print(p > 0)
+tcp_disallow_incoming()
+let c = tcp_connect("127.0.0.1", p)
+print(tcp_accept_timeout(p, 2000) >= 1)

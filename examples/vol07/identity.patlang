@@ -1,0 +1,32 @@
+include "D:/PatLang/packages/trust/trust.patlang"
+
+# A fixed seed (RFC 8032 section 7.1, TEST 1) so the output is reproducible.
+# A real DLA key is made once, outside the event log (section 2.2.2).
+let seed_hex = "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60"
+let pub_hex = tp_seed_public(seed_hex)
+print("public key: " + pub_hex)
+
+# Epoch-0 view: one member, slot 1, quorum 1.
+let vr = trust_write_view("", 0, "1", [[1, "ed25519", pub_hex]])
+let view_bytes = vr[1]
+let view_hash = sha256_hex(view_bytes)
+
+# Genesis: the record's package field carries the DLA id in package-name form.
+let gr = trust_write_genesis("dla_pat_01", view_hash, "2026-12-07")
+let gen_bytes = gr[1]
+let identity_pin = sha256_hex(gen_bytes)
+print("identity pin (genesis hash): " + identity_pin)
+
+let sr = trust_write_sigs([[1, tp_sign_hex(seed_hex, identity_pin)]])
+let sig_bytes = sr[1]
+let verify = trust_ed25519_verifier()
+let check = trust_check_genesis(gen_bytes, sig_bytes, view_bytes, identity_pin, verify)
+print("genesis check: " + check[0])
+
+# Sign a federation envelope by its digest.
+let envelope = "{\"type\":\"FederatedMessageSent\",\"from\":\"dla.pat-01\",\"to\":\"dla.reading-cop-01\",\"msg_seq\":17,\"body_hash\":\"0c1f\"}"
+let digest = sha256_string_hex(envelope)
+let sig = tp_sign_hex(seed_hex, digest)
+print("envelope signature verifies: " + to_s(trust_ed25519_check("ed25519", pub_hex, digest, sig)))
+let tampered = sha256_string_hex(envelope + " ")
+print("tampered envelope verifies: " + to_s(trust_ed25519_check("ed25519", pub_hex, tampered, sig)))

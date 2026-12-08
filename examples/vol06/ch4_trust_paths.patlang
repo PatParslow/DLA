@@ -1,0 +1,37 @@
+include "sl.patlang"
+let half = 1/2
+
+# 4.4.2 domain transfer: Sam's Java trust carried to Kotlin (related).
+let sam_java = sl_opinion(80/100, 5/100, 15/100, half)
+let related = sl_opinion(3/10, 0, 7/10, half)
+print("Sam on Kotlin      " + sl_show(sl_discount(related, sam_java)))
+
+# 4.6.1 direct trust in dla.ben-01: 8 corroborations, 1 refutation.
+make a function called apply_outcomes takes pos, neg, alpha, beta returns ev
+  return [alpha * pos, beta * neg]
+end
+let ev = apply_outcomes(8, 1, 1, 2)
+let ben = sl_from_evidence(ev[0], ev[1], 2, half)
+print("dla.ben-01 beta=2  " + sl_show(ben) + "  exact " + ben[0] + " " + ben[1] + " " + ben[2])
+let ev1 = apply_outcomes(8, 1, 1, 1)
+print("dla.ben-01 beta=1  " + sl_show(sl_from_evidence(ev1[0], ev1[1], 2, half)))
+
+# 4.6.3 propagated trust in Dara as a peer explainer in recursion.
+let p1 = sl_discount(sl_opinion(80/100, 5/100, 15/100, half), sl_opinion(70/100, 10/100, 20/100, half))
+let p2 = sl_discount(sl_opinion(50/100, 10/100, 40/100, half), sl_opinion(80/100, 0, 20/100, half))
+print("path 1 via Sam     " + sl_show(p1))
+print("path 2 via Ama     " + sl_show(p2))
+let e1 = sl_to_evidence(p1, 2)
+let e2 = sl_to_evidence(p2, 2)
+print("path evidence      r1=" + sl_fmt(e1[0], 2) + " s1=" + sl_fmt(e1[1], 2) + " r2=" + sl_fmt(e2[0], 2) + " s2=" + sl_fmt(e2[1], 2))
+let dara = sl_cumulative_all([p1, p2], 2)
+print("fused              " + sl_show(dara) + "  exact " + dara[0] + " " + dara[1] + " " + dara[2])
+print("opinion-form check " + sl_show(sl_cumulative(p1, p2)))
+
+# 4.9 trust-gated learning weight.
+let integrity = sl_opinion(90/100, 2/100, 8/100, half)
+let ability = sl_opinion(80/100, 5/100, 15/100, half)
+let gate = sl_discount(integrity, ability)
+print("gate opinion       " + sl_show(gate) + "  g = " + gate[0])
+let unknown = sl_opinion(0, 0, 1, half)
+print("unknown source g = " + sl_discount(unknown, unknown)[0] + ", projected " + sl_projected(unknown))

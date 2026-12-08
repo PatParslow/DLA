@@ -1,0 +1,21 @@
+# require/ensure at a boundary; contract_holds facts; a stop contained by a world.
+make a function called opinion_from_evidence takes r, s returns o
+  require (r >= 0) and (s >= 0)
+  let t = r + s + 2
+  let o = [r / t, s / t, 2 / t]
+  ensure (o[0] + o[1] + o[2]) == 1
+  return o
+end
+
+print(opinion_from_evidence(4, 1))
+print(solve("contract_holds", ["opinion_from_evidence", logic_var("K")]))
+
+let w = world_new()
+let r = world_call(w, || do
+  return opinion_from_evidence(0 - 1, 0)
+end)
+print(r)
+print(world_output(w))
+print("the service is still running")
+print(opinion_from_evidence(0 - 1, 0))
+print("never printed")

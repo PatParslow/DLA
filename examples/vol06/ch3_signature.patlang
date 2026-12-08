@@ -1,0 +1,67 @@
+include "D:/PatLang/packages/sha256/sha256.patlang"
+include "D:/PatLang/packages/curve25519/curve25519.patlang"
+include "cj.patlang"
+
+# Volume 5, section 1.12.4: Sam's signed freeze, as the audit-service publishes it.
+let sig_obj = ["obj", [["alg", cj_s("ed25519")],
+  ["public_key", cj_s("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")],
+  ["sig", cj_s("0d7e05aa83d5a9fe199b5438af5a5ebd89bbc49108f96c7515a9cd4d3f5216ba1d7e3d3fca2d14a807c53512add72c7c93300ef607b74eb3c9cf70c97cf37a06")],
+  ["signer", cj_s("dla.pat-01/person/0000000203")]]]
+let msg = ["obj", [
+  ["actor", cj_s("dla.pat-01/person/0000000203")],
+  ["category", cj_s("state")],
+  ["disclosure", cj_s("internal")],
+  ["occurred_at", cj_n(1794135600000)],
+  ["payload", ["obj", [
+    ["reason", cj_s("Coordination signature: 14 previously unseen sources proposed the same copy-on-assignment claim within 40 minutes.")],
+    ["requested_by", cj_s("dla.pat-01/person/0000000203")],
+    ["scope", ["obj", [["domains", ["arr", [cj_s("dla.pat-01/concept/0000000903")]]], ["scope_kind", cj_s("domain")]]]]]]],
+  ["producer", ["obj", [["instance", cj_s("au-1")], ["service", cj_s("audit-service")]]]],
+  ["producer_event_key", cj_s("audit-service/au-1.e1/000000000412")],
+  ["provenance", ["obj", [["origin", cj_s("assigned")], ["sources", ["arr", [cj_s("dla.pat-01/person/0000000203")]]]]]],
+  ["signature", sig_obj],
+  ["subjects", ["arr", [cj_s("dla.pat-01/concept/0000000903")]]],
+  ["type", cj_s("LearningFrozen")],
+  ["type_version", cj_s("1.0")]]]
+
+# EVT-ENV-25: the domain separator, a line feed, then the canonical JSON
+# without the four sequencer fields and the signature.
+make a function called signing_input takes env returns bytes
+  let body = cj_bytes(cj_without(env, ["event_id", "seq", "recorded_at", "prev_hash", "signature"]))
+  let out = bytes_push(cj_push_ascii(bytes_new(0), "DLA-EVT-SIG-v1"), 10)
+  let i = 0
+  while i < bytes_len(body) do
+    let out = bytes_push(out, bytes_get(body, i))
+    let i = i + 1
+  end
+  return out
+end
+
+make a function called as_mod_bytes takes b returns out
+  let xs = vec_new()
+  let i = 0
+  while i < bytes_len(b) do
+    vec_push(xs, cv_byte(bytes_get(b, i)))
+    let i = i + 1
+  end
+  return vec_to_list(xs)
+end
+
+let input = signing_input(msg)
+print("signing input: " + bytes_len(input) + " bytes, sha256 " + sha256_hex(bytes_to_list(input)))
+let m = as_mod_bytes(input)
+let pk = cv_hex_bytes(cj_get(sig_obj, "public_key")[1])
+let sig = cv_hex_bytes(cj_get(sig_obj, "sig")[1])
+let t0 = clock_ms()
+print("signature verifies: " + ed25519_verify(pk, m, sig))
+let t1 = clock_ms()
+# The sequencer's check fails if anything signed is changed: here the scope.
+let altered = cj_with(msg, "subjects", ["arr", [cj_s("dla.pat-01/concept/0000000904")]])
+print("altered envelope verifies: " + ed25519_verify(pk, as_mod_bytes(signing_input(altered)), sig))
+# Re-signing with RFC 8032's first test seed reproduces the published signature.
+let seed = cv_hex_bytes("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+let t2 = clock_ms()
+let mine = ed25519_sign(seed, m)
+let t3 = clock_ms()
+print("re-signed equals published: " + (cv_hex(mine) == cj_get(sig_obj, "sig")[1]))
+print("ms: verify " + (t1 - t0) + ", sign " + (t3 - t2))

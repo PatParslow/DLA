@@ -2,7 +2,7 @@
 
 The Digital Learning Assistant is a long-lived system that keeps explicit, inspectable models of what it knows, the people it learns with, the communities they form and itself. It does not answer each question from scratch. It records every piece of knowledge as a claim attributed to its source, with a measured degree of belief, disbelief and uncertainty held as exact fractions, and that confidence fades unless new evidence renews it. How far a source can move what the DLA believes depends on a calculus of trust that separates a source's integrity from its ability in a domain. Every change is written to a tamper-evident, append-only event log, so any past state can be rebuilt, audited, explained or rolled back. Language models only propose changes, and every proposal is checked before it is accepted. Learners can see and contest what the DLA believes about them. Separate DLAs can federate, sharing knowledge selectively while each keeps its own judgement of whom to trust.
 
-The system is designed to be built in PatLang, whose goals, logic programming, contracts, events, message queue and exact rationals map directly onto the architecture.
+The system is designed to be built in [PatLang](https://github.com/PatParslow/PatLang), whose goals, logic programming, contracts, events, message queue and exact rationals map directly onto the architecture. PatLang's public repository, with its issue tracker, is on GitHub; a mirror for the University of Reading is at [csgitlab.reading.ac.uk/patparslow/patlang](https://csgitlab.reading.ac.uk/patparslow/patlang). Statements about PatLang in the suite cite paths in that repository.
 
 ## Status
 
@@ -13,6 +13,8 @@ This repository holds the specification. There is no implementation yet. The des
 | Path | Contents |
 |------|----------|
 | [`docs/`](docs/) | The specification suite, ten volumes. Start at [`docs/README.md`](docs/README.md), which gives the volumes and reading orders for architects, implementers, researchers and coding agents. |
+| [`examples/`](examples/) | The PatLang programs whose code and output the docs show, with a manifest of the output each must reproduce. |
+| [`tools/`](tools/) | Scripts that check the docs: examples, event schemas and signatures, acceptance scenarios, the traceability matrix; and the derivations of the opinion values. |
 | [`working/`](working/) | Planning notes, and [`working/sources/`](working/sources/), the source material the design draws on: the calculus-of-trust and folksonomological-reification papers, the modelling-the-self specifications, and the conversation log that set out the original concept. |
 
 ### The volumes
@@ -32,11 +34,14 @@ This repository holds the specification. There is no implementation yet. The des
 
 ## How the specification is checked
 
-- The PatLang examples in Volumes 3, 6 and 7 were run on the PatLang v2 interpreter, and the output shown is what it printed. Volume 6 reproduces Volume 5's example hashes and Ed25519 signature byte for byte.
-- Opinion values in the scenarios are computed with exact rational arithmetic and cross-checked independently.
-- Every event example in Volume 5 parses as canonical JSON, and every event type is defined exactly once.
-- The acceptance scenarios in Volume 1 parse in PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`). Their step definitions are the first implementation task (phase P0).
-- Performance claims rest on benchmarks at four doubling input sizes.
+The checks are scripts in [`tools/`](tools/); see [`tools/README.md`](tools/README.md).
+
+- **PatLang examples.** The programs whose code and output appear in Volumes 3, 6, 7 and 9 are in [`examples/`](examples/). `tools/check_examples.py` runs them on the PatLang v2 interpreter and confirms that each reproduces the output its documentation shows. Volume 6 reproduces Volume 5's example hashes and Ed25519 signature byte for byte.
+- **Event examples.** `tools/validate_events.py` checks every event example in Volume 5 against the event registry and the canonical-form rules, and verifies every signed example.
+- **Acceptance scenarios.** `tools/gherkin_check.py` confirms that all of Volume 1's scenarios, and all their steps, parse in PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`). Their step definitions are the first implementation task (phase P0).
+- **Traceability.** `tools/traceability.py --check` confirms that the traceability matrix matches the requirements' metadata.
+- **Opinion values.** The values quoted in the Ontology, the ADD and the scenarios were computed with exact rational arithmetic by the scripts in `tools/derivations/`.
+- **Performance.** Performance claims rest on benchmarks at four doubling input sizes (`examples/vol06/seq_bench.patlang`, `bench_rules.patlang`).
 
 ## Changing the design
 

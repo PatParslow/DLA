@@ -1,0 +1,54 @@
+include "D:/PatLang/packages/trust/trust.patlang"
+
+# Installation seed: in a real DLA, 32 bytes generated outside PatLang and
+# imported once at installation. This fixed value is a documentation example.
+let installation_seed = hex_to_bytes("4f1c7a9e2b6d03f58c1e7a4b9d2f60c83e5a17b4d9c2f06e8a3b5d71c4e9f20a")
+
+make a function called derive takes seed, label returns out
+  return hmac_sha256(seed, utf8_encode(label))
+end
+
+# An 8-byte big-endian counter.
+make a function called be8 takes n returns bytes
+  let rev = []
+  let i = 0
+  while i < 8 do
+    let b = n % 256
+    let rev = list_push(rev, b)
+    let n = (n - b) / 256
+    let i = i + 1
+  end
+  let out = []
+  let j = 7
+  while j >= 0 do
+    let out = list_push(out, rev[j])
+    let j = j - 1
+  end
+  return out
+end
+
+make a function called concat takes a, b returns c
+  let c = a
+  let i = 0
+  while i < list_len(b) do
+    let c = list_push(c, b[i])
+    let i = i + 1
+  end
+  return c
+end
+
+# Key material for the operational signing key at epoch 0.
+let op_seed_hex = bytes_to_hex(derive(installation_seed, "dla-key/ed25519/slot-1/epoch-0"))
+print("operational public key, epoch 0: " + tp_seed_public(op_seed_hex))
+
+# Generator seed for nonces, masks and noise draws.
+let gen_seed = derive(installation_seed, "dla-drbg/v1")
+
+make a function called block takes gseed, purpose, counter returns out
+  return hmac_sha256_hex(gseed, concat(utf8_encode(purpose), be8(counter)))
+end
+
+print("nonce, counter 41: " + block(gen_seed, "peer.hello-nonce", 41))
+print("nonce, counter 42: " + block(gen_seed, "peer.hello-nonce", 42))
+print("nonce, counter 42 again: " + block(gen_seed, "peer.hello-nonce", 42))
+print("dp-noise, counter 42: " + block(gen_seed, "dp-noise", 42))

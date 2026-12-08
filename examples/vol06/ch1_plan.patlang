@@ -1,0 +1,19 @@
+# Methods as planner actions; a goal pursued and activated.
+let R = logic_var("R")
+rule_add("local_resource", ["review-r1"], [])
+rule_add("search_access", [], [])
+action_add("literature_review", [["search_access", []]], [["local_resource", ["primary-studies"]]], [], 4)
+action_add("desk_study", [["local_resource", [R]]], [["read", [R]]], [], 1)
+print(plan([["read", ["primary-studies"]]]))
+action_bind("literature_review", |args| do
+  print("  retrieving primary studies")
+  return true
+end)
+action_bind("desk_study", |args| do
+  print("  reading " + args[0])
+  return true
+end)
+goal close_gap { read("primary-studies") }
+let p = pursue close_gap
+print(plan_labels(p))
+print(activate p)

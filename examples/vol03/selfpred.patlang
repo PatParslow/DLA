@@ -1,0 +1,14 @@
+# A self-prediction checked against an observed outcome. The check is a
+# comparison whose result is recorded; a contract guards only the shape of
+# the record, so a failed prediction is data, not a crash.
+make a function called check_prediction takes predicted_max, observed returns record
+  require predicted_max > 0
+  let held = observed <= predicted_max
+  let record = ["SelfPredictionChecked", predicted_max, observed, held]
+  ensure list_len(record) == 4
+  return record
+end
+
+print(check_prediction(2, 1))
+print(check_prediction(2, 4))
+print(list_len(solve("contract_holds", ["check_prediction", logic_var("X")])))

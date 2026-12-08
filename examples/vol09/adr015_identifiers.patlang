@@ -1,0 +1,16 @@
+# Deterministic element identifiers: <dla-id>/<kind>/<seq10>
+make a function called pad10 takes n returns s
+  let s = to_s(n)
+  while str_len(s) < 10 do
+    let s = "0" + s
+  end
+  return s
+end
+
+make a function called element_id takes dla, kind, seq returns id
+  return dla + "/" + kind + "/" + pad10(seq)
+end
+
+print(element_id("dla.pat-01", "claim", 1834))
+print(element_id("dla.pat-01", "dla", 1))
+print(element_id("dla.pat-01", "claim", 1834) == element_id("dla.pat-01", "claim", 1834))

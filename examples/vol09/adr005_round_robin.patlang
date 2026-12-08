@@ -1,0 +1,35 @@
+include "D:/PatLang/self_hosting/lib/queue.patlang"
+
+queue_use_driver("vfs")
+queue_publish("dla.model-service.outbox", "ClaimProposed:spaced-practice")
+queue_publish("dla.trust-service.outbox", "TrustObserved:sam/java/ability/positive")
+queue_publish("dla.model-service.outbox", "EvidenceProposed:e1")
+
+make a function called rotate takes xs returns ys
+  let ys = []
+  let i = 1
+  while i < list_len(xs) do
+    let ys = list_push(ys, xs[i])
+    let i = i + 1
+  end
+  return list_push(ys, xs[0])
+end
+
+let outboxes = ["dla.model-service.outbox", "dla.trust-service.outbox"]
+let seq = 0
+let log = []
+let got = queue_consume_multi(outboxes)
+while got[0] != "" do
+  let topic = got[0]
+  let msg_id = queue_pending(topic)[0]
+  let seq = seq + 1
+  let log = list_push(log, to_s(seq) + " " + got[1])
+  queue_ack(topic, msg_id)
+  let outboxes = rotate(outboxes)
+  let got = queue_consume_multi(outboxes)
+end
+let i = 0
+while i < list_len(log) do
+  print(log[i])
+  let i = i + 1
+end

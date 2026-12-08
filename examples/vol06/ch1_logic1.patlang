@@ -1,0 +1,21 @@
+# The TUTORIAL's logic examples, as the v2 interpreter runs them today.
+rule parent(tom, bob).
+rule parent(bob, ann).
+rule grandparent(X, Z) :- parent(X, Y), parent(Y, Z).
+print(solve("grandparent", ["tom", "Who"]))
+print(solve("grandparent", ["tom", logic_var("Who")]))
+
+let pets = logic_store_new()
+rule_add_to(pets, "owns", ["kim", "cat"], [])
+print(solve_in(pets, "owns", ["Who", "What"]))
+print(solve_in(pets, "owns", [logic_var("Who"), logic_var("What")]))
+
+rule likes(sam, tea) in drinks.
+print(solve_in(logic_store_named("drinks"), "likes", ["sam", logic_var("D")]))
+
+action_add("compile_b", [], [["compiled", ["b"]]], [], 5)
+action_add("compile_a", [["compiled", ["b"]]], [["compiled", ["a"]]], [], 3)
+action_add("link", [["compiled", ["a"]], ["compiled", ["b"]]], [["shipped", []]], [], 2)
+let p = plan([["shipped", []]])
+print(p)
+print(plan_labels(p))

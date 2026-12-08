@@ -1,0 +1,37 @@
+# A Claim as an object: fields, a method that raises an event, a when handler.
+class Claim {
+  field id = ""
+  field text = ""
+  field claimant = ""
+  field r = 0
+  field s = 0
+  make a function called attach takes self, direction, weight returns opinion raises evidence_attached
+    if direction == "supports" then
+      self.r = self.r + weight
+    else
+      self.s = self.s + weight
+    end
+    let t = self.r + self.s + 2
+    return [self.r / t, self.s / t, 2 / t]
+  end
+}
+
+when evidence_attached do
+  # event_data is the method's arguments, then its result
+  print("evidence on " + event_data[0].id + ": " + event_data[1] + " " + event_data[2] + " -> " + event_data[3])
+end
+
+let c = new("Claim", "claim-14630")
+c.id = "dla.pat-01/claim/0000014630"
+c.text = "Assigning one object variable to another copies the object."
+c.claimant = "dla.pat-01/person/0000000219"
+c.attach("refutes", 1)
+c.attach("refutes", 3)
+print(get("claim-14630", "s"))
+print(type_of(c))
+
+# emit with a list as data, as an apply function would receive an event
+when ClaimRecorded do
+  print("apply ClaimRecorded seq " + event_data[0] + " for " + event_data[1])
+end
+emit("ClaimRecorded", [20523, "dla.pat-01/claim/0000020523"])

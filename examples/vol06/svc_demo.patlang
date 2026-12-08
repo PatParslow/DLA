@@ -1,0 +1,147 @@
+include "svc.patlang"
+
+# ---------- the world before this run (a previous run crashed) ----------
+make a function called rec takes seq, type_name, category, producer, key, causation, payload returns v
+  let pairs = [["event_id", cj_s("dla.pat-01/event/" + pad(seq, 10))], ["seq", cj_n(seq)],
+    ["type", cj_s(type_name)], ["category", cj_s(category)],
+    ["producer", ["obj", [["instance", cj_s("x-1")], ["service", cj_s(producer)]]]],
+    ["producer_event_key", cj_s(key)], ["payload", payload]]
+  if causation != "" then
+    let pairs = list_push(pairs, ["causation_id", cj_s(causation)])
+  end
+  return ["obj", pairs]
+end
+
+make a function called proposal takes seq, key, text, claimant returns v
+  return rec(seq, "ClaimProposed", "proposal", "perception-gateway", key, "", ["obj", [["claimant", cj_s(claimant)], ["text", cj_s(text)]]])
+end
+
+make a function called eid takes seq returns s
+  return "dla.pat-01/event/" + pad(seq, 10)
+end
+
+let dir = "svc-demo"
+if file_exists(dir + "/journal") then
+  remove_file(dir + "/journal")
+end
+make_directory(dir)
+let ben = "dla.pat-01/person/0000000219"
+let ama = "dla.pat-01/person/0000000214"
+let sam = "dla.pat-01/person/0000000203"
+let r1 = proposal(1, "perception-gateway/pg-1.e1/000000000041", "Assigning one object variable to another copies the object.", ben)
+let r2 = rec(2, "ClaimRecorded", "state", "model-service", "model-service/ms-1.e1/000000000001", eid(1), ["obj", [["claim", cj_s("@self")], ["claimant", cj_s(ben)], ["proposal", cj_s(eid(1))], ["text", cj_s("Assigning one object variable to another copies the object.")]]])
+let r3 = proposal(3, "perception-gateway/pg-1.e1/000000000042", "", ama)
+let r4 = rec(4, "ProposalRejected", "state", "model-service", "model-service/ms-1.e1/000000000002", eid(3), ["obj", [["proposal", cj_s(eid(3))], ["reason", cj_s("schema: text and claimant are required")]]])
+let r5 = proposal(5, "perception-gateway/pg-1.e1/000000000043", "Java classes support single inheritance only.", ama)
+let r6 = proposal(6, "perception-gateway/pg-1.e1/000000000044", "Spaced practice improves retention compared with massed practice.", sam)
+let seg = sb_new()
+let all = [r1, r2, r3, r4, r5, r6]
+let i = 0
+while i < list_len(all) do
+  sb_push(seg, canonical(all[i]) + chr(10))
+  let i = i + 1
+end
+write_file(dir + "/segment-0000000001.evl", sb_str(seg))
+# a snapshot taken at seq 4
+write_file(dir + "/snapshot-4.json", canonical(["obj", [["seq", cj_n(4)],
+  ["claims", ["arr", [["arr", [cj_s("dla.pat-01/claim/0000000002"), cj_s("Assigning one object variable to another copies the object."), cj_s(ben)]]]]],
+  ["decided", ["arr", [cj_s(eid(1)), cj_s(eid(3))]]]]]))
+# the crash: the reaction to seq 5 was journalled but its publication not confirmed
+write_file(dir + "/counter", "4")
+let svc0 = svc_config("model-service", "ms-1", "dla.pat-01", dir)
+let pending5 = canonical(cj_with(envelope(svc0, "ClaimRecorded", "state", eid(5), ["obj", [["claim", cj_s("@self")], ["claimant", cj_s(ama)], ["proposal", cj_s(eid(5))], ["text", cj_s("Java classes support single inheritance only.")]]], [cj_s("@self"), cj_s(ama)]), "producer_event_key", cj_s("model-service/ms-1.e1/000000000003")))
+write_file(dir + "/journal", eid(5) + "#0" + chr(9) + "intended" + chr(9) + pending5 + chr(10))
+# the inbox still holds what was never acked, plus a stale redelivery of seq 1
+queue_use_driver("vfs")
+queue_publish("dla.model-service.inbox", canonical(r5))
+queue_publish("dla.model-service.inbox", canonical(r6))
+queue_publish("dla.model-service.inbox", canonical(r1))
+
+# ---------- a stand-in for the event-service ----------
+make a function called stub_sequencer takes dir, head, keys returns new_head
+  let got = queue_consume_multi(["dla.model-service.outbox", "dla.perception-gateway.outbox"])
+  if got[0] == "" then
+    return head
+  end
+  let topic = got[0]
+  let id = q_first_pending(topic)
+  let env = cj_parse(got[1])[1]
+  let key = str_of(cj_get(env, "producer_event_key"))
+  if list_len(solve_up_to_in(keys, "k", [key], 1)) > 0 then
+    print("  sequencer: " + key + " already committed, redelivery dropped")
+    queue_ack(topic, id)
+    return head
+  end
+  let seq = head + 1
+  let ev = cj_with(cj_with(env, "seq", cj_n(seq)), "event_id", cj_s(eid(seq)))
+  rule_add_to(keys, "k", [key], [])
+  append_file(dir + "/segment-0000000001.evl", canonical(ev) + chr(10))
+  queue_publish("dla.model-service.inbox", canonical(ev))
+  queue_ack(topic, id)
+  print("  sequencer: committed " + str_of(cj_get(ev, "type")) + " as seq " + seq + " (" + key + ")")
+  return seq
+end
+
+# ---------- this run ----------
+let svc = svc_config("model-service", "ms-1", "dla.pat-01", dir)
+print("journal lines loaded: " + journal_load(svc))
+print("snapshot at seq " + load_snapshot(svc, dir + "/snapshot-4.json"))
+print("replayed " + replay(svc, dir + "/segment-0000000001.evl") + " events")
+
+when status do
+  signal_reply(status_text(svc))
+end
+when quit do
+  svc.stop = true
+  signal_reply("stopping at seq " + svc.applied)
+end
+let port_id = signal_claim(0)
+signal_allow(["status", "quit"])
+
+# an operator's console, here a thread: once the service is idle, ask, then stop it
+let console = thread_spawn(|p| do
+  while not vfs_exists("idle") do
+    sleep_ms(10)
+  end
+  let a = signal_query(p, "status", "")
+  let b = signal_query(p, "quit", "")
+  return [a, b]
+end, port_id)
+
+svc.mode = "live"
+let keys = logic_store_new()
+rule_add_to(keys, "k", ["model-service/ms-1.e1/000000000001"], [])
+rule_add_to(keys, "k", ["model-service/ms-1.e1/000000000002"], [])
+let head = 6
+let stage = 0
+while not svc.stop do
+  if not live_step(svc) then
+    let moved = stub_sequencer(dir, head, keys)
+    if moved != head then
+      let head = moved
+    elif stage == 0 then
+      # the perception-gateway publishes a new proposal; the sequencer commits it
+      queue_publish("dla.perception-gateway.outbox", canonical(cj_without(proposal(0, "perception-gateway/pg-1.e1/000000000045", "Interfaces in Java can declare default methods.", ben), ["seq", "event_id"])))
+      let stage = 1
+    elif stage == 1 then
+      # a crashed producer republishes the same message: same key, same bytes
+      queue_publish("dla.perception-gateway.outbox", canonical(cj_without(proposal(0, "perception-gateway/pg-1.e1/000000000045", "Interfaces in Java can declare default methods.", ben), ["seq", "event_id"])))
+      let stage = 2
+    else
+      vfs_write("idle", "yes")
+      signal_poll(port_id, svc.poll_ms)
+    end
+  end
+end
+signal_release(port_id)
+let answers = thread_result(console)
+print("status: " + answers[0])
+print("quit:   " + answers[1])
+print("claims in the projection:")
+let cs = solve_in(svc.store, "claim", [logic_var("I"), logic_var("T"), logic_var("C")])
+let k = 0
+while k < list_len(cs) do
+  print("  " + cs[k][0] + "  " + cs[k][1])
+  let k = k + 1
+end
+print("log now holds " + list_len(split_lines(read_file(dir + "/segment-0000000001.evl"))) + " records; next producer counter " + read_file(dir + "/counter"))

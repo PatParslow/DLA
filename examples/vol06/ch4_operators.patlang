@@ -1,0 +1,16 @@
+include "sl.patlang"
+
+# Ontology 1.4.2: Ben answers 4 right, 1 wrong; then 20 right, 5 wrong.
+let ben = sl_from_evidence(4, 1, 2, 1/2)
+print("ben after 5:  " + ben[0] + " " + ben[1] + " " + ben[2] + "  P=" + sl_projected(ben))
+print("  as decimals " + sl_show(ben) + "  P=" + sl_fmt(sl_projected(ben), 3))
+let ben2 = sl_from_evidence(20, 5, 2, 1/2)
+print("ben after 25: " + ben2[0] + " " + ben2[1] + " " + ben2[2] + "  P=" + sl_projected(ben2))
+print("  as decimals " + sl_show(ben2) + "  P=" + sl_fmt(sl_projected(ben2), 3))
+
+# Ontology 1.5.3: the DLA's trust in Rowan discounts Rowan's own opinion.
+let t_rowan = sl_opinion(80/100, 5/100, 15/100, 1/2)
+let rowan_says = sl_opinion(70/100, 10/100, 20/100, 1/2)
+let d = sl_discount(t_rowan, rowan_says)
+print("discounted:   " + d[0] + " " + d[1] + " " + d[2] + "  = " + sl_show(d))
+print("type of b:    " + type_of(d[0]))

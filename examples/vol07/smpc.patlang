@@ -1,0 +1,53 @@
+# Additive secret sharing of quantised evidence weights among three DLAs.
+# Weights are multiples of 1/1,000,000 (Ontology 1.5.6), so scaled they are integers.
+let p = 2305843009213693951        # 2^61 - 1, a prime larger than any total
+let scale = 1000000
+
+# Each DLA's private evidence about the trustee (r, s), already quantised.
+let inputs = [[5 * scale, 1 * scale], [3 * scale, 0], [1 * scale, 2 * scale]]
+let names = ["dla.pat-01", "dla.reading-cop-01", "dla.ben-01"]
+
+# Masks: fixed here so the output is reproducible; in operation each DLA draws
+# its own from its generator and never sends the third share's mask anywhere.
+let masks = [[[1234567890123, 987654321], [55555555555, 4444444444]],
+             [[777777777777, 31415926535], [2718281828, 16180339887]],
+             [[99999999999, 12345], [424242424242, 6060606060]]]
+
+# shares[i][j] = the share of DLA i's input held by DLA j.
+let shares = []
+let i = 0
+while i < 3 do
+  let m = masks[i]
+  let row = []
+  let k = 0
+  while k < 2 do
+    let a = m[0][k]
+    let b = m[1][k]
+    let c = (inputs[i][k] - a - b) % p
+    if c < 0 then
+      let c = c + p
+    end
+    let row = list_push(row, [a, b, c])
+    let k = k + 1
+  end
+  let shares = list_push(shares, row)
+  let i = i + 1
+end
+
+# Each DLA j sums the shares it holds and publishes only that sum.
+let total_r = 0
+let total_s = 0
+let j = 0
+while j < 3 do
+  let sum_r = (shares[0][0][j] + shares[1][0][j] + shares[2][0][j]) % p
+  let sum_s = (shares[0][1][j] + shares[1][1][j] + shares[2][1][j]) % p
+  print(names[j] + " publishes partial sums " + to_s(sum_r) + ", " + to_s(sum_s))
+  let total_r = (total_r + sum_r) % p
+  let total_s = (total_s + sum_s) % p
+  let j = j + 1
+end
+
+let r = total_r / scale
+let s = total_s / scale
+print("joint evidence r=" + to_s(r) + " s=" + to_s(s))
+print("joint opinion b=" + to_s(r / (r + s + 2)) + " d=" + to_s(s / (r + s + 2)) + " u=" + to_s(2 / (r + s + 2)))

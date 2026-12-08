@@ -1,0 +1,346 @@
+# seq.patlang: the event-service's sequencer core (ADD 6.4; Volume 5 chapter 1).
+include "D:/PatLang/packages/sha256/sha256.patlang"
+include "D:/PatLang/self_hosting/lib/queue.patlang"
+include "cj.patlang"
+
+class Sequencer {
+  field dla = "dla.pat-01"
+  field dir = ""
+  field head = 0
+  field last_hash = ""
+  field last_recorded = 0
+  field segment_size = 10000
+  field topics = []
+  field registry = 0
+  field keys = 0
+  field frozen_types = []
+  field fake_clock = 0
+  field rotate = true
+}
+
+make a function called zeros64 returns z
+  let b = sb_new()
+  let i = 0
+  while i < 64 do
+    sb_push(b, "0")
+    let i = i + 1
+  end
+  return sb_str(b)
+end
+
+make a function called pad_n takes n, width returns s
+  let s = "" + n
+  while str_len(s) < width do
+    let s = "0" + s
+  end
+  return s
+end
+
+make a function called segment_for takes sq, seq returns path
+  let first = floor((seq - 1) / sq.segment_size) * sq.segment_size + 1
+  return sq.dir + "/segment-" + pad_n(first, 10) + ".evl"
+end
+
+make a function called seq_new takes dir, services returns sq
+  let sq = new("Sequencer")
+  sq.dir = dir
+  sq.last_hash = zeros64()
+  sq.registry = logic_store_new()
+  sq.keys = logic_store_new()
+  let topics = []
+  let i = 0
+  while i < list_len(services) do
+    let topics = list_push(topics, "dla." + services[i] + ".outbox")
+    let i = i + 1
+  end
+  sq.topics = topics
+  return sq
+end
+
+# registry: type, category, permitted producer; subscriptions: type -> service
+make a function called register takes sq, type_name, category, producer returns done
+  rule_add_to(sq.registry, "type", [type_name, category, producer], [])
+  return true
+end
+
+make a function called subscribe takes sq, type_name, service returns done
+  rule_add_to(sq.registry, "sub", [type_name, service], [])
+  return true
+end
+
+make a function called field_str takes env, key returns s
+  let v = cj_get(env, key)
+  if v[0] == "str" then
+    return v[1]
+  end
+  return ""
+end
+
+make a function called producer_service takes env returns s
+  let p = cj_get(env, "producer")
+  if p[0] != "obj" then
+    return ""
+  end
+  return field_str(p, "service")
+end
+
+# Checks 1 to 8 of Volume 5 section 1.13, in order. Gives ["ok", env],
+# ["duplicate", seq] or ["reject", reason, check, key].
+make a function called validate takes sq, text returns verdict
+  let parsed = cj_parse(text)
+  if parsed[0] == "err" then
+    return ["reject", "malformed", 1, ""]
+  end
+  let env = parsed[1]
+  if canonical(env) != text then
+    return ["reject", "not_canonical", 2, field_str(env, "producer_event_key")]
+  end
+  let present = ["event_id", "seq", "recorded_at", "prev_hash"]
+  let i = 0
+  while i < 4 do
+    if cj_get(env, present[i])[0] != "absent" then
+      return ["reject", "sequencer_field_present", 3, field_str(env, "producer_event_key")]
+    end
+    let i = i + 1
+  end
+  if (str_len(text) + 256) > 65536 then
+    return ["reject", "too_large", 4, field_str(env, "producer_event_key")]
+  end
+  let required = ["type", "type_version", "category", "occurred_at", "producer", "producer_event_key", "actor", "subjects", "payload", "provenance", "disclosure"]
+  let k = 0
+  while k < list_len(required) do
+    if cj_get(env, required[k])[0] == "absent" then
+      return ["reject", "envelope_invalid", 5, field_str(env, "producer_event_key")]
+    end
+    let k = k + 1
+  end
+  let t = field_str(env, "type")
+  let reg = solve_in(sq.registry, "type", [t, logic_var("C"), logic_var("P")])
+  if list_len(reg) == 0 then
+    return ["reject", "unknown_type", 6, field_str(env, "producer_event_key")]
+  end
+  if reg[0][1] != field_str(env, "category") then
+    return ["reject", "category_mismatch", 7, field_str(env, "producer_event_key")]
+  end
+  if (reg[0][2] != "*") and (reg[0][2] != producer_service(env)) then
+    return ["reject", "producer_not_permitted", 7, field_str(env, "producer_event_key")]
+  end
+  let seen = solve_up_to_in(sq.keys, "key", [field_str(env, "producer_event_key"), logic_var("S")], 1)
+  if list_len(seen) > 0 then
+    return ["duplicate", seen[0][1]]
+  end
+  return ["ok", env]
+end
+
+make a function called recorded_now takes sq returns ms
+  # a real sequencer reads clock_ms(); the demonstration uses a fixed clock
+  let now = sq.fake_clock
+  if now < sq.last_recorded then
+    let now = sq.last_recorded
+  end
+  return now
+end
+
+# A write that guards an effect is put on the disk before the effect. A sync
+# the system refuses halts the event-service (the contract fails), so nothing
+# is acknowledged on an unsynced record.
+make a function called must_sync takes path returns done
+  let done = file_sync(path)
+  if not done then
+    print("file_sync failed: " + path)
+  end
+  ensure done
+  return done
+end
+
+# Steps 4 to 6: assign, append, sync, commit. Gives the committed record's text.
+make a function called commit takes sq, env returns line
+  let seq = sq.head + 1
+  let recorded = recorded_now(sq)
+  let rec = cj_with(cj_with(cj_with(cj_with(env, "seq", cj_n(seq)), "event_id", cj_s(sq.dla + "/event/" + pad_n(seq, 10))), "recorded_at", cj_n(recorded)), "prev_hash", cj_s(sq.last_hash))
+  let b = cj_bytes(rec)
+  let line = bytes_to_str(b)
+  let seg = segment_for(sq, seq)
+  append_file(seg, line + chr(10))
+  must_sync(seg)
+  if (seq - 1) % sq.segment_size == 0 then
+    # a new segment file: sync its directory so the file itself survives a power cut
+    must_sync(sq.dir)
+  end
+  sq.head = seq
+  sq.last_hash = sha256_hex(bytes_to_list(b))
+  sq.last_recorded = recorded
+  write_file(sq.dir + "/head", "" + seq)
+  must_sync(sq.dir + "/head")
+  let key = field_str(env, "producer_event_key")
+  append_file(sq.dir + "/producer-keys", key + " " + seq + chr(10))
+  must_sync(sq.dir + "/producer-keys")
+  rule_add_to(sq.keys, "key", [key, seq], [])
+  return line
+end
+
+# Step 7: fan-out to subscribers' inboxes, or to the held topic in a freeze.
+make a function called fan_out takes sq, env, line returns routes
+  let t = field_str(env, "type")
+  let subs = solve_in(sq.registry, "sub", [t, logic_var("S")])
+  let held = (field_str(env, "category") == "proposal") and list_contains(sq.frozen_types, t)
+  let routes = []
+  let i = 0
+  while i < list_len(subs) do
+    if held and (list_len(solve_up_to_in(sq.registry, "owner", [t, subs[i][1]], 1)) > 0) then
+      queue_publish("dla." + subs[i][1] + ".held", line)
+      let routes = list_push(routes, subs[i][1] + ".held")
+    else
+      queue_publish("dla." + subs[i][1] + ".inbox", line)
+      let routes = list_push(routes, subs[i][1] + ".inbox")
+    end
+    let i = i + 1
+  end
+  return routes
+end
+
+make a function called list_contains takes xs, x returns yes
+  let i = 0
+  while i < list_len(xs) do
+    if xs[i] == x then
+      return true
+    end
+    let i = i + 1
+  end
+  return false
+end
+
+# One turn of the loop (steps 1 to 8). Gives a line describing what happened,
+# or "" when every outbox is empty.
+make a function called seq_step takes sq returns report
+  let got = queue_consume_multi(sq.topics)
+  if got[0] == "" then
+    return ""
+  end
+  let topic = got[0]
+  # queue_consume gives no message id; q_first_pending finds it from the head
+  let msg_id = q_first_pending(topic)
+  # round robin (EVT-SUB-02): rotate the list by one position after each consume
+  if sq.rotate then
+    let rotated = []
+    let i = 1
+    while i < list_len(sq.topics) do
+      let rotated = list_push(rotated, sq.topics[i])
+      let i = i + 1
+    end
+    sq.topics = list_push(rotated, sq.topics[0])
+  end
+  let v = validate(sq, got[1])
+  let report = ""
+  if v[0] == "reject" then
+    let service = substr(topic, 4, str_len(topic) - 11)
+    queue_publish("dla." + service + ".rejected", canonical(["obj", [["check", cj_n(v[2])], ["detail", cj_s("")], ["message_sha256", cj_s(sha256_string_hex(got[1]))], ["producer_event_key", cj_s(v[3])], ["reason", cj_s(v[1])], ["rejected_at", cj_n(recorded_now(sq))]]]))
+    let report = "rejected from " + service + ": " + v[1]
+  elif v[0] == "duplicate" then
+    let report = "redelivery of seq " + v[1] + " acknowledged"
+  else
+    let line = commit(sq, v[1])
+    let routes = fan_out(sq, v[1], line)
+    let report = "seq " + sq.head + " " + field_str(v[1], "type") + " -> " + str_join(routes, ", ")
+  end
+  queue_ack(topic, msg_id)
+  return report
+end
+
+# ---- verification and restart ----
+
+# Read every segment in order and check the chain. Gives [records, last_hash, problem].
+make a function called verify_log takes dir, segments returns result
+  let expect = zeros64()
+  let expect_seq = 1
+  let s = 0
+  while s < list_len(segments) do
+    let lines = split_lines(read_file(dir + "/" + segments[s]))
+    let i = 0
+    while i < list_len(lines) do
+      let line = lines[i]
+      if line != "" then
+        let p = cj_parse(line)
+        if p[0] == "err" then
+          return [expect_seq - 1, expect, segments[s] + " line " + (i + 1) + " is not a whole record"]
+        end
+        if field_str(p[1], "prev_hash") != expect then
+          return [expect_seq - 1, expect, "chain break at seq " + expect_seq]
+        end
+        if cj_get(p[1], "seq")[1] != expect_seq then
+          return [expect_seq - 1, expect, "sequence gap at seq " + expect_seq]
+        end
+        let expect = sha256_hex(bytes_to_list(bytes_from_str(line)))
+        let expect_seq = expect_seq + 1
+      end
+      let i = i + 1
+    end
+    let s = s + 1
+  end
+  return [expect_seq - 1, expect, "ok"]
+end
+
+make a function called segment_names takes dir returns names
+  let all = list_dir(dir)
+  let out = []
+  let i = 0
+  while i < list_len(all) do
+    if str_ends_with(all[i], ".evl") then
+      let out = list_push(out, all[i])
+    end
+    let i = i + 1
+  end
+  return out
+end
+
+# The restart procedure (ADD 6.4): truncate a torn trailing record, rebuild the
+# key index and the chain to head, then complete a whole record found beyond head.
+make a function called seq_recover takes sq returns report
+  let dir = sq.dir
+  let head = to_num(read_file(dir + "/head"))
+  let segs = segment_names(dir)
+  let notes = []
+  let last = dir + "/" + segs[list_len(segs) - 1]
+  let b = bytes_from_str(read_file(last))
+  if (bytes_len(b) > 0) and (bytes_get(b, bytes_len(b) - 1) != 10) then
+    let cut = bytes_len(b) - 1
+    while (cut >= 0) and (bytes_get(b, cut) != 10) do
+      let cut = cut - 1
+    end
+    write_file(last + ".tmp", bytes_to_str(bytes_slice(b, 0, cut + 1)))
+    must_sync(last + ".tmp")
+    try_rename_file(last + ".tmp", last)
+    must_sync(dir)
+    let notes = list_push(notes, "truncated a torn record of " + (bytes_len(b) - cut - 1) + " bytes")
+  end
+  let expect = zeros64()
+  let s = 0
+  while s < list_len(segs) do
+    let lines = split_lines(read_file(dir + "/" + segs[s]))
+    let i = 0
+    while i < list_len(lines) do
+      if lines[i] != "" then
+        let rec = cj_parse(lines[i])[1]
+        let n = cj_get(rec, "seq")[1]
+        let ok = field_str(rec, "prev_hash") == expect
+        if n <= head then
+          rule_add_to(sq.keys, "key", [field_str(rec, "producer_event_key"), n], [])
+        elif (n == head + 1) and ok then
+          let head = n
+          write_file(dir + "/head", "" + n)
+          must_sync(dir + "/head")
+          rule_add_to(sq.keys, "key", [field_str(rec, "producer_event_key"), n], [])
+          let routes = fan_out(sq, rec, lines[i])
+          let notes = list_push(notes, "completed seq " + n + " and re-ran its fan-out to " + str_join(routes, ", "))
+        end
+        let expect = sha256_hex(bytes_to_list(bytes_from_str(lines[i])))
+        sq.last_recorded = cj_get(rec, "recorded_at")[1]
+      end
+      let i = i + 1
+    end
+    let s = s + 1
+  end
+  sq.head = head
+  sq.last_hash = expect
+  return notes
+end

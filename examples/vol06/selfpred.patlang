@@ -1,0 +1,115 @@
+# selfpred.patlang: self-predictions as data, contracts on the checker only,
+# instrumentation through signals kept apart from reasoning.
+include "D:/PatLang/packages/signals/signals.patlang"
+include "sl.patlang"
+
+# ---- the checker: its own invariants are contracts; the comparison is data ----
+# prediction: [id, learner, exercise, expected answer, max exchanges]
+# observation: [learner, exercise, answer given, exchanges used]
+make a function called check_prediction takes prediction, observation returns result
+  require prediction[1] == observation[0]
+  require prediction[2] == observation[1]
+  require observation[3] >= 1
+  let answer_ok = observation[2] == prediction[3]
+  let within = observation[3] <= prediction[4]
+  let held = answer_ok and within
+  let outcome = "failed"
+  if held then
+    let outcome = "held"
+  end
+  let result = [prediction[0], outcome, answer_ok, within]
+  ensure (result[1] == "held") or (result[1] == "failed")
+  ensure (result[1] == "held") == (answer_ok and within)
+  return result
+end
+
+let p1 = ["dla.pat-01/claim/0000030881", "ama", "aliasing-ex3", "[Rex, Rex]", 2]
+let p2 = ["dla.pat-01/claim/0000030902", "ben", "aliasing-ex3", "[Rex, Rex]", 2]
+let r1 = check_prediction(p1, ["ama", "aliasing-ex3", "[Rex, Rex]", 1])
+let r2 = check_prediction(p2, ["ben", "aliasing-ex3", "[Fido, Rex]", 4])
+print("SelfPredictionChecked " + r1)
+print("SelfPredictionChecked " + r2)
+
+# Each result is evidence for can(self, explain, object-reference-semantics)
+# and a TrustObserved for self-trust: alpha = 1 for held, beta = 2 for failed.
+let r = 6
+let s = 1
+let results = [r1, r2]
+let i = 0
+while i < list_len(results) do
+  if results[i][1] == "held" then
+    let r = r + 1
+  else
+    let s = s + 2
+  end
+  let i = i + 1
+end
+print("self-trust (explain, object-reference-semantics): " + sl_show(sl_from_evidence(r, s, 2, 1/2)) + " from r=" + r + " s=" + s)
+print("the checker's own contracts held: " + list_len(solve("contract_holds", ["check_prediction", logic_var("K")])))
+
+# A defective checker (a precondition the data can violate) run in a world:
+# the stop is contained and recorded as a ContractChecked failure, not a halt.
+let w = world_new()
+let bad = world_call(w, || do
+  return check_prediction(p1, ["dara", "aliasing-ex3", "[Rex, Rex]", 1])
+end)
+print("ContractChecked " + bad + ": " + world_output(w))
+
+# ---- instrumentation: status always complete; reasoning access is separate ----
+class Component {
+  field name = ""
+  field reasoning_access = "opaque"
+  field state = ""
+}
+let comps = [new("Component"), new("Component"), new("Component")]
+comps[0].name = "perception-gateway"
+comps[0].state = "live, 3 extractions pending"
+comps[1].name = "trust-service"
+comps[1].state = "live, applied 31400"
+comps[2].name = "audit-instrumentation"
+comps[2].state = "collecting"
+comps[2].reasoning_access = "transparent"
+
+# What the self model offers reasoning: opaque components only, as labelled state.
+make a function called reasoning_view takes comps returns view
+  let out = []
+  let i = 0
+  while i < list_len(comps) do
+    if comps[i].reasoning_access == "opaque" then
+      let out = list_push(out, comps[i].name + ": " + comps[i].state)
+    end
+    let i = i + 1
+  end
+  return out
+end
+
+# What the audit-service receives through signals: everything, with the setting.
+make a function called status_view takes comps returns text
+  let parts = []
+  let i = 0
+  while i < list_len(comps) do
+    let parts = list_push(parts, comps[i].name + " [" + comps[i].reasoning_access + "] " + comps[i].state)
+    let i = i + 1
+  end
+  return str_join(parts, "; ")
+end
+
+when status do
+  signal_reply(status_view(comps))
+end
+let port_id = signal_claim(0)
+signal_allow(["status"])
+let auditor = thread_spawn(|p| do
+  return signal_query(p, "status", "")
+end, port_id)
+let k = 0
+while k < 25 do
+  signal_poll(port_id, 20)
+  let k = k + 1
+end
+print("audit status:   " + thread_result(auditor))
+print("reasoning view: " + reasoning_view(comps))
+comps[1].reasoning_access = "transparent"
+print("after trust-service set transparent, reasoning view: " + reasoning_view(comps))
+print("status still complete: " + (str_contains(status_view(comps), "trust-service [transparent] live")))
+signal_release(port_id)

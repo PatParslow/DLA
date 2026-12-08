@@ -1,6 +1,6 @@
 # Traceability
 
-This chapter links every requirement in this volume to the rest of the suite, and checks coverage in the other direction: that every decision record, architectural principle, anti-pattern, scenario and roadmap exit-gate criterion is served by at least one requirement. The matrix is derived mechanically from the metadata of each requirement in chapters 2 to 8 (its **Sources**, **Interfaces**, **Scenarios** and **Gate** lines), so that the matrix and the requirements cannot disagree; when a requirement's metadata changes, the matrix is regenerated, not edited.
+This chapter links every requirement in this volume to the rest of the suite, and checks coverage in the other direction: that every decision record, architectural principle, anti-pattern, scenario and roadmap exit-gate criterion is served by at least one requirement. The matrix is derived mechanically from the metadata of each requirement in chapters 2 to 8 (its **Sources**, **Interfaces**, **Scenarios** and **Gate** lines), so that the matrix and the requirements cannot disagree; when a requirement's metadata changes, the matrix is regenerated with `tools/traceability.py --write`, not edited, and `tools/traceability.py --check` confirms it is current.
 
 ## T.1 How to read the matrix
 
@@ -596,14 +596,14 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | COM | 12 | 4 | 0 | 16 | 13 | P6 16 |
 | FED | 16 | 3 | 0 | 19 | 16 | P7 19 |
 | EVT | 24 | 1 | 0 | 25 | 25 | P0 1, P1 20, P3 1, P4 1, P5 2 |
-| DEP | 11 | 6 | 1 | 18 | 12 | P0 4, P1 6, P3 1, P4 4, P5 3 |
+| DEP | 11 | 6 | 1 | 18 | 14 | P0 4, P1 6, P3 1, P4 4, P5 3 |
 | AUD | 15 | 0 | 0 | 15 | 15 | P0 2, P1 4, P3 1, P4 2, P5 6 |
 | LMI | 15 | 4 | 1 | 20 | 18 | P4 20 |
 | INT | 16 | 2 | 0 | 18 | 16 | P4 9, P5 9 |
 | PRV | 16 | 2 | 1 | 19 | 16 | P1 4, P4 1, P5 14 |
 | SAF | 19 | 0 | 0 | 19 | 19 | P2 5, P3 2, P4 2, P5 10 |
 | PER | 19 | 5 | 0 | 24 | 19 | P0 2, P1 7, P2 3, P3 1, P4 2, P5 8, P6 1 |
-| **All** | 254 | 60 | 6 | 320 | 270 | |
+| **All** | 254 | 60 | 6 | 320 | 272 | |
 
 ## T.5 Coverage findings
 

@@ -1,0 +1,123 @@
+# stores.patlang: the DLA's rule stores, filled from events and queried.
+include "sl.patlang"
+
+make a function called v takes name returns x
+  return logic_var(name)
+end
+
+# ---- rules: added once at start, before replay (they are code, versioned) ----
+make a function called add_rules returns done
+  let con = logic_store_named("contradiction")
+  let C1 = v("C1")
+  let C2 = v("C2")
+  let P = v("P")
+  let A = v("A")
+  let B = v("B")
+  let X = v("X")
+  let Y = v("Y")
+  let H = v("H")
+  let B1 = v("B1")
+  let B2 = v("B2")
+  let U1 = v("U1")
+  let U2 = v("U2")
+  # relevance: only Claims with b >= 1/5 take part (Ontology 3.6.2)
+  rule_add_to(con, "relevant", [C1], [["conf", [C1, B1, v("D"), U1]], ["ge", [B1, 1/5]]])
+  rule_add_to(con, "direct", [C1, C2], [["sclaim", [C1, P, A, B, true]], ["sclaim", [C2, P, A, B, false]], ["relevant", [C1]], ["relevant", [C2]]])
+  rule_add_to(con, "exclusive", [C1, C2], [["exclusive", [P]], ["sclaim", [C1, P, A, X, true]], ["sclaim", [C2, P, A, Y, true]], ["lt", [C1, C2]], ["neq", [X, Y]], ["relevant", [C1]], ["relevant", [C2]]])
+  rule_add_to(con, "stance_claim", [H, C1, C2], [["stance", [H, C1, "accept"]], ["neq", [H, "self"]], ["sclaim", [C1, P, A, B, true]], ["sclaim", [C2, P, A, B, false]], ["stance", ["self", C2, "accept"]]])
+
+  # discovery: gap detection
+  let dis = logic_store_named("discovery")
+  let G = v("G")
+  let D = v("D")
+  let U = v("U")
+  rule_add_to(dis, "gap", ["low-confidence", C1], [["referenced_by_goal", [C1, G]], ["conf", [C1, B, D, U]], ["gt", [U, 1/4]]])
+  rule_add_to(dis, "gap", ["contested", C1], [["conf", [C1, B, D, U]], ["ge", [B, 3/10]], ["ge", [D, 3/10]]])
+  rule_add_to(dis, "gap", ["misconception", C1], [["stance_claim", [H, C1, C2]]])
+
+  # goals: a goal is satisfied when no condition is unmet (negation as failure)
+  let gls = logic_store_named("goals")
+  let Bmin = v("Bmin")
+  let Umax = v("Umax")
+  rule_add_to(gls, "met", [C1, Bmin, Umax], [["conf", [C1, B, D, U]], ["ge", [B, Bmin]], ["le", [U, Umax]]])
+  rule_add_to(gls, "unmet", [G], [["cond", [G, C1, Bmin, Umax]], ["not", ["met", C1, Bmin, Umax]]])
+  rule_add_to(gls, "satisfied", [G], [["goal", [G]], ["not", ["unmet", G]]])
+  rule_add_to(gls, "referenced_by_goal", [C1, G], [["cond", [G, C1, Bmin, Umax]]])
+
+  # policy: belief policy, stance inference, disclosure
+  let pol = logic_store_named("policy")
+  rule_add_to(pol, "belief_threshold", ["accept_b", 7/10], [])
+  rule_add_to(pol, "belief_threshold", ["max_u", 1/4], [])
+  rule_add_to(pol, "stance_evidence", ["clear_statement", 3, 0], [])
+  rule_add_to(pol, "stance_evidence", ["hedged_statement", 1, 0], [])
+  let E = v("E")
+  let R = v("R")
+  let S = v("S")
+  let K = v("K")
+  rule_add_to(pol, "may_disclose", [E, R], [["class", [E, "public"]], ["peer", [R]], ["kind_of", [E, K]], ["agreement_covers", [R, K]], ["not", ["ephemeral", E]]])
+  rule_add_to(pol, "may_disclose", [E, R], [["class", [E, "personal"]], ["data_subject", [E, S]], ["grant", [S, R, K]], ["kind_of", [E, K]], ["not", ["ephemeral", E]], ["peer_trust_ok", [R]]])
+  rule_add_to(pol, "peer_trust_ok", [R], [["trust", ["self", R, "integrity", B, D, U]], ["ge", [B, 3/5]], ["le", [U, 3/10]]])
+  rule_add_to(pol, "never_disclose", [E, R], [["class", [E, "internal"]], ["peer", [R]]])
+  rule_add_to(pol, "never_disclose", [E, R], [["class", [E, "personal"]], ["trust", ["self", R, "integrity", B, D, U]], ["ge", [D, 3/10]]])
+  rule_add_to(pol, "disclose", [E, R], [["may_disclose", [E, R]], ["not", ["never_disclose", E, R]]])
+
+  # community: participation mode from counts in a window
+  let com = logic_store_named("community")
+  let N = v("N")
+  let M = v("M")
+  rule_add_to(com, "mode", [X, "core"], [["contributions", [X, N]], ["ge", [N, 10]], ["replies_received", [X, M]], ["ge", [M, 5]]])
+  rule_add_to(com, "mode", [X, "peripheral"], [["contributions", [X, N]], ["lt", [N, 10]], ["ge", [N, 1]]])
+  rule_add_to(com, "mode", [X, "lurking"], [["contributions", [X, 0]]])
+  return true
+end
+
+# ---- apply functions: one event, as [type, seq, fields...], into the stores ----
+make a function called apply takes ev returns done
+  let t = ev[0]
+  let cl = logic_store_named("claims")
+  if t == "ClaimRecorded" then
+    # [type, seq, predicate, arg1, arg2, polarity]
+    rule_add_to(cl, "sclaim", [ev[1], ev[2], ev[3], ev[4], ev[5]], [])
+  elif t == "ConfidenceUpdated" then
+    # [type, seq, claim, b, d, u]: the newest opinion replaces the old
+    let old = solve_in(cl, "conf", [ev[2], v("B"), v("D"), v("U")])
+    let i = 0
+    while i < list_len(old) do
+      fact_remove_in(cl, "conf", old[i])
+      let i = i + 1
+    end
+    rule_add_to(cl, "conf", [ev[2], ev[3], ev[4], ev[5]], [])
+  elif t == "ClaimRetired" then
+    let gone = solve_in(cl, "sclaim", [ev[2], v("P"), v("A"), v("B"), v("Q")])
+    let k = 0
+    while k < list_len(gone) do
+      fact_remove_in(cl, "sclaim", gone[k])
+      let k = k + 1
+    end
+  elif (t == "StanceRecorded") or (t == "BeliefCreated") or (t == "BeliefRevised") then
+    # [type, seq, holder, claim, position]
+    let prior = solve_in(cl, "stance", [ev[2], ev[3], v("Pos")])
+    let j = 0
+    while j < list_len(prior) do
+      fact_remove_in(cl, "stance", prior[j])
+      let j = j + 1
+    end
+    rule_add_to(cl, "stance", [ev[2], ev[3], ev[4]], [])
+  elif t == "GoalAdopted" then
+    # [type, seq, goal, [[claim, bmin, umax], ...]]
+    let gs = logic_store_named("goals")
+    rule_add_to(gs, "goal", [ev[2]], [])
+    let c = 0
+    while c < list_len(ev[3]) do
+      rule_add_to(gs, "cond", [ev[2], ev[3][c][0], ev[3][c][1], ev[3][c][2]], [])
+      let c = c + 1
+    end
+  elif t == "SchemaVersionRegistered" then
+    rule_add_to(cl, "exclusive", [ev[2]], [])
+  end
+  return true
+end
+
+make a function called all_stores returns stores
+  return [logic_store_named("claims"), logic_store_named("contradiction"), logic_store_named("discovery"), logic_store_named("goals")]
+end

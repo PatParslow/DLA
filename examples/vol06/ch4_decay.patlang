@@ -1,0 +1,39 @@
+include "sl.patlang"
+
+# Whole days until evidence falls to half (smallest n with k^n <= 1/2), by bisection on pow.
+make a function called half_life takes k returns n
+  let lo = 0
+  let hi = 4096
+  while (hi - lo) > 1 do
+    let mid = floor((lo + hi) / 2)
+    if pow(k, mid) <= 1/2 then
+      let hi = mid
+    else
+      let lo = mid
+    end
+  end
+  return hi
+end
+print("k=998/1000: " + half_life(998/1000) + " days")
+print("k=999/1000: " + half_life(999/1000) + " days")
+print("k=995/1000: " + half_life(995/1000) + " days")
+print("k=99/100:   " + half_life(99/100) + " days")
+
+# Growth of an exact weight decayed daily for a year, unquantised.
+let exact = sl_decay([20, 5], 998/1000, 365)
+print("exact r after 365 days: " + sl_fmt(exact[0], 6) + ", numerator digits " + str_len("" + rational_num(exact[0])) + ", denominator digits " + str_len("" + rational_den(exact[0])))
+
+# The same decay applied day by day with quantisation after every step.
+let w = [20, 5]
+let day = 0
+while day < 365 do
+  let w = sl_store_weights(sl_decay(w, 998/1000, 1))
+  let day = day + 1
+end
+print("quantised r after 365 daily steps: " + w[0] + " = " + sl_fmt(w[0], 6))
+print("difference from exact: " + sl_fmt(w[0] - exact[0], 9))
+let o = sl_from_evidence(w[0], w[1], 2, 1/2)
+print("opinion after a year " + sl_show(o) + " (was " + sl_show(sl_from_evidence(20, 5, 2, 1/2)) + ")")
+
+# Round half to even at the quantisation boundary.
+print(sl_quantise(1/4000000) + " " + sl_quantise(3/2000000) + " " + sl_quantise(5/2000000) + " " + sl_quantise(7/3000000))

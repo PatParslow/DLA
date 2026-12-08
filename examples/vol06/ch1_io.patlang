@@ -1,0 +1,67 @@
+include "D:/PatLang/packages/signals/signals.patlang"
+include "D:/PatLang/self_hosting/lib/queue.patlang"
+
+# Files: write a record, append another, read back by lines.
+write_file("seg-demo.evl", "{\"seq\":1}" + chr(10))
+append_file("seg-demo.evl", "{\"seq\":2}" + chr(10))
+print(split_lines(read_file("seg-demo.evl")))
+print(try_rename_file("seg-demo.evl", "seg-demo.old"))
+remove_file("seg-demo.old")
+
+# The in-memory filesystem: the same calls in a browser or a test.
+vfs_write("snap/model-service.json", "{}")
+print(vfs_list("snap/"))
+
+# TCP on this machine: a listener, a client on a thread.
+let port = tcp_listen(0)
+let client = thread_spawn(|p| do
+  let c = tcp_connect("127.0.0.1", p)
+  tcp_write(c, "ping")
+  let reply = tcp_read(c)
+  tcp_close(c)
+  return reply
+end, port)
+let conn = tcp_accept(port)
+let got = tcp_read(conn)
+tcp_write(conn, "pong for " + got)
+tcp_close(conn)
+print(thread_result(client))
+
+# Reaching another machine is refused unless the program declares it.
+let w = world_new()
+print(world_call(w, || do
+  return tcp_try_connect("192.0.2.10", 443)
+end))
+print(world_output(w))
+
+# Signals: a status query answered while the main loop polls.
+let state = vec_new()
+vec_push(state, "replaying to 20512")
+when status do
+  signal_reply(vec_get(state, 0))
+end
+let port_id = signal_claim(0)
+signal_allow(["status", "quit"])
+let asker = thread_spawn(|p| do
+  return signal_query(p, "status", "")
+end, port_id)
+let i = 0
+while i < 50 do
+  signal_poll(port_id, 20)
+  let i = i + 1
+end
+print(thread_result(asker))
+signal_release(port_id)
+
+# The durable queue: one topic per writer; consume does not ack.
+queue_use_driver("vfs")
+queue_publish("dla.model-service.outbox", "m1")
+queue_publish("dla.trust-service.outbox", "t1")
+queue_publish("dla.model-service.outbox", "m2")
+let topics = ["dla.model-service.outbox", "dla.trust-service.outbox"]
+print(queue_consume_multi(topics))
+print(queue_consume_multi(topics))
+let first = queue_pending("dla.model-service.outbox")[0]
+queue_ack("dla.model-service.outbox", first)
+print(queue_consume_multi(topics))
+print(queue_pending("dla.model-service.outbox"))

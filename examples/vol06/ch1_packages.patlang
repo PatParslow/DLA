@@ -1,0 +1,14 @@
+include "D:/PatLang/packages/sha256/sha256.patlang"
+
+# Content hash of a normalised Claim proposition (Ontology 3.2.4).
+print(sha256_string_hex("copies_on_assignment(java-object-variable,true)"))
+# HMAC-SHA-256, e.g. for a keyed generator or a message authenticator.
+print(hmac_sha256_hex(utf8_encode("key"), utf8_encode("The quick brown fox jumps over the lazy dog")))
+# 32 bytes from the operating system's random source.
+let seed = random_bytes(32)
+print(list_len(seed))
+print(bytes_to_hex(seed) != bytes_to_hex(random_bytes(32)))
+# bigints and rationals need no library.
+print(pow(2, 64) + 1)
+print(type_of(pow(2, 64) + 1))
+print((2/3) * (3/4))

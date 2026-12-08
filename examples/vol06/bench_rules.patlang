@@ -1,0 +1,46 @@
+# Incremental contradiction check for one new Claim, against n stored Claims.
+make a function called setup takes n returns s
+  let s = logic_store_new()
+  let C1 = logic_var("C1")
+  let C2 = logic_var("C2")
+  let P = logic_var("P")
+  let A = logic_var("A")
+  let X = logic_var("X")
+  let Y = logic_var("Y")
+  rule_add_to(s, "exclusive", ["value_of"], [])
+  # form 1: claims keyed by id
+  rule_add_to(s, "excl1", [C1, C2], [["sclaim", [C1, P, A, X]], ["exclusive", [P]], ["sclaim", [C2, P, A, Y]], ["neq", [X, Y]]])
+  # form 2: the same facts also indexed by subject first
+  rule_add_to(s, "excl2", [C1, C2], [["sclaim", [C1, P, A, X]], ["exclusive", [P]], ["by_subject", [A, P, C2, Y]], ["neq", [X, Y]]])
+  let i = 0
+  while i < n do
+    rule_add_to(s, "sclaim", [i, "value_of", "thing-" + i, "v"], [])
+    rule_add_to(s, "by_subject", ["thing-" + i, "value_of", i, "v"], [])
+    let i = i + 1
+  end
+  rule_add_to(s, "sclaim", [n, "value_of", "thing-7", "w"], [])
+  rule_add_to(s, "by_subject", ["thing-7", "value_of", n, "w"], [])
+  return s
+end
+
+let sizes = [1000, 2000, 4000, 8000]
+let i = 0
+while i < list_len(sizes) do
+  let n = sizes[i]
+  let s = setup(n)
+  let t0 = clock_ms()
+  let k = 0
+  while k < 20 do
+    let r1 = solve_in(s, "excl1", [n, logic_var("C")])
+    let k = k + 1
+  end
+  let t1 = clock_ms()
+  let k = 0
+  while k < 20 do
+    let r2 = solve_in(s, "excl2", [n, logic_var("C")])
+    let k = k + 1
+  end
+  let t2 = clock_ms()
+  print("n=" + n + "  by id: " + r1 + " " + ((t1 - t0) / 20) + " ms/check   by subject: " + r2 + " " + ((t2 - t1) / 20) + " ms/check")
+  let i = i + 1
+end

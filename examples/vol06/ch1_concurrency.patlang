@@ -1,0 +1,45 @@
+# parallel_map for independent recomputation; a fibre as a resumable sweep;
+# a budgeted block that yields so a service can answer signals mid-work.
+make a function called projected takes ev returns p
+  let t = ev[0] + ev[1] + 2
+  return ev[0] / t + (1/2) * (2 / t)
+end
+print(parallel_map([[4, 1], [20, 5], [0, 0], [8, 2]], "projected"))
+
+make a function called sweep takes claims returns n
+  let i = 0
+  while i < list_len(claims) do
+    fiber_yield("reviewed " + claims[i])
+    let i = i + 1
+  end
+  return "sweep complete"
+end
+let f = fiber_new("sweep")
+print(fiber_resume(f, ["c1", "c2"]))
+print(fiber_resume(f, 0))
+print(fiber_resume(f, 0))
+print(fiber_alive(f))
+
+let total = vec_new()
+vec_push(total, 0)
+let handle = false
+let slices = 0
+let finished = false
+while not finished do
+  let r = budgeted(5, handle) {
+    let k = vec_get(total, 0)
+    while k < 2000000 do
+      let k = k + 1
+      vec_set(total, 0, k)
+    end
+    return k
+  }
+  let slices = slices + 1
+  if r[0] == "done" then
+    let finished = true
+  else
+    let handle = r[1]
+    # between slices a service calls signal_poll(port_id, 0) here
+  end
+end
+print("done after " + slices + " slices; iterations " + vec_get(total, 0))

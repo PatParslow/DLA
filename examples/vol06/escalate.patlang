@@ -1,0 +1,32 @@
+include "D:/PatLang/self_hosting/lib/http_client.patlang"
+
+# Escalation conditions (ADD 10.8): disclosure, budget, approval.
+make a function called escalation_decision takes input_class, consent_external, spent, cap, cost, needs_approval, approved returns d
+  if input_class == "sensitive" then
+    return ["EscalationDenied", "disclosure: sensitive input is never sent"]
+  end
+  if (input_class == "personal") and (not consent_external) then
+    return ["EscalationDenied", "disclosure: no consent to external processing"]
+  end
+  if (spent + cost) > cap then
+    return ["EscalationDenied", "budget: " + (spent + cost) + " exceeds " + cap]
+  end
+  if needs_approval and (not approved) then
+    return ["pending", "awaiting reviewer approval"]
+  end
+  return ["EscalationApproved", "all conditions hold"]
+end
+print(escalation_decision("personal", false, 0, 2000, 40, false, false))
+print(escalation_decision("public", false, 1980, 2000, 40, false, false))
+print(escalation_decision("public", false, 100, 2000, 40, true, false))
+print(escalation_decision("public", false, 100, 2000, 40, true, true))
+
+# The request the broker would send; a world without tcp_allow_remote() is refused.
+let body = "{\"max_tokens\":1024,\"messages\":[{\"content\":\"...\",\"role\":\"user\"}],\"model\":\"configured-model\"}"
+let headers = [["content-type", "application/json"], ["anthropic-version", "2023-06-01"], ["x-api-key", "(from the key directory)"]]
+let w = world_new()
+let r = world_call(w, || do
+  return http_request("POST", "https://api.anthropic.com/v1/messages", headers, body, [["timeout_ms", 60000]])
+end)
+print(r)
+print(world_output(w))

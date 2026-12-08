@@ -1,0 +1,2 @@
+rule reach(X, Y) :- rec(X, Y) in trust.
+print("parsed")

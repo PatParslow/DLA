@@ -1,0 +1,25 @@
+# Confidence in a Claim from two evidence items, each discounted by trust in its source, then fused.
+make a function called discount takes ab, bc returns ac
+  let b = ab[0] * bc[0]
+  let d = ab[0] * bc[1]
+  let u = ab[1] + ab[2] + ab[0] * bc[2]
+  ensure (b + d + u) == 1
+  return [b, d, u]
+end
+
+make a function called fuse takes x, y returns z
+  let k = x[2] + y[2] - x[2] * y[2]
+  return [(x[0] * y[2] + y[0] * x[2]) / k, (x[1] * y[2] + y[1] * x[2]) / k, (x[2] * y[2]) / k]
+end
+
+let trust_textbook = [9/10, 0, 1/10]
+let trust_forum = [1/2, 1/10, 2/5]
+let e1 = [4/5, 0, 1/5]
+let e2 = [0, 4/5, 1/5]
+let d1 = discount(trust_textbook, e1)
+let d2 = discount(trust_forum, e2)
+print("textbook evidence after discounting: " + d1)
+print("forum evidence after discounting:    " + d2)
+let c = fuse(d1, d2)
+print("fused confidence: " + c)
+print("projected probability (a = 1/2): " + (c[0] + c[2] / 2))

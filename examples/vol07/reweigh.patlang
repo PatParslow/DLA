@@ -1,0 +1,36 @@
+# Re-weighing a federated Claim with the receiver's own trust (exact rationals).
+make a function called discount takes t, o returns r
+  return [t[0] * o[0], t[0] * o[1], t[1] + t[2] + t[0] * o[2]]
+end
+
+make a function called from_counts takes r, s returns o
+  return [r / (r + s + 2), s / (r + s + 2), 2 / (r + s + 2)]
+end
+
+make a function called to_r takes o returns r
+  return 2 * o[0] / o[2]
+end
+
+make a function called show takes label, o returns done
+  print(label + ": b=" + to_s(o[0]) + " d=" + to_s(o[1]) + " u=" + to_s(o[2]))
+  return true
+end
+
+# Trust held by dla.pat-01 (Ontology 4.3.1: integrity discounts ability).
+let peer_ability = [6/10, 1/10, 3/10]      # dla.reading-cop-01, learning-science
+let peer_integrity = [8/10, 5/100, 15/100] # dla.reading-cop-01, general
+let paper_ability = [85/100, 5/100, 10/100]
+let litrev_method = [80/100, 5/100, 15/100]
+
+# Relayed testimony: the evidence references dla.pat-01 cannot check.
+let relayed = discount(peer_integrity, discount(peer_ability, from_counts(1, 0)))
+show("relayed testimony", relayed)
+
+# A reference dla.pat-01 resolved by content hash to a paper it holds.
+let verified = discount(litrev_method, discount(paper_ability, from_counts(3, 0)))
+show("one verified study", verified)
+
+let r_total = to_r(relayed) + 2 * to_r(verified)
+let result = from_counts(r_total, 0)
+show("local confidence", result)
+print("r_total = " + to_s(r_total))

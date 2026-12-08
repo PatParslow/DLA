@@ -1,0 +1,45 @@
+# Poisoning by colluding peers: three peers relay the same false Claim.
+# Exact rationals; W = 2; discount and fusion as in Ontology chapter 1.
+make a function called discount takes t, o returns r
+  return [t[0] * o[0], t[0] * o[1], t[1] + t[2] + t[0] * o[2]]
+end
+
+make a function called from_counts takes r, s returns o
+  return [r / (r + s + 2), s / (r + s + 2), 2 / (r + s + 2)]
+end
+
+make a function called show takes label, o returns done
+  print(label + ": b=" + to_s(o[0]) + " d=" + to_s(o[1]) + " u=" + to_s(o[2]))
+  return true
+end
+
+# Averaging fusion of two opinions (dependent sources).
+make a function called avg takes x, y returns o
+  let k = x[2] + y[2]
+  return [(x[0] * y[2] + y[0] * x[2]) / k, (x[1] * y[2] + y[1] * x[2]) / k, 2 * x[2] * y[2] / k]
+end
+
+# Each colluding peer: dla.pat-01 trusts it moderately in java (ability) and
+# in general (integrity). Its relayed testimony supports the false Claim.
+let ability = [1/2, 1/10, 2/5]
+let integrity = [4/5, 1/20, 3/20]
+let one = discount(integrity, discount(ability, from_counts(1, 0)))
+show("one peer's testimony", one)
+let r1 = 2 * one[0] / one[2]
+
+# If the three are treated as independent, their evidence adds.
+show("three peers, cumulative fusion", from_counts(3 * r1, 0))
+# If they are recognised as dependent, they count as one.
+show("three peers, averaging fusion", avg(avg(one, one), one))
+
+# Independent local evidence: the Java Language Specification excerpt refutes
+# the Claim (document evidence, raw weight 3), discounted by trust in the
+# specification and in the desk-study method.
+let spec = [9/10, 1/50, 2/25]
+let desk = [17/20, 1/20, 1/10]
+let refute = discount(desk, discount(spec, from_counts(0, 3)))
+show("specification excerpt (refuting)", refute)
+let s_spec = 2 * refute[1] / refute[2]
+
+show("result if collusion is missed", from_counts(3 * r1, s_spec))
+show("result if collusion is detected", from_counts(r1, s_spec))

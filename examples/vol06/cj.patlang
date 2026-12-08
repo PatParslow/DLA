@@ -1,0 +1,490 @@
+# cj.patlang: canonical JSON (Volume 5, EVT-ENV-04) for DLA envelopes.
+# Values use json.patlang's tagged form: ["obj", [[k, v], ...]], ["arr", [...]],
+# ["str", s], ["num", n], ["bool", b], ["null"].
+# Text is handled as UTF-8 bytes throughout: every scan indexes a bytes value,
+# which is constant time per byte whatever the text holds.
+
+# ---- writing ----
+
+make a function called cj_hexdig takes n returns c
+  if n < 10 then
+    return 48 + n
+  end
+  return 87 + n
+end
+
+make a function called cj_push_ascii takes out, text returns out2
+  let tb = bytes_from_str(text)
+  let i = 0
+  let n = bytes_len(tb)
+  let o = out
+  while i < n do
+    let o = bytes_push(o, bytes_get(tb, i))
+    let i = i + 1
+  end
+  return o
+end
+
+# A string, quoted and escaped by rule 7: quotation mark, reverse solidus, the five
+# named control characters, \u00xx for the rest below U+0020; nothing else escaped.
+make a function called cj_push_string takes out, s returns out2
+  let b = bytes_from_str(s)
+  let n = bytes_len(b)
+  let o = bytes_push(out, 34)
+  let i = 0
+  while i < n do
+    let c = bytes_get(b, i)
+    if c == 34 then
+      let o = bytes_push(bytes_push(o, 92), 34)
+    elif c == 92 then
+      let o = bytes_push(bytes_push(o, 92), 92)
+    elif c == 8 then
+      let o = bytes_push(bytes_push(o, 92), 98)
+    elif c == 12 then
+      let o = bytes_push(bytes_push(o, 92), 102)
+    elif c == 10 then
+      let o = bytes_push(bytes_push(o, 92), 110)
+    elif c == 13 then
+      let o = bytes_push(bytes_push(o, 92), 114)
+    elif c == 9 then
+      let o = bytes_push(bytes_push(o, 92), 116)
+    elif c < 32 then
+      let o = cj_push_ascii(o, "\\u00")
+      let o = bytes_push(o, cj_hexdig(floor(c / 16)))
+      let o = bytes_push(o, cj_hexdig(c % 16))
+    else
+      let o = bytes_push(o, c)
+    end
+    let i = i + 1
+  end
+  return bytes_push(o, 34)
+end
+
+# Merge sort of [key, value] pairs by key (byte order = code-point order).
+make a function called cj_sort_pairs takes pairs returns sorted
+  let n = list_len(pairs)
+  if n <= 1 then
+    return pairs
+  end
+  let mid = floor(n / 2)
+  let left = []
+  let right = []
+  let i = 0
+  while i < n do
+    if i < mid then
+      let left = list_push(left, pairs[i])
+    else
+      let right = list_push(right, pairs[i])
+    end
+    let i = i + 1
+  end
+  let left = cj_sort_pairs(left)
+  let right = cj_sort_pairs(right)
+  let out = []
+  let a = 0
+  let z = 0
+  while (a < list_len(left)) or (z < list_len(right)) do
+    if z >= list_len(right) then
+      let out = list_push(out, left[a])
+      let a = a + 1
+    elif a >= list_len(left) then
+      let out = list_push(out, right[z])
+      let z = z + 1
+    elif left[a][0] <= right[z][0] then
+      let out = list_push(out, left[a])
+      let a = a + 1
+    else
+      let out = list_push(out, right[z])
+      let z = z + 1
+    end
+  end
+  return out
+end
+
+make a function called cj_push_value takes out, v returns out2
+  let tag = v[0]
+  if tag == "str" then
+    return cj_push_string(out, v[1])
+  elif tag == "num" then
+    require (type_of(v[1]) == "int") or (type_of(v[1]) == "bigint")
+    return cj_push_ascii(out, "" + v[1])
+  elif tag == "bool" then
+    if v[1] then
+      return cj_push_ascii(out, "true")
+    end
+    return cj_push_ascii(out, "false")
+  elif tag == "null" then
+    return cj_push_ascii(out, "null")
+  elif tag == "arr" then
+    let o = bytes_push(out, 91)
+    let items = v[1]
+    let i = 0
+    while i < list_len(items) do
+      if i > 0 then
+        let o = bytes_push(o, 44)
+      end
+      let o = cj_push_value(o, items[i])
+      let i = i + 1
+    end
+    return bytes_push(o, 93)
+  end
+  require tag == "obj"
+  let pairs = cj_sort_pairs(v[1])
+  let o = bytes_push(out, 123)
+  let k = 0
+  while k < list_len(pairs) do
+    if k > 0 then
+      require pairs[k][0] != pairs[k - 1][0]
+      let o = bytes_push(o, 44)
+    end
+    let o = cj_push_string(o, pairs[k][0])
+    let o = bytes_push(o, 58)
+    let o = cj_push_value(o, pairs[k][1])
+    let k = k + 1
+  end
+  return bytes_push(o, 125)
+end
+
+# Canonical bytes, and the same as a string.
+make a function called cj_bytes takes v returns b
+  return cj_push_value(bytes_new(0), v)
+end
+
+make a function called canonical takes v returns s
+  return bytes_to_str(cj_bytes(v))
+end
+
+# ---- constructors ----
+
+make a function called cj_s takes s returns v
+  return ["str", s]
+end
+
+make a function called cj_n takes n returns v
+  return ["num", n]
+end
+
+# An exact number: an int stays a JSON integer, a rational becomes "n/d".
+make a function called cj_exact takes x returns v
+  if type_of(x) == "rational" then
+    return ["str", "" + x]
+  end
+  require (type_of(x) == "int") or (type_of(x) == "bigint")
+  return ["num", x]
+end
+
+# A rational in the wire form of Volume 5 chapter 2: always "n/d", "0/1" for zero.
+make a function called cj_rat takes x returns v
+  if type_of(x) == "rational" then
+    return ["str", "" + x]
+  end
+  return ["str", "" + x + "/1"]
+end
+
+make a function called cj_get takes obj, key returns v
+  let pairs = obj[1]
+  let i = 0
+  while i < list_len(pairs) do
+    if pairs[i][0] == key then
+      return pairs[i][1]
+    end
+    let i = i + 1
+  end
+  return ["absent"]
+end
+
+make a function called cj_without takes obj, keys returns out
+  let pairs = obj[1]
+  let kept = []
+  let i = 0
+  while i < list_len(pairs) do
+    let drop = false
+    let j = 0
+    while j < list_len(keys) do
+      if pairs[i][0] == keys[j] then
+        let drop = true
+      end
+      let j = j + 1
+    end
+    if not drop then
+      let kept = list_push(kept, pairs[i])
+    end
+    let i = i + 1
+  end
+  return ["obj", kept]
+end
+
+make a function called cj_with takes obj, key, value returns out
+  return ["obj", list_push(cj_without(obj, [key])[1], [key, value])]
+end
+
+# ---- reading: a total parser that never loops on bad input ----
+# cj_parse(text) gives ["ok", value] or ["err", reason, byte_offset].
+# Only integers are accepted as numbers (rule 5); a fraction or exponent is an error.
+
+make a function called cj_ws takes b, p returns q
+  let q = p
+  while q < bytes_len(b) do
+    let c = bytes_get(b, q)
+    if (c == 32) or (c == 9) or (c == 10) or (c == 13) then
+      let q = q + 1
+    else
+      return q
+    end
+  end
+  return q
+end
+
+make a function called cj_hexval takes c returns v
+  if (c >= 48) and (c <= 57) then
+    return c - 48
+  end
+  if (c >= 97) and (c <= 102) then
+    return c - 87
+  end
+  if (c >= 65) and (c <= 70) then
+    return c - 55
+  end
+  return 0 - 1
+end
+
+make a function called cj_utf8 takes o, cp returns o2
+  if cp < 128 then
+    return bytes_push(o, cp)
+  elif cp < 2048 then
+    return bytes_push(bytes_push(o, 192 + floor(cp / 64)), 128 + (cp % 64))
+  elif cp < 65536 then
+    let o1 = bytes_push(o, 224 + floor(cp / 4096))
+    return bytes_push(bytes_push(o1, 128 + (floor(cp / 64) % 64)), 128 + (cp % 64))
+  end
+  let o1 = bytes_push(o, 240 + floor(cp / 262144))
+  let o1 = bytes_push(o1, 128 + (floor(cp / 4096) % 64))
+  return bytes_push(bytes_push(o1, 128 + (floor(cp / 64) % 64)), 128 + (cp % 64))
+end
+
+make a function called cj_u4 takes b, p returns v
+  if (p + 4) > bytes_len(b) then
+    return 0 - 1
+  end
+  let v = 0
+  let i = 0
+  while i < 4 do
+    let h = cj_hexval(bytes_get(b, p + i))
+    if h < 0 then
+      return 0 - 1
+    end
+    let v = v * 16 + h
+    let i = i + 1
+  end
+  return v
+end
+
+# A string starting at the quotation mark at p: ["ok", text, next] or ["err", why, at].
+make a function called cj_pstring takes b, p returns r
+  let n = bytes_len(b)
+  let o = bytes_new(0)
+  let q = p + 1
+  while q < n do
+    let c = bytes_get(b, q)
+    if c == 34 then
+      return ["ok", bytes_to_str(o), q + 1]
+    elif c < 32 then
+      return ["err", "control character in string", q]
+    elif c == 92 then
+      if (q + 1) >= n then
+        return ["err", "unterminated string", q]
+      end
+      let e = bytes_get(b, q + 1)
+      let q = q + 2
+      if e == 34 then
+        let o = bytes_push(o, 34)
+      elif e == 92 then
+        let o = bytes_push(o, 92)
+      elif e == 47 then
+        let o = bytes_push(o, 47)
+      elif e == 98 then
+        let o = bytes_push(o, 8)
+      elif e == 102 then
+        let o = bytes_push(o, 12)
+      elif e == 110 then
+        let o = bytes_push(o, 10)
+      elif e == 114 then
+        let o = bytes_push(o, 13)
+      elif e == 116 then
+        let o = bytes_push(o, 9)
+      elif e == 117 then
+        let cp = cj_u4(b, q)
+        if cp < 0 then
+          return ["err", "bad \\u escape", q]
+        end
+        let q = q + 4
+        if (cp >= 55296) and (cp <= 56319) then
+          if ((q + 6) > n) or (bytes_get(b, q) != 92) or (bytes_get(b, q + 1) != 117) then
+            return ["err", "lone surrogate", q]
+          end
+          let lo = cj_u4(b, q + 2)
+          if (lo < 56320) or (lo > 57343) then
+            return ["err", "lone surrogate", q]
+          end
+          let cp = 65536 + (cp - 55296) * 1024 + (lo - 56320)
+          let q = q + 6
+        elif (cp >= 56320) and (cp <= 57343) then
+          return ["err", "lone surrogate", q]
+        end
+        let o = cj_utf8(o, cp)
+      else
+        return ["err", "bad escape", q - 1]
+      end
+    else
+      let o = bytes_push(o, c)
+      let q = q + 1
+    end
+  end
+  return ["err", "unterminated string", n]
+end
+
+make a function called cj_pnumber takes b, p returns r
+  let n = bytes_len(b)
+  let q = p
+  let neg = false
+  if bytes_get(b, q) == 45 then
+    let neg = true
+    let q = q + 1
+  end
+  let start = q
+  let v = 0
+  while (q < n) and (bytes_get(b, q) >= 48) and (bytes_get(b, q) <= 57) do
+    let v = v * 10 + (bytes_get(b, q) - 48)
+    let q = q + 1
+  end
+  if q == start then
+    return ["err", "bad number", p]
+  end
+  if (q < n) and ((bytes_get(b, q) == 46) or (bytes_get(b, q) == 101) or (bytes_get(b, q) == 69)) then
+    return ["err", "non-integer number", q]
+  end
+  if neg then
+    let v = 0 - v
+  end
+  return ["ok", ["num", v], q]
+end
+
+make a function called cj_lit takes b, p, word returns ok
+  let w = bytes_from_str(word)
+  if (p + bytes_len(w)) > bytes_len(b) then
+    return false
+  end
+  let i = 0
+  while i < bytes_len(w) do
+    if bytes_get(b, p + i) != bytes_get(w, i) then
+      return false
+    end
+    let i = i + 1
+  end
+  return true
+end
+
+make a function called cj_pvalue takes b, p, depth returns r
+  if depth > 64 then
+    return ["err", "nested too deeply", p]
+  end
+  let p = cj_ws(b, p)
+  if p >= bytes_len(b) then
+    return ["err", "unexpected end", p]
+  end
+  let c = bytes_get(b, p)
+  if c == 34 then
+    let s = cj_pstring(b, p)
+    if s[0] == "err" then
+      return s
+    end
+    return ["ok", ["str", s[1]], s[2]]
+  elif c == 123 then
+    let pairs = []
+    let q = cj_ws(b, p + 1)
+    if (q < bytes_len(b)) and (bytes_get(b, q) == 125) then
+      return ["ok", ["obj", pairs], q + 1]
+    end
+    while true do
+      let q = cj_ws(b, q)
+      if (q >= bytes_len(b)) or (bytes_get(b, q) != 34) then
+        return ["err", "expected a key", q]
+      end
+      let k = cj_pstring(b, q)
+      if k[0] == "err" then
+        return k
+      end
+      let j = 0
+      while j < list_len(pairs) do
+        if pairs[j][0] == k[1] then
+          return ["err", "duplicate key " + k[1], q]
+        end
+        let j = j + 1
+      end
+      let q = cj_ws(b, k[2])
+      if (q >= bytes_len(b)) or (bytes_get(b, q) != 58) then
+        return ["err", "expected a colon", q]
+      end
+      let v = cj_pvalue(b, q + 1, depth + 1)
+      if v[0] == "err" then
+        return v
+      end
+      let pairs = list_push(pairs, [k[1], v[1]])
+      let q = cj_ws(b, v[2])
+      if q >= bytes_len(b) then
+        return ["err", "unexpected end", q]
+      end
+      if bytes_get(b, q) == 125 then
+        return ["ok", ["obj", pairs], q + 1]
+      end
+      if bytes_get(b, q) != 44 then
+        return ["err", "expected a comma", q]
+      end
+      let q = q + 1
+    end
+  elif c == 91 then
+    let items = []
+    let q = cj_ws(b, p + 1)
+    if (q < bytes_len(b)) and (bytes_get(b, q) == 93) then
+      return ["ok", ["arr", items], q + 1]
+    end
+    while true do
+      let v = cj_pvalue(b, q, depth + 1)
+      if v[0] == "err" then
+        return v
+      end
+      let items = list_push(items, v[1])
+      let q = cj_ws(b, v[2])
+      if q >= bytes_len(b) then
+        return ["err", "unexpected end", q]
+      end
+      if bytes_get(b, q) == 93 then
+        return ["ok", ["arr", items], q + 1]
+      end
+      if bytes_get(b, q) != 44 then
+        return ["err", "expected a comma", q]
+      end
+      let q = q + 1
+    end
+  elif cj_lit(b, p, "true") then
+    return ["ok", ["bool", true], p + 4]
+  elif cj_lit(b, p, "false") then
+    return ["ok", ["bool", false], p + 5]
+  elif cj_lit(b, p, "null") then
+    return ["ok", ["null"], p + 4]
+  end
+  return cj_pnumber(b, p)
+end
+
+make a function called cj_parse takes text returns r
+  let b = bytes_from_str(text)
+  let v = cj_pvalue(b, 0, 0)
+  if v[0] == "err" then
+    return v
+  end
+  let q = cj_ws(b, v[2])
+  if q != bytes_len(b) then
+    return ["err", "content after the value", q]
+  end
+  return ["ok", v[1]]
+end

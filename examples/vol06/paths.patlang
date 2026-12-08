@@ -1,0 +1,79 @@
+include "sl.patlang"
+# Bounded, cycle-safe path enumeration over recommender facts in the trust store.
+make a function called out_edges takes t, from, domain returns xs
+  return solve_in(t, "rec", [from, logic_var("Y"), domain, logic_var("B"), logic_var("D"), logic_var("U")])
+end
+
+make a function called paths takes t, from, to, domain, limit, visited returns found
+  let found = []
+  if list_len(visited) > limit then
+    return found
+  end
+  let es = out_edges(t, from, domain)
+  let i = 0
+  while i < list_len(es) do
+    let e = es[i]
+    let nxt = e[1]
+    let seen = false
+    let j = 0
+    while j < list_len(visited) do
+      if visited[j] == nxt then
+        let seen = true
+      end
+      let j = j + 1
+    end
+    if not seen then
+      let op = sl_opinion(e[3], e[4], e[5], 1/2)
+      if nxt == to then
+        let found = list_push(found, [list_push(visited, nxt), [op]])
+      else
+        let deeper = paths(t, nxt, to, domain, limit, list_push(visited, nxt))
+        let k = 0
+        while k < list_len(deeper) do
+          let chain = [op]
+          let m = 0
+          while m < list_len(deeper[k][1]) do
+            let chain = list_push(chain, deeper[k][1][m])
+            let m = m + 1
+          end
+          let found = list_push(found, [deeper[k][0], chain])
+          let k = k + 1
+        end
+      end
+    end
+    let i = i + 1
+  end
+  return found
+end
+
+# Fold a path's opinions by discounting, from the trustee back to the trustor;
+# each intermediary after the first adds the path-length discount (4/5, 0, 1/5).
+make a function called path_opinion takes ops returns o
+  let o = ops[list_len(ops) - 1]
+  let i = list_len(ops) - 2
+  while i >= 0 do
+    let o = sl_discount(ops[i], o)
+    let i = i - 1
+  end
+  let extra = list_len(ops) - 2
+  while extra > 0 do
+    let o = sl_discount(sl_opinion(4/5, 0, 1/5, 1/2), o)
+    let extra = extra - 1
+  end
+  return o
+end
+
+let t = logic_store_named("trust")
+rule_add_to(t, "rec", ["dla", "sam", "recursion", 4/5, 1/20, 3/20], [])
+rule_add_to(t, "rec", ["sam", "dara", "recursion", 7/10, 1/10, 1/5], [])
+rule_add_to(t, "rec", ["dla", "ama", "recursion", 1/2, 1/10, 2/5], [])
+rule_add_to(t, "rec", ["ama", "dara", "recursion", 4/5, 0, 1/5], [])
+rule_add_to(t, "rec", ["sam", "ama", "recursion", 3/5, 1/10, 3/10], [])
+rule_add_to(t, "rec", ["ama", "sam", "recursion", 3/5, 1/10, 3/10], [])
+let ps = paths(t, "dla", "dara", "recursion", 3, ["dla"])
+let i = 0
+while i < list_len(ps) do
+  print(str_join(ps[i][0], " > ") + "  " + sl_show(path_opinion(ps[i][1])))
+  let i = i + 1
+end
+print("no path to eli: " + paths(t, "dla", "eli", "recursion", 3, ["dla"]))

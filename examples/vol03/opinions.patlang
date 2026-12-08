@@ -1,0 +1,52 @@
+# Opinions from evidence counts (W = 2) and two-hop trust discounting.
+make a function called opinion takes r, s returns o
+  let w = 2
+  let n = r + s + w
+  return [r / n, s / n, w / n]
+end
+
+make a function called projected takes o, a returns p
+  return o[0] + a * o[2]
+end
+
+make a function called discount takes ab, bc returns ac
+  let b = ab[0] * bc[0]
+  let d = ab[0] * bc[1]
+  let u = ab[1] + ab[2] + ab[0] * bc[2]
+  ensure (b + d + u) == 1
+  return [b, d, u]
+end
+
+make a function called fuse takes x, y returns z
+  let k = x[2] + y[2] - x[2] * y[2]
+  return [(x[0] * y[2] + y[0] * x[2]) / k, (x[1] * y[2] + y[1] * x[2]) / k, (x[2] * y[2]) / k]
+end
+
+let none = opinion(0, 0)
+let balanced = opinion(20, 20)
+print("no history:       " + none + "  P=" + projected(none, 1/2))
+print("balanced history: " + balanced + "  P=" + projected(balanced, 1/2))
+
+let dla_ben = opinion(8, 1)
+let ben_chen = opinion(4, 0)
+print("DLA->Ben:  " + dla_ben)
+print("Ben->Chen: " + ben_chen)
+let dla_chen = discount(dla_ben, ben_chen)
+print("DLA->Chen via Ben: " + dla_chen)
+
+# Fusion of two independent evidence opinions equals pooling the counts.
+let e1 = opinion(3, 0)
+let e2 = opinion(1, 1)
+print("fuse(3/0, 1/1): " + fuse(e1, e2) + "  pooled: " + opinion(4, 1))
+
+# Asymmetric update: alpha = 1 per positive, beta = 3 per negative outcome.
+let r = 8
+let s = 1
+print("before: " + opinion(r, s))
+let s = s + 3
+print("after one failure (beta=3): " + opinion(r, s))
+let r = r + 3
+print("after three successes (alpha=1): " + opinion(r, s))
+
+# Time decay: one half-life halves both counts, moving mass back to uncertainty.
+print("after one half-life: " + opinion(8 / 2, 1 / 2))

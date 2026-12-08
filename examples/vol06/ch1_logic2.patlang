@@ -1,0 +1,7 @@
+rule rec(dla, sam) in trust.
+rule rec(sam, ama) in trust.
+rule reach(X, Y) in trust :- rec(X, Y).
+rule reach2(X, Z) in trust :- rec(X, Y), rec(Y, Z).
+let t = logic_store_named("trust")
+print(solve_in(t, "reach", [logic_var("A"), logic_var("B")]))
+print(solve_in(t, "reach2", ["dla", logic_var("B")]))

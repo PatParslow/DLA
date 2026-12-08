@@ -1,0 +1,33 @@
+# A toy projection: events update a named rule store; a rule detects a
+# learner stance that conflicts with the DLA's own belief; a self-prediction
+# is checked as a contract and leaves a contract_holds fact.
+let log = vec_new()
+
+when ClaimRecorded do
+  vec_push(log, ["ClaimRecorded", event_data])
+  rule_add_to(logic_store_named("claims"), "claim", event_data, [])
+end
+
+when StanceRecorded do
+  vec_push(log, ["StanceRecorded", event_data])
+  rule_add_to(logic_store_named("claims"), "stance", event_data, [])
+end
+
+let H = logic_var("H")
+let C = logic_var("C")
+rule_add_to(logic_store_named("claims"), "conflict", [H, C],
+  [["stance", [H, C, "reject"]], ["stance", ["self", C, "accept"]]])
+
+emit("ClaimRecorded", ["c1", "assignment copies the reference, not the object"])
+emit("StanceRecorded", ["self", "c1", "accept"])
+emit("StanceRecorded", ["ama", "c1", "reject"])
+
+print(solve_in(logic_store_named("claims"), "conflict", [logic_var("Who"), logic_var("Which")]))
+print(vec_len(log))
+
+make a function called predict_correct_attempt takes exchanges returns r
+  ensure exchanges <= 2
+  return true
+end
+predict_correct_attempt(2)
+print(list_len(solve("contract_holds", ["predict_correct_attempt", logic_var("X")])) > 0)

@@ -1,0 +1,16 @@
+# Same projected probability region, very different evidence behind it
+make a function called opinion takes r, s returns o
+  let t = r + s + 2
+  return [r / t, s / t, 2 / t]
+end
+
+make a function called projected takes o, a returns p
+  return o[0] + a * o[2]
+end
+
+let early = opinion(4, 1)
+let later = opinion(20, 5)
+print(early)
+print(projected(early, 1/2))
+print(later)
+print(projected(later, 1/2))

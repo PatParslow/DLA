@@ -1,0 +1,22 @@
+include "D:/PatLang/packages/sha256/sha256.patlang"
+
+# Pairwise pseudonyms: one stable, unlinkable identifier per (person, peer).
+# The pseudonym key is derived from the installation seed (Chapter 2, 2.2.2);
+# the seed here is the documentation example and is on the import deny list.
+let installation_seed = hex_to_bytes("4f1c7a9e2b6d03f58c1e7a4b9d2f60c83e5a17b4d9c2f06e8a3b5d71c4e9f20a")
+let pseudonym_key = hmac_sha256(installation_seed, utf8_encode("dla-key/pseudonym/v1"))
+
+make a function called pseudonym takes key, person, peer_pin returns p
+  let mac = hmac_sha256_hex(key, utf8_encode(person + "|" + peer_pin))
+  return "pp-" + substr(mac, 0, 16)
+end
+
+let ama = "dla.pat-01/person/0000000214"
+let chen = "dla.pat-01/person/0000000219"
+let ben_pin = "b81e4c0a6f93d2e7c5a1f0b4d8e36a92c7f15b0e4a6d93c2f8e1b7a05d4c9e36"
+let hub_pin = "e2d5a8f1c4b7093e6d2a5f8c1b4e7a0d3c6f9b2e5a8d1c4f7b0e3a6d9c2f5b81"
+
+print("Ama as seen by dla.ben-01:          " + pseudonym(pseudonym_key, ama, ben_pin))
+print("Ama as seen by dla.reading-cop-01:  " + pseudonym(pseudonym_key, ama, hub_pin))
+print("Chen as seen by dla.reading-cop-01: " + pseudonym(pseudonym_key, chen, hub_pin))
+print("Ama to dla.ben-01, recomputed:      " + pseudonym(pseudonym_key, ama, ben_pin))

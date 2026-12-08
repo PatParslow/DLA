@@ -1,0 +1,108 @@
+include "stores.patlang"
+
+let log = [
+  ["SchemaVersionRegistered", 900, "supports_inheritance"],
+  ["ClaimRecorded", 2001, "supports_inheritance", "java-class", "single", true],
+  ["ConfidenceUpdated", 2005, 2001, 22/25, 1/50, 1/10],
+  ["ClaimRecorded", 2002, "supports_inheritance", "java-class", "multiple", true],
+  ["ConfidenceUpdated", 2006, 2002, 3/10, 1/10, 3/5],
+  ["ClaimRecorded", 14630, "copies_on_assignment", "java-object-variable", "-", true],
+  ["ConfidenceUpdated", 14631, 14630, 1/50, 4/5, 9/50],
+  ["ClaimRecorded", 14700, "copies_on_assignment", "java-object-variable", "-", false],
+  ["ConfidenceUpdated", 14701, 14700, 9/10, 1/50, 2/25],
+  ["BeliefCreated", 14702, "self", 14700, "accept"],
+  ["StanceRecorded", 20523, "ben", 14630, "accept"],
+  ["ClaimRecorded", 1790, "improves", "spaced-practice", "retention", true],
+  ["ConfidenceUpdated", 1834, 1790, 242862/959887, 28800/959887, 688225/959887],
+  ["GoalAdopted", 1900, "support-revision", [[1790, 7/10, 1/4]]],
+  ["ClaimRecorded", 3001, "maintained", "library-x", "-", true],
+  ["ConfidenceUpdated", 3002, 3001, 2/5, 7/20, 1/4]
+]
+
+make a function called replay_all takes events returns n
+  let i = 0
+  while i < list_len(events) do
+    apply(events[i])
+    let i = i + 1
+  end
+  return i
+end
+
+add_rules()
+print("applied " + replay_all(log) + " events")
+let st = all_stores()
+print("direct:       " + solve_in(st, "direct", [v("X"), v("Y")]))
+print("exclusive:    " + solve_in(st, "exclusive", [v("X"), v("Y")]))
+print("stance-claim: " + solve_in(st, "stance_claim", [v("H"), v("X"), v("Y")]))
+print("gaps:         " + solve_in(st, "gap", [v("K"), v("C")]))
+print("satisfied:    " + solve_in(st, "satisfied", [v("G")]))
+
+# severity = min(P(member1), P(member2)) x centrality (Ontology 3.6.3)
+make a function called projected_of takes claim returns p
+  let o = solve_in(logic_store_named("claims"), "conf", [claim, logic_var("B"), logic_var("D"), logic_var("U")])[0]
+  return o[1] + (1/2) * o[3]
+end
+let pair = solve_in(st, "exclusive", [v("X"), v("Y")])[0]
+let p1 = projected_of(pair[0])
+let p2 = projected_of(pair[1])
+let m = p1
+if p2 < p1 then
+  let m = p2
+end
+print("severity of " + pair + " with centrality 3/10: " + (m * (3/10)) + " = " + sl_fmt(m * 3/10, 3))
+
+# Evidence arrives: the investigation of Ontology 5.5.4 raises confidence.
+apply(["ConfidenceUpdated", 31400, 1790, 785/1000, 9/1000, 206/1000])
+print("after ConfidenceUpdated 31400")
+print("  gaps:      " + solve_in(st, "gap", [v("K"), v("C")]))
+print("  satisfied: " + solve_in(st, "satisfied", [v("G")]))
+
+# Policy: the inferred-stance opinion for one clear statement (Volume 5, 1.12.2)
+let ev = solve_in(logic_store_named("policy"), "stance_evidence", ["clear_statement", v("R"), v("S")])[0]
+let o = sl_from_evidence(ev[1], ev[2], 2, 1/2)
+print("inferred stance from one clear statement: " + o)
+
+# Disclosure (Volume 7, 3.4), default deny
+let pol = logic_store_named("policy")
+rule_add_to(pol, "peer", ["dla.ben-01"], [])
+rule_add_to(pol, "peer", ["dla.reading-cop-01"], [])
+rule_add_to(pol, "agreement_covers", ["dla.ben-01", "claim"], [])
+rule_add_to(pol, "agreement_covers", ["dla.reading-cop-01", "claim"], [])
+rule_add_to(pol, "class", ["claim/2001", "public"], [])
+rule_add_to(pol, "kind_of", ["claim/2001", "claim"], [])
+rule_add_to(pol, "class", ["claim/40211", "personal"], [])
+rule_add_to(pol, "kind_of", ["claim/40211", "claim"], [])
+rule_add_to(pol, "data_subject", ["claim/40211", "ama"], [])
+rule_add_to(pol, "grant", ["ama", "dla.ben-01", "claim"], [])
+rule_add_to(pol, "grant", ["ama", "dla.reading-cop-01", "claim"], [])
+rule_add_to(pol, "class", ["claim/40300", "internal"], [])
+rule_add_to(pol, "trust", ["self", "dla.ben-01", "integrity", 2/3, 1/6, 1/6], [])
+rule_add_to(pol, "trust", ["self", "dla.reading-cop-01", "integrity", 1/2, 7/20, 3/20], [])
+print("disclose:     " + solve_in(pol, "disclose", [v("E"), v("R")]))
+print("never:        " + solve_in(pol, "never_disclose", [v("E"), v("R")]))
+
+# Community participation modes
+let com = logic_store_named("community")
+rule_add_to(com, "contributions", ["ama", 14], [])
+rule_add_to(com, "replies_received", ["ama", 9], [])
+rule_add_to(com, "contributions", ["ben", 3], [])
+rule_add_to(com, "contributions", ["dara", 0], [])
+print("modes:        " + solve_in(com, "mode", [v("X"), v("M")]))
+
+# Rebuild from the log: drop every store, replay, ask again.
+let before = "" + solve_in(st, "gap", [v("K"), v("C")]) + solve_in(st, "exclusive", [v("X"), v("Y")])
+store_delete("claims")
+store_delete("goals")
+store_delete("contradiction")
+store_delete("discovery")
+store_delete("policy")
+store_delete("community")
+add_rules()
+replay_all(list_push(log, ["ConfidenceUpdated", 31400, 1790, 785/1000, 9/1000, 206/1000]))
+let st2 = all_stores()
+let after = "" + solve_in(st2, "gap", [v("K"), v("C")]) + solve_in(st2, "exclusive", [v("X"), v("Y")])
+print("rebuilt answers identical: " + (before == after))
+
+# Retirement removes the fact; the contradiction goes with it
+apply(["ClaimRetired", 40001, 2002])
+print("exclusive after retiring 2002: " + solve_in(st2, "exclusive", [v("X"), v("Y")]))
