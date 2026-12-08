@@ -55,7 +55,7 @@ Self-predictions are made at the defined points of ADD chapter 8, section 8.4.4:
 
 ### 3.2 The year's record
 
-Over the year the DLA makes 36 teaching-act predictions in domain A, of which 28 hold and 8 fail; six predictions about learners' readiness for assessment (domain B), of which 3 hold; and fifteen extraction predictions each teaching week for lecture slides (domain C), of which 14 hold each week.
+Over the year the DLA makes 36 teaching-act predictions in domain A, of which 28 hold and 8 fail; six predictions about learners' readiness for assessment (domain B), checked against the marks the learners actually received, of which 3 hold; and fifteen extraction predictions each teaching week for lecture slides (domain C), of which 14 hold each week.
 
 | Date | Self-trust A (explaining) | P | Self-trust B (readiness) | P |
 |------|---------------------------|---|--------------------------|---|

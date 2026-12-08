@@ -159,6 +159,7 @@ Example (committed as seq 20524): before replying to Ben, the DLA predicts the o
 |-------|------|-----|---------|
 | `prediction` | ElementRef<event> | R | The `SelfPredictionMade`. |
 | `contract_check` | ElementRef<event> | R | The `ContractChecked` holding the comparison details. |
+| `outcome_source` | object | R | `{"event": ElementRef<event>, "kind": "instrument" \| "person" \| "measurement"}`: the admissible outcome the prediction was checked against (Ontology chapter 6, section 6.2.2). Never an event recording the DLA's own judgement in the tested capability. For `uncheckable`, the observable that was expected. |
 | `result` | `correct` \| `incorrect` \| `uncheckable` | R | |
 | `domain` | ElementRef<concept\|role> | R | |
 | `follow_up` | object | R | `{"trust_outcome": "positive" \| "negative" \| "none", "evidence_direction": "supports" \| "refutes" \| "none"}`: what the reflection-service will publish next. An `uncheckable` prediction yields negative self-trust evidence in the prediction-making domain (ADD chapter 8, section 8.4.2). |
@@ -181,6 +182,7 @@ Example (committed as seq 20539):
     "contract_check": "dla.pat-01/event/0000020536",
     "domain": "dla.pat-01/concept/0000000903",
     "follow_up": {"evidence_direction": "supports", "trust_outcome": "positive"},
+    "outcome_source": {"event": "dla.pat-01/event/0000020533", "kind": "person"},
     "prediction": "dla.pat-01/event/0000020524",
     "result": "correct"
   },
@@ -193,7 +195,7 @@ Example (committed as seq 20539):
 }
 ```
 
-Ben is named in `subjects` though no payload field names Ben, because the prediction the event closes is about Ben; erasure of Ben's data must find it.
+The outcome is Ben's own recorded answer (seq 20533), an admissible outcome of kind `person`. Ben is named in `subjects` though no payload field names Ben, because the prediction the event closes is about Ben; erasure of Ben's data must find it.
 
 ## 6.3 Identity events
 

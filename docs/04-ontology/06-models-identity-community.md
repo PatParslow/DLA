@@ -42,6 +42,14 @@ A self-prediction has two parts: a prediction Claim, which the reflection-servic
 
 The check result is Evidence (`self-prediction-check` kind) for the corresponding capability Claim and a `TrustObserved` event for self-trust in the domain. This is the mechanism by which the self model learns. It follows the requirement, from the modelling-the-self work, that self-model predictions be stated as Design by Contract conditions and checked against what actually happens: the self model is not allowed to be a flattering story the DLA tells; it is held to its predictions.
 
+**Grounding.** A check is only as good as the outcome it is compared with, and comparing a prediction with the DLA's own judgement would be circular: self-trust would become evidence for self-trust. A prediction is therefore checked only against an **admissible outcome**, whose source is independent of the judgement the prediction tests:
+
+- **an instrument**: the exercise checker, a quiz engine, the isolated runner, the validation pipeline's verdict;
+- **a person's own act or statement**: a learner's recorded answer, a reviewer's assessment, a learner confirming that a goal was met;
+- **a measurement in the log**: elapsed time, compute spent, whether an event occurred by a time.
+
+The DLA's own judgement in the capability being tested is never admissible. "The learner will understand recursion", checked against the DLA's own competence Claim about that learner, would be the DLA grading itself. The reflection-service makes a prediction only if its check condition names an admissible observable. Otherwise it reformulates the prediction against one ("will answer the follow-up exercise correctly", which the checker marks) or does not make it. The check records the outcome's source (`outcome_source`), and the resulting Evidence for the capability Claim takes that source as its source, weighed by trust in that source, not by self-trust.
+
 **Example.** Before a tutorial, the DLA predicts: "Ama, after the aliasing walkthrough, will correctly predict the output of exercise 3." Check condition: Ama's answer to exercise 3 matches the expected output. Check time: end of the tutorial Activity. Ama answers correctly. Evidence +1 for `can(self, explain, concept/object-reference-semantics)`, positive self-trust evidence in that domain. Had Ama answered incorrectly, the negative evidence would lower self-trust in the domain (with weight β = 2), and the reflection-service would consider whether the walkthrough, the prediction, or the learner model of Ama was at fault.
 
 ### 6.2.3 What the self model is not

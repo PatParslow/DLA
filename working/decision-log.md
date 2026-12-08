@@ -47,3 +47,12 @@ Judgement calls made without a question:
   - SCN-01's prerequisite Gap previous salience 9/32 → 3/8 (the new value, 9/20, is unchanged).
 
   All of them still pass the consideration threshold, so no story changes. Agenda item urgency, from an item's own deadline (ADD §8.1.3), is a different factor and is unchanged.
+
+## #4 Evidence source for self-prediction checks (2026-12-08)
+
+- **Decision.** A self-prediction is checked only against an admissible outcome: an instrument's output, a person's own recorded act or statement, or a measurement in the log. The DLA's own judgement in the tested capability is never admissible.
+- **At making time.** A prediction whose check condition names no admissible observable is reformulated against one, or not made.
+- **Recording.** `SelfPredictionChecked` gains a required `outcome_source` (`instrument` | `person` | `measurement`). The check's Evidence takes the outcome's source as its source and is weighed by trust in that source, not by self-trust. This removes the circularity.
+- **Where it is written.** Ontology §6.2.2, ADD §8.4.4 (the planning prediction is now checked against an external assessment, not the DLA-computed goal state) and §8.4.3. New DLA-REF-018 with two scenarios. The Vol 5 example names Ben's recorded answer as the outcome. SCN-05's readiness predictions are stated to be checked against the learners' marks.
+- **Rejected alternative.** Allowing self-judged checks at a reduced weight. Any weight greater than zero still lets the DLA confirm itself, and the reduced weight would be arbitrary.
+- **Unchanged.** An unresolvable prediction, one whose admissible observable never arrived, still counts against the predictor (DLA-REF-008).

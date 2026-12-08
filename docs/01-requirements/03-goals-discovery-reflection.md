@@ -689,7 +689,7 @@ Reflection is model maintenance applied to the DLA's own models (ADR-001; Ration
 
 Self-predictions are the mechanism that holds the self model to its record: before teaching acts, investigations, extractions and plans, the DLA predicts an observable outcome, schedules a check, and records the result as data. A failed prediction is a normal result to learn from, not a fault: PatLang contracts halt the program when they fail (exit status 3), so checks are written as data comparisons, and contracts guard only the invariants of the checking code.
 
-REF-001 to REF-005 cover the timescales and reviews; REF-006 to REF-010 self-predictions; REF-011 to REF-017 the specific reviews the reflection-service runs.
+REF-001 to REF-005 cover the timescales and reviews; REF-006 to REF-010 and REF-018 self-predictions, including how checks are grounded; REF-011 to REF-017 the specific reviews the reflection-service runs.
 
 **Feature header for area REF.**
 
@@ -934,3 +934,29 @@ Feature: DLA-REF Reflection and model review
 
 **Priority:** Could. **Phase:** P5. **Verification:** Demonstration. **Gate:** —.
 **Sources:** ADD 14.1 (R3), 6.9.1. **Interfaces:** — . **Scenarios:** SCN-05.
+
+### DLA-REF-018: Self-predictions are checked only against admissible outcomes
+
+**Statement.** The reflection-service SHALL check a self-prediction only against an admissible outcome: an instrument's output, a person's own recorded act or statement, or a measurement in the log. It SHALL NOT check one against the DLA's own judgement in the capability being tested. It SHALL record the outcome's source in `SelfPredictionChecked` (`outcome_source`). It SHALL NOT make a prediction whose check condition names no admissible observable. The Evidence a check yields for the capability Claim SHALL take the outcome's source as its source.
+
+**Rationale.** Checking the DLA's predictions against its own judgement would make self-trust evidence for self-trust (Ontology chapter 6, section 6.2.2).
+
+**Priority:** Must. **Phase:** P5. **Verification:** Test. **Gate:** —.
+**Sources:** Ontology 6.2.2; ADD 8.4.4. **Interfaces:** `SelfPredictionMade`, `SelfPredictionChecked`, `EvidenceProposed`. **Scenarios:** SCN-05, SCN-01.
+
+```gherkin
+  @DLA-REF-018 @P5
+  Scenario: A teaching prediction is checked against the learner's marked answer
+    Given the prediction "Ben, after the aliasing walkthrough, will answer exercise aliasing-2 correctly"
+    When the exercise checker marks Ben's answer correct
+    Then the "SelfPredictionChecked" has result "correct" and outcome source kind "person" naming Ben's answer
+    And the "self-prediction-check" Evidence names that answer's source, not the DLA
+
+  @DLA-REF-018 @P5 @negative
+  Scenario: A prediction checkable only by the DLA's own judgement is not made
+    Given the interaction-service plans a recursion walkthrough for "Ama"
+    When the reflection-service considers the prediction "Ama will understand recursion afterwards"
+    And the only observable is the DLA's own competence Claim about Ama
+    Then no "SelfPredictionMade" is recorded for that proposition
+    And the explanation record states that no admissible observable exists
+```
