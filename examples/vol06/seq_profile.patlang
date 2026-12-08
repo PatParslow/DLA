@@ -1,0 +1,84 @@
+include "seq.patlang"
+make a function called mk takes n returns env
+  return ["obj", [
+    ["actor", cj_s("dla.pat-01/dla/0000000001")], ["category", cj_s("proposal")],
+    ["disclosure", cj_s("personal")], ["occurred_at", cj_n(1794049262000 + n)],
+    ["payload", ["obj", [["claimant", cj_s("dla.pat-01/person/0000000219")], ["text", cj_s("If I do b = a and change b.name, a changes too? I thought b was a copy. Message " + n)]]]],
+    ["producer", ["obj", [["instance", cj_s("pg-1")], ["service", cj_s("perception-gateway")]]]],
+    ["producer_event_key", cj_s("perception-gateway/pg-1.e1/" + pad_n(n, 12))],
+    ["provenance", ["obj", [["origin", cj_s("proposed")], ["sources", ["arr", [cj_s("dla.pat-01/person/0000000219")]]]]]],
+    ["subjects", ["arr", [cj_s("dla.pat-01/activity/0000020510"), cj_s("dla.pat-01/person/0000000219")]]],
+    ["type", cj_s("ClaimProposed")], ["type_version", cj_s("1.0")]]]
+end
+
+make a function called prof takes n returns done
+  let texts = []
+  let i = 1
+  while i <= n do
+    let texts = list_push(texts, canonical(mk(i)))
+    let i = i + 1
+  end
+  let t0 = clock_ms()
+  let envs = []
+  let i = 0
+  while i < n do
+    let envs = list_push(envs, cj_parse(texts[i])[1])
+    let i = i + 1
+  end
+  let t1 = clock_ms()
+  let i = 0
+  while i < n do
+    let c = canonical(envs[i])
+    let i = i + 1
+  end
+  let t2 = clock_ms()
+  let i = 0
+  while i < n do
+    let h = sha256_hex(bytes_to_list(bytes_from_str(texts[i])))
+    let i = i + 1
+  end
+  let t3 = clock_ms()
+  queue_use_driver("vfs")
+  let i = 0
+  while i < n do
+    queue_publish("dla.prof.outbox", texts[i])
+    let i = i + 1
+  end
+  let t4 = clock_ms()
+  let i = 0
+  while i < n do
+    let got = queue_consume_multi(["dla.prof.outbox"])
+    queue_ack("dla.prof.outbox", q_first_pending("dla.prof.outbox"))
+    let i = i + 1
+  end
+  let t5 = clock_ms()
+  if not file_exists("prof-dir") then
+    make_directory("prof-dir")
+  end
+  let i = 0
+  while i < n do
+    append_file("prof-dir/seg-" + n + ".evl", texts[i] + chr(10))
+    let i = i + 1
+  end
+  let t6 = clock_ms()
+  let i = 0
+  while i < n do
+    file_sync("prof-dir/seg-" + n + ".evl")
+    let i = i + 1
+  end
+  let t7 = clock_ms()
+  let st = logic_store_named("prof-keys-" + n)
+  let i = 0
+  while i < n do
+    rule_add_to(st, "key", ["k" + i, i], [])
+    let r = solve_up_to_in(st, "key", ["k" + i, logic_var("S")], 1)
+    let i = i + 1
+  end
+  let t8 = clock_ms()
+  print("n=" + n + " us/event: parse " + floor((t1-t0)*1000/n) + " canonical " + floor((t2-t1)*1000/n) + " sha256 " + floor((t3-t2)*1000/n) + " publish " + floor((t4-t3)*1000/n) + " consume+ack " + floor((t5-t4)*1000/n) + " append " + floor((t6-t5)*1000/n) + " sync " + floor((t7-t6)*1000/n) + " keyindex " + floor((t8-t7)*1000/n))
+  return true
+end
+
+prof(1000)
+prof(2000)
+prof(4000)

@@ -459,7 +459,7 @@ ADD chapter 13 labels each phase's acceptance criteria `P<n>-AC<m>`, in the orde
 | DLA-PER-013 Confidence recomputation scales with the change | M | P2 | — | 7.1, 7.3.1, 7.3.2 | `ConfidenceUpdated` | — | SCN-06 | — |
 | DLA-PER-014 Rational sizes stay bounded | M | P0 | 1.5.6 | 7.8 | EVT-TYP-06 | ADR-018 | — | P0-AC1 |
 | DLA-PER-015 Large text is scanned as bytes | M | P4 | — | 14.1 (R9) | —  | — | — | — |
-| DLA-PER-016 The sequencer has headroom for bursts | S | P1 | — | 6.4.1 | —  | — | — | — |
+| DLA-PER-016 The sequencer has headroom for bursts | S | P1 | — | 6.4.1 | —  | ADR-020 | — | — |
 | DLA-PER-017 Recovery point is at most one day | M | P5 | — | 12.7 | —  | — | — | — |
 | DLA-PER-018 Adding an optional field disturbs nothing else | M | P1 | — | 4.2.8, 6.10.1 | EVT-ENV-03, EVT-VER-03 | — | — | — |
 | DLA-PER-019 The log is portable | M | P1 | — | 4.2.3, 3 (AP9), 12.1 | —  | AP9 | SCN-05 | P1-AC2 |
@@ -496,7 +496,7 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | ADR-017 (Open learner models) | EPI-025, IDN-003, IDN-006, INT-008, INT-011, PER-020 | 6 |
 | ADR-018 (Exact rationals) | EPI-003, EPI-011, TRU-004, EVT-012, PER-014 | 5 |
 | ADR-019 (Declared incoming listeners) | FED-003, DEP-002 | 2 |
-| ADR-020 (Synced commits) | DEP-018 | 1 |
+| ADR-020 (Synced commits) | DEP-018, PER-016 | 2 |
 | ADR-021 (Domain-scoped integrity) | EPI-011, TRU-026, SAF-005 | 3 |
 | ADR-022 (Crypto-shredding transition) | PRV-018 | 1 |
 

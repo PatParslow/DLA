@@ -1310,6 +1310,16 @@ Compiled, both phases stay linear across the four sizes:
 
 The demonstration commits one event per turn. The event-service's commit batching (up to 100 events or 20 ms, ADD chapter 6, section 6.4.1) shares one set of syncs across a batch, which brings throughput under load towards the unsynced figure of roughly 200 to 300 events a second. That covers the reference bursts of a few hundred a second with batching, though not without it.
 
+A compiled profile of the stages of one sequenced event (1,000, 2,000 and 4,000 events, all linear) gives these costs per operation:
+- `file_sync`: about 840 µs, and a commit makes three;
+- an append or small write: about 330 µs (segment, key index, `head`);
+- consuming and acknowledging one queue message: about 600 µs;
+- SHA-256 of a 600-byte record: about 420 µs;
+- canonical serialisation: about 190 µs, done twice, once to validate and once to commit;
+- parsing: about 170 µs.
+
+Batching the syncs and buffering the writes per commit batch would remove roughly 3.5 ms of the 7.8 ms, leaving an estimated ceiling of roughly 500 to 600 events a second. Beyond that the costs are the queue's consume path, hashing and the duplicate serialisation (DLA-PER-016).
+
 Verifying a year's log (1.5 million records) at 11 ms per record would take about four and a half hours interpreted, and about 25 minutes compiled; the nightly verification therefore checks only segments closed since the last verified checkpoint, using the sidecar hashes for the rest (Volume 5, section 1.8.2), and a full verification is a weekly job.
 
 ## 3.10 Snapshots

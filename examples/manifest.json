@@ -760,7 +760,7 @@
   "kind": "check",
   "doc": "docs/07-federation-community/05-community-formation-and-evolution.md",
   "doc_output_lines": [
-   322
+   324
   ],
   "expected": [
    [
@@ -914,5 +914,11 @@
     "false"
    ]
   ]
+ },
+ {
+  "program": "vol06/seq_profile.patlang",
+  "kind": "benchmark",
+  "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
+  "args": []
  }
 ]
