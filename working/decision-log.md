@@ -134,3 +134,13 @@ Judgement calls made without a question:
   - syncs are close to half the compiled per-event cost, which bears out ADR-020's batching rationale.
 - **Finding.** Even with batching, the ceiling is about 200–300 events/s, below DLA-PER-016's target of 1,000. This is recorded in the requirement's rationale and as a present warning sign of risk R9, and is tracked as a new issue. The target was left unchanged: it is a SHOULD, and the cost is concentrated in serialisation and hashing that can be optimised.
 - **Not covered.** Storage classes other than the reference SSD; ADR-020's check 5 makes that a per-deployment task.
+
+## #17 Sequencer throughput below DLA-PER-016 (2026-12-08): step 1 done, left open
+
+- **Profiled** the compiled per-event stages (Volume 6 §3.9; `examples/vol06/seq_profile.patlang`).
+- **Implemented commit batching** (`seq_batch` in `examples/vol06/seq.patlang`, documented in Volume 6 §3.5.4). `seq_step` is unchanged, so the published demo output is unchanged.
+  - **Equivalence.** A batched run produces byte-identical segments, `head`, key index and fan-out to the one-at-a-time run. The test covers batches crossing segment boundaries, a redelivery and a malformed message, and is checked by `seq_batch_equivalence.patlang`.
+  - **Result.** About 280 events/s compiled with batches of 100, against 125 one at a time. This equals the unsynced rate, so syncs and writes are fully amortised.
+  - **Estimate corrected.** The profile-based estimate of 500–600 was wrong. Validation itself costs about 1.6 ms per event, and the profile had not measured it separately.
+- **Benchmark default.** `seq_bench` stays one-at-a-time by default (batch size argument, default 1), so the published interpreter figures remain reproducible.
+- **Open.** Reaching 1,000 events/s needs cheaper validation, queue consume/ack, hashing, and a single serialisation pass. This is implementation work; DLA-PER-016 is kept as a SHOULD target and its rationale records the measured position.

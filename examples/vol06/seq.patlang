@@ -247,6 +247,97 @@ make a function called seq_step takes sq returns report
   return report
 end
 
+# Commit batching (ADD 6.4.1; ADR-020): take up to max messages in turn,
+# validate each, assign and chain their records in memory, append them per
+# segment, then sync once and write head and the key index once, and only
+# then fan out and acknowledge. Gives the number of messages taken.
+make a function called seq_batch takes sq, max returns taken
+  let taken = 0
+  let segs = []
+  let bufs = []
+  let keys_sb = sb_new()
+  let done_items = []
+  let acks = []
+  let new_dir = false
+  let stop = false
+  while (taken < max) and (not stop) do
+    let got = queue_consume_multi(sq.topics)
+    if got[0] == "" then
+      let stop = true
+    else
+      let topic = got[0]
+      let msg_id = q_first_pending(topic)
+      if sq.rotate then
+        let rotated = []
+        let i = 1
+        while i < list_len(sq.topics) do
+          let rotated = list_push(rotated, sq.topics[i])
+          let i = i + 1
+        end
+        sq.topics = list_push(rotated, sq.topics[0])
+      end
+      let v = validate(sq, got[1])
+      if v[0] == "reject" then
+        let service = substr(topic, 4, str_len(topic) - 11)
+        queue_publish("dla." + service + ".rejected", canonical(["obj", [["check", cj_n(v[2])], ["detail", cj_s("")], ["message_sha256", cj_s(sha256_string_hex(got[1]))], ["producer_event_key", cj_s(v[3])], ["reason", cj_s(v[1])], ["rejected_at", cj_n(recorded_now(sq))]]]))
+        queue_ack(topic, msg_id)
+      elif v[0] == "duplicate" then
+        queue_ack(topic, msg_id)
+      else
+        let env = v[1]
+        let seq = sq.head + 1
+        let recorded = recorded_now(sq)
+        let rec = cj_with(cj_with(cj_with(cj_with(env, "seq", cj_n(seq)), "event_id", cj_s(sq.dla + "/event/" + pad_n(seq, 10))), "recorded_at", cj_n(recorded)), "prev_hash", cj_s(sq.last_hash))
+        let b = cj_bytes(rec)
+        let line = bytes_to_str(b)
+        let seg = segment_for(sq, seq)
+        if (seq - 1) % sq.segment_size == 0 then
+          let new_dir = true
+        end
+        let k = list_len(segs) - 1
+        if (k < 0) or (segs[k] != seg) then
+          let segs = list_push(segs, seg)
+          let bufs = list_push(bufs, sb_new())
+          let k = list_len(segs) - 1
+        end
+        sb_push(bufs[k], line + chr(10))
+        sq.head = seq
+        sq.last_hash = sha256_hex(bytes_to_list(b))
+        sq.last_recorded = recorded
+        let key = field_str(env, "producer_event_key")
+        sb_push(keys_sb, key + " " + seq + chr(10))
+        rule_add_to(sq.keys, "key", [key, seq], [])
+        let done_items = list_push(done_items, [env, line])
+        let acks = list_push(acks, [topic, msg_id])
+      end
+      let taken = taken + 1
+    end
+  end
+  if list_len(done_items) > 0 then
+    # durable writes for the whole batch, in the order of the single-event path
+    let i = 0
+    while i < list_len(segs) do
+      append_file(segs[i], sb_str(bufs[i]))
+      must_sync(segs[i])
+      let i = i + 1
+    end
+    if new_dir then
+      must_sync(sq.dir)
+    end
+    write_file(sq.dir + "/head", "" + sq.head)
+    must_sync(sq.dir + "/head")
+    append_file(sq.dir + "/producer-keys", sb_str(keys_sb))
+    must_sync(sq.dir + "/producer-keys")
+    let j = 0
+    while j < list_len(done_items) do
+      fan_out(sq, done_items[j][0], done_items[j][1])
+      queue_ack(acks[j][0], acks[j][1])
+      let j = j + 1
+    end
+  end
+  return taken
+end
+
 # ---- verification and restart ----
 
 # Read every segment in order and check the chain. Gives [records, last_hash, problem].

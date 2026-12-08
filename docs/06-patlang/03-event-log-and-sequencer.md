@@ -986,6 +986,113 @@ end
 
 **Round robin.** Rotating by one position after every consume serves the outboxes in turn when all have messages. With 14 outboxes and one busy producer, every other producer waits at most 13 turns. Section 3.6 compares a run with and without rotation.
 
+### 3.5.4 Commit batching
+
+`seq_step` commits one message per turn, which is clearest to read and is what the demonstration in section 3.6 uses. Under load the event-service batches commits (ADD chapter 6, section 6.4.1). It takes up to a batch of messages in turn and validates each, assigning and chaining its record in memory. It then appends the batch per segment, syncs once, and writes `head` and the key index once, and only then fans out and acknowledges. Nothing is acknowledged before the batch's syncs return, so the guarantee of ADR-020 holds for every message in the batch.
+
+```patlang
+# Commit batching (ADD 6.4.1; ADR-020): take up to max messages in turn,
+# validate each, assign and chain their records in memory, append them per
+# segment, then sync once and write head and the key index once, and only
+# then fan out and acknowledge. Gives the number of messages taken.
+make a function called seq_batch takes sq, max returns taken
+  let taken = 0
+  let segs = []
+  let bufs = []
+  let keys_sb = sb_new()
+  let done_items = []
+  let acks = []
+  let new_dir = false
+  let stop = false
+  while (taken < max) and (not stop) do
+    let got = queue_consume_multi(sq.topics)
+    if got[0] == "" then
+      let stop = true
+    else
+      let topic = got[0]
+      let msg_id = q_first_pending(topic)
+      if sq.rotate then
+        let rotated = []
+        let i = 1
+        while i < list_len(sq.topics) do
+          let rotated = list_push(rotated, sq.topics[i])
+          let i = i + 1
+        end
+        sq.topics = list_push(rotated, sq.topics[0])
+      end
+      let v = validate(sq, got[1])
+      if v[0] == "reject" then
+        let service = substr(topic, 4, str_len(topic) - 11)
+        queue_publish("dla." + service + ".rejected", canonical(["obj", [["check", cj_n(v[2])], ["detail", cj_s("")], ["message_sha256", cj_s(sha256_string_hex(got[1]))], ["producer_event_key", cj_s(v[3])], ["reason", cj_s(v[1])], ["rejected_at", cj_n(recorded_now(sq))]]]))
+        queue_ack(topic, msg_id)
+      elif v[0] == "duplicate" then
+        queue_ack(topic, msg_id)
+      else
+        let env = v[1]
+        let seq = sq.head + 1
+        let recorded = recorded_now(sq)
+        let rec = cj_with(cj_with(cj_with(cj_with(env, "seq", cj_n(seq)), "event_id", cj_s(sq.dla + "/event/" + pad_n(seq, 10))), "recorded_at", cj_n(recorded)), "prev_hash", cj_s(sq.last_hash))
+        let b = cj_bytes(rec)
+        let line = bytes_to_str(b)
+        let seg = segment_for(sq, seq)
+        if (seq - 1) % sq.segment_size == 0 then
+          let new_dir = true
+        end
+        let k = list_len(segs) - 1
+        if (k < 0) or (segs[k] != seg) then
+          let segs = list_push(segs, seg)
+          let bufs = list_push(bufs, sb_new())
+          let k = list_len(segs) - 1
+        end
+        sb_push(bufs[k], line + chr(10))
+        sq.head = seq
+        sq.last_hash = sha256_hex(bytes_to_list(b))
+        sq.last_recorded = recorded
+        let key = field_str(env, "producer_event_key")
+        sb_push(keys_sb, key + " " + seq + chr(10))
+        rule_add_to(sq.keys, "key", [key, seq], [])
+        let done_items = list_push(done_items, [env, line])
+        let acks = list_push(acks, [topic, msg_id])
+      end
+      let taken = taken + 1
+    end
+  end
+  if list_len(done_items) > 0 then
+    # durable writes for the whole batch, in the order of the single-event path
+    let i = 0
+    while i < list_len(segs) do
+      append_file(segs[i], sb_str(bufs[i]))
+      must_sync(segs[i])
+      let i = i + 1
+    end
+    if new_dir then
+      must_sync(sq.dir)
+    end
+    write_file(sq.dir + "/head", "" + sq.head)
+    must_sync(sq.dir + "/head")
+    append_file(sq.dir + "/producer-keys", sb_str(keys_sb))
+    must_sync(sq.dir + "/producer-keys")
+    let j = 0
+    while j < list_len(done_items) do
+      fan_out(sq, done_items[j][0], done_items[j][1])
+      queue_ack(acks[j][0], acks[j][1])
+      let j = j + 1
+    end
+  end
+  return taken
+end
+```
+
+A batched run and a one-at-a-time run over the same messages produce byte-identical segments, `head` and key index, and the same fan-out. This was checked with 25 messages, a segment size of 7 and batches of 10, so that batches cross segment boundaries, with a redelivery and a malformed message in the stream. A rejected or duplicate message is acknowledged at once, since nothing is committed for it.
+
+The check is `examples/vol06/seq_batch_equivalence.patlang`. Output:
+
+```
+single [25, 00b0100b4007d36071bf0649425b954fac76910fac3e9a650f1f1db4d9574eee, ok]
+batch  [25, 00b0100b4007d36071bf0649425b954fac76910fac3e9a650f1f1db4d9574eee, ok]
+segments identical: true; head 25 / 25; keys identical: true; fan-out 25 / 25
+```
+
 ## 3.6 A run of the sequencer
 
 The demonstration registers three producers and their types, subscribes the model-service, reflection-service, trust-service and audit-service, and publishes five proposals from the perception-gateway, one state change from the model-service, one observation from the reflection-service, and four faulty messages: a non-canonical message, a message carrying a sequencer field, a state change from a service that does not own the type, and a redelivery of a committed proposal. It then imposes a freeze, verifies the chain, simulates a crash, restarts, tampers with a closed segment, and finally repeats the first phase without rotation. The setup functions (`mk`, which builds an envelope, and `setup`/`configure`, which register types and subscriptions and empty the demonstration directory) are routine and omitted; the driver is:
@@ -1318,7 +1425,20 @@ A compiled profile of the stages of one sequenced event (1,000, 2,000 and 4,000 
 - canonical serialisation: about 190 µs, done twice, once to validate and once to commit;
 - parsing: about 170 µs.
 
-Batching the syncs and buffering the writes per commit batch would remove roughly 3.5 ms of the 7.8 ms, leaving an estimated ceiling of roughly 500 to 600 events a second. Beyond that the costs are the queue's consume path, hashing and the duplicate serialisation (DLA-PER-016).
+With `seq_batch` (section 3.5.4) and batches of 100, the compiled benchmark (`seq_bench.exe vfs 100`) gives, over two runs:
+
+```
+n=500 sequenced in 2087 ms (4174 us/event); verified 500 records (ok) in 560 ms (1120 us/record)
+n=1000 sequenced in 3544 ms (3544 us/event); verified 1000 records (ok) in 904 ms (904 us/record)
+n=2000 sequenced in 6769 ms (3384 us/event); verified 2000 records (ok) in 1784 ms (892 us/record)
+n=4000 sequenced in 14322 ms (3580 us/event); verified 4000 records (ok) in 4503 ms (1125 us/record)
+n=500 sequenced in 1639 ms (3278 us/event); verified 500 records (ok) in 498 ms (996 us/record)
+n=1000 sequenced in 3780 ms (3780 us/event); verified 1000 records (ok) in 825 ms (825 us/record)
+n=2000 sequenced in 6856 ms (3428 us/event); verified 2000 records (ok) in 1844 ms (922 us/record)
+n=4000 sequenced in 15383 ms (3845 us/event); verified 4000 records (ok) in 3972 ms (993 us/record)
+```
+
+Batched, the sequencer stays linear at about 3.3 to 4.2 ms per event, about 280 events a second. That is 2.2 times the one-at-a-time rate and the same as the unsynced run, so batching removes the cost of syncs and writes entirely. The per-stage profile above accounts for about 1.8 ms of the remainder: parse, two serialisations, hashing, and queue consume and acknowledgement. The other 1.6 ms is validation itself: field lookups, the registry and key-index solves, and the canonical comparison. Validation, the queue's consume path, hashing and the duplicate serialisation are the next costs to reduce (DLA-PER-016).
 
 Verifying a year's log (1.5 million records) at 11 ms per record would take about four and a half hours interpreted, and about 25 minutes compiled; the nightly verification therefore checks only segments closed since the last verified checkpoint, using the sidecar hashes for the rest (Volume 5, section 1.8.2), and a full verification is a weekly job.
 

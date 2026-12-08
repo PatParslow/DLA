@@ -363,8 +363,8 @@
   "kind": "check",
   "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
   "doc_output_lines": [
-   1031,
-   1215
+   1138,
+   1322
   ],
   "expected": [
    [
@@ -920,5 +920,20 @@
   "kind": "benchmark",
   "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
   "args": []
+ },
+ {
+  "program": "vol06/seq_batch_equivalence.patlang",
+  "kind": "check",
+  "doc": "docs/06-patlang/03-event-log-and-sequencer.md",
+  "doc_output_lines": [
+   1090
+  ],
+  "expected": [
+   [
+    "single [25, 00b0100b4007d36071bf0649425b954fac76910fac3e9a650f1f1db4d9574eee, ok]",
+    "batch  [25, 00b0100b4007d36071bf0649425b954fac76910fac3e9a650f1f1db4d9574eee, ok]",
+    "segments identical: true; head 25 / 25; keys identical: true; fan-out 25 / 25"
+   ]
+  ]
  }
 ]

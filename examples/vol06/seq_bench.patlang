@@ -33,9 +33,20 @@ make a function called run_size takes n returns line
     let k = k + 1
   end
   let t0 = clock_ms()
-  let r = seq_step(sq)
-  while r != "" do
+  let batch = 1
+  if list_len(argv()) > 1 then
+    let batch = to_num(argv()[1])
+  end
+  if batch <= 1 then
     let r = seq_step(sq)
+    while r != "" do
+      let r = seq_step(sq)
+    end
+  else
+    let t = seq_batch(sq, batch)
+    while t > 0 do
+      let t = seq_batch(sq, batch)
+    end
   end
   let t1 = clock_ms()
   let v = verify_log(dir, segment_names(dir))
