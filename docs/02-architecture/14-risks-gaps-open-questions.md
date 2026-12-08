@@ -159,7 +159,7 @@ GAP-01 and GAP-25 are closed: PatLang provides listeners reachable from other ma
 
 **OQ-03. Hysteresis and threshold values for Beliefs.** Are the acceptance and reversion thresholds right for tutoring decisions? Should they differ by domain or by the cost of being wrong?
 
-**OQ-04. Community detection method.** Modularity-based clustering is specified for its determinism and simplicity. Would methods that allow overlapping communities, which people commonly belong to, serve better, and can they be made deterministic for replay?
+**OQ-04. Community detection method.** Modularity-based clustering is specified for its determinism and simplicity. Detection runs separately per observation context, so a person can belong to communities in different contexts (Volume 7, chapter 5, section 5.2). Within one context each person falls in one cluster per window. Would methods that allow overlapping communities within a context serve better, and can they be made deterministic for replay?
 
 **OQ-05. Granularity of learner consent.** How fine-grained can consent options be before they burden learners or confuse them? The pilot should evaluate the onboarding flow.
 

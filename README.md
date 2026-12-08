@@ -22,7 +22,7 @@ This repository holds the specification. There is no implementation yet. The des
 | # | Volume | Words |
 |---|--------|------:|
 | 0 | [Conventions and glossary](docs/00-conventions/) | 5,159 |
-| 1 | [Requirements specification](docs/01-requirements/): 323 requirements, 283 Gherkin acceptance scenarios, traceability matrix | 67,310 |
+| 1 | [Requirements specification](docs/01-requirements/): 324 requirements, 284 Gherkin acceptance scenarios, traceability matrix | 67,310 |
 | 2 | [Architecture description](docs/02-architecture/) | 35,016 |
 | 3 | [Cognitive foundations and rationale](docs/03-rationale/) | 47,829 |
 | 4 | [Ontology and epistemic framework](docs/04-ontology/) | 24,552 |

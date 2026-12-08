@@ -419,7 +419,7 @@ Feature: DLA-COM Communities, participation and Communities of Practice
 **Rationale.** Communities change shape; lineage lets their history be followed (Ontology chapter 6, section 6.6.3).
 
 **Priority:** Must. **Phase:** P6. **Verification:** Test. **Gate:** P6-AC1.
-**Sources:** Ontology 6.6.3; ADD 9.5.2. **Interfaces:** `CommunityRevised`; EVT-RIC-08. **Scenarios:** SCN-03.
+**Sources:** Ontology 6.6.3; ADD 9.5.2; Volume 7, 5.2, 5.7. **Interfaces:** `CommunityRevised`; EVT-RIC-08. **Scenarios:** —.
 
 ```gherkin
   @DLA-COM-005 @P6
@@ -587,6 +587,25 @@ Feature: DLA-COM Communities, participation and Communities of Practice
 
 **Priority:** Should. **Phase:** P6. **Verification:** Test. **Gate:** —.
 **Sources:** Ontology 2.2.3, 4.3. **Interfaces:** `RelationshipChanged`, `TrustObserved`. **Scenarios:** SCN-03.
+
+### DLA-COM-017: Detection runs per observation context
+
+**Statement.** The community-service SHALL build and cluster a separate interaction graph for each observation context, meaning each observed channel or activity series with its own community agreement (`channel_consent`). It SHALL treat Communities detected in different contexts as separate Communities, never as a split or merge of one another, and a person MAY hold Participations in Communities of several contexts at once.
+
+**Rationale.** People belong to several communities, usually in different settings; per-context detection represents that with a deterministic method that assigns each person to one cluster per window within a context (Volume 7, chapter 5, section 5.2; OQ-04).
+
+**Priority:** Must. **Phase:** P6. **Verification:** Test. **Gate:** —.
+**Sources:** Volume 7, 5.1.1, 5.2; ADD 14.3. **Interfaces:** `CommunityProposed`, `CommunityDetected`. **Scenarios:** SCN-03.
+
+```gherkin
+  @DLA-COM-017 @P6
+  Scenario: Lab-group members also belong to the study group
+    Given the module forum and the interfaces lab channel are separate observed contexts
+    And "Ama", "Chen" and "Dara" form a persistent cluster in each context for "3" windows
+    When community detection runs for both contexts
+    Then two Communities are detected, neither with a predecessor link to the other
+    And "Ama" holds a Participation in each
+```
 
 ## 4.3 Area FED: Federation between DLAs
 

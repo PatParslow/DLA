@@ -612,10 +612,10 @@ The community-service owns Communities, Participation and Community Stances (as 
 | `windows` | integer | R | Consecutive windows the candidate persisted. |
 | `signals` | object | R | Signal values (interaction density, shared objects, shared tools, vocabulary convergence, mutual trust, role differentiation, persistence), each a Rational. |
 | `labels` | [string] | O | Names participants use. |
-| `predecessor` | ElementRef<community> | O | For a split. |
-| `channel_consent` | ElementRef<event> | R | The `ConsentRecorded` for the observed channel's community agreement (Volume 7, chapter 5, section 5.1.1). |
+| `predecessor` | ElementRef<community> | O | For a split within the same observation context. |
+| `channel_consent` | ElementRef<event> | R | The `ConsentRecorded` for the observed channel's community agreement (Volume 7, chapter 5, section 5.1.1). It also identifies the observation context: detection runs separately per context (Volume 7, chapter 5, section 5.2). |
 
-Example (committed as seq 21096): the study group's interfaces-focused members persist as a separate cluster for three weekly windows.
+Example (committed as seq 21096): in the interfaces lab's observed channel (a context separate from the module forum), three consenting learners and two others persist as a cluster for three weekly windows.
 
 ```json
 {
@@ -626,10 +626,9 @@ Example (committed as seq 21096): the study group's interfaces-focused members p
   "disclosure": "personal",
   "occurred_at": 1794167230140,
   "payload": {
-    "channel_consent": "dla.pat-01/event/0000012210",
+    "channel_consent": "dla.pat-01/event/0000012234",
     "domain": ["dla.pat-01/concept/0000000917"],
     "labels": ["interfaces crew"],
-    "predecessor": "dla.pat-01/community/0000019904",
     "principals": ["dla.pat-01/person/0000000214", "dla.pat-01/person/0000000221", "dla.pat-01/person/0000000224"],
     "pseudonymous_count": 2,
     "signals": {"interaction_density": "3/5", "mutual_trust": "1/2", "persistence": "1/1", "role_differentiation": "2/5", "shared_objects": "4/5", "shared_tools": "7/10", "vocabulary_convergence": "1/2"},
@@ -638,7 +637,7 @@ Example (committed as seq 21096): the study group's interfaces-focused members p
   "producer": {"instance": "cs-1", "service": "community-service"},
   "producer_event_key": "community-service/cs-1.e1/000000002301",
   "provenance": {"origin": "derived", "source_events": ["dla.pat-01/event/0000021094"]},
-  "subjects": ["dla.pat-01/community/0000019904", "dla.pat-01/person/0000000214", "dla.pat-01/person/0000000221", "dla.pat-01/person/0000000224"],
+  "subjects": ["dla.pat-01/person/0000000214", "dla.pat-01/person/0000000221", "dla.pat-01/person/0000000224"],
   "type": "CommunityProposed",
   "type_version": "1.0"
 }
@@ -695,14 +694,13 @@ Example (committed as seq 21098):
     "is_cop": {"a": "1/2", "b": "1/5", "d": "1/10", "u": "7/10"},
     "labels": ["interfaces crew"],
     "phase": "emerging",
-    "predecessor": "dla.pat-01/community/0000019904",
     "proposal": "dla.pat-01/event/0000021096",
     "related_organisations": ["dla.pat-01/organisation/0000000139"]
   },
   "producer": {"instance": "cs-1", "service": "community-service"},
   "producer_event_key": "community-service/cs-1.e1/000000002302",
   "provenance": {"explanation": "@self:explanation", "origin": "proposed", "source_events": ["dla.pat-01/event/0000021096"]},
-  "subjects": ["@self", "dla.pat-01/community/0000019904"],
+  "subjects": ["@self"],
   "type": "CommunityDetected",
   "type_version": "1.0"
 }

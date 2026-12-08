@@ -75,3 +75,12 @@ Judgement calls made without a question:
 
 - **Decision.** Rowan is a principal of `dla.pat-01` throughout, as SCN-02 requires: a consenting principal for research support. Volume 7 §3.9.3 now explains the hub's lack of data on Rowan as SCN-04 does, by the absence of a participation grant. Rowan's consent covers research support, not sharing with the reading group's hub, even though Rowan operates the hub.
 - **Why.** SCN-02 depends on Rowan being a principal (personal data, escalation consent), and SCN-04 already used the grant-based explanation. The §3.9.3 example teaches a more useful point this way: being a principal makes data the DLA's to protect, not its to share. The general rule about non-principals is kept as a separate sentence.
+
+## #7 "interfaces crew" split-off had the same members as its parent (2026-12-08)
+
+- **Finding.** The member sets differed (the study group had four consenting principals, the crew three of them plus two others). The real inconsistency was that modularity assigns each person to one cluster per window, so the crew and the study group could not both persist through weeks 2–4 with the same people, as SCN-03 said they did.
+- **Decision.** Detection runs per observation context: each observed channel or activity series with its own community agreement (`channel_consent`). Communities from different contexts are separate Communities, never a split or merge of each other. People hold Participations in several contexts at once. Volume 7 §5.2, new DLA-COM-017. OQ-04 is narrowed to overlap *within* one context.
+- **Scenario changes.**
+  - The crew is detected in the interfaces lab's channel (new consent seq 12234), without a predecessor. The Vol 5 `CommunityProposed` and `CommunityDetected` examples were updated (predecessor and the 19904 subject removed). The `predecessor` field now reads "for a split within the same observation context".
+  - SCN-03's later crew "merge" became a `quiet` dissolution when the lab ends. As a result SCN-03 no longer exercises DLA-COM-005 (merges and splits), which keeps its own planted-split scenario and Vol 7 §5.7's worked split.
+- **Rejected alternatives.** An overlapping-community algorithm, which is harder to make deterministic for replay (OQ-04). Weighting windows by day, which the earlier text implied, and which weekly windows cannot express.
