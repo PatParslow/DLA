@@ -70,3 +70,8 @@ Judgement calls made without a question:
   - SCN-03, SCN-05 and Volume 7's community chapters already used 0.99 for volatile material (community state, self-capabilities). Only the wording changed.
   - SCN-02 was recomputed at 0.998. Its outcomes hold, and its passage on "erosion on a ten-week half-life" is replaced.
   - SCN-07 was recomputed: accept now comes at study 4 again. Its later subplot is rewritten. Hysteresis was previously exercised by fast decay, which is now gone. It is now exercised by an unreviewed preprint of a failed replication during exams: the band keeps `accept` where the policy without hysteresis would revert. A peer-reviewed independent replication in June then reverts the Belief and reopens the Gap. This also exercises the unreviewed-document rule from #1. The new events use seqs 41291, 47711–47715 and 50310–50330, all checked unused. The old row at 41403 was dropped.
+
+## #6 Rowan's principal status (2026-12-08)
+
+- **Decision.** Rowan is a principal of `dla.pat-01` throughout, as SCN-02 requires: a consenting principal for research support. Volume 7 §3.9.3 now explains the hub's lack of data on Rowan as SCN-04 does, by the absence of a participation grant. Rowan's consent covers research support, not sharing with the reading group's hub, even though Rowan operates the hub.
+- **Why.** SCN-02 depends on Rowan being a principal (personal data, escalation consent), and SCN-04 already used the grant-based explanation. The §3.9.3 example teaches a more useful point this way: being a principal makes data the DLA's to protect, not its to share. The general rule about non-principals is kept as a separate sentence.
