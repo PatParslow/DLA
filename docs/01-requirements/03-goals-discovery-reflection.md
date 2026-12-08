@@ -395,7 +395,7 @@ Feature: DLA-DIS Questions, gaps, methods and investigations
 
 ### DLA-DIS-004: Salience decides what is attended to
 
-**Statement.** The discovery-service SHALL compute each Gap's salience as `importance × uncertainty_reducible × urgency` (Ontology chapter 5, section 5.3.2), with the explanation recorded, SHALL recompute it when any input changes, and SHALL have the agenda schedule a `gap-consideration` item for each open Gap whose salience exceeds the consideration threshold.
+**Statement.** The discovery-service SHALL compute each Gap's salience as `importance × uncertainty_reducible × urgency` (Ontology chapter 5, section 5.3.2), with the explanation recorded. A goal's horizon SHALL enter only through `importance` (the goal's effective priority), and `urgency` SHALL reflect only the time-sensitivity of the knowledge itself: 1 for operational and foundational Claims, and for an ephemeral Claim the fraction of validity remaining when the planned investigation would end. The discovery-service SHALL recompute it when any input changes, and SHALL have the agenda schedule a `gap-consideration` item for each open Gap whose salience exceeds the consideration threshold.
 
 **Rationale.** Not every unknown matters; salience ties discovery to goals, to what can actually be found out, and to time (Ontology chapter 5, section 5.3.2).
 
@@ -410,6 +410,20 @@ Feature: DLA-DIS Questions, gaps, methods and investigations
     When its salience is computed
     Then the salience is "0"
     And no "gap-consideration" item is scheduled for it
+
+  @DLA-DIS-004 @P3
+  Scenario: A goal's horizon counts once
+    Given a Gap on an operational Claim referenced by a goal with stated priority "3/5" and a horizon "18" days away
+    And reducibility "1/2"
+    When its salience is computed
+    Then importance is the goal's effective priority "9/10", urgency is "1", and the salience is "9/20"
+
+  @DLA-DIS-004 @P3
+  Scenario: An ephemeral Claim that would expire before the investigation ends is not worth pursuing
+    Given a Gap on an ephemeral Claim with "10" hours of validity left
+    And the best plan takes "24" hours
+    When its salience is computed
+    Then urgency is "0" and the salience is "0"
 ```
 
 ### DLA-DIS-005: Accepted gaps stay visible as known unknowns

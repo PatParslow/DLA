@@ -132,7 +132,9 @@ salience = importance × uncertainty_reducible × urgency
 
 - `importance`: the maximum effective priority of the Goals that reference the gap's scope (directly or through dependencies), or a floor for foundational knowledge and for learner misconceptions.
 - `uncertainty_reducible`: how much an investigation could reduce uncertainty, estimated from the best available Method's expected evidence weight relative to current evidence. A Gap nobody can investigate scores low, however important.
-- `urgency`: from Goal horizons and from the classification of the knowledge involved (ephemeral gaps that will expire are not worth investigating).
+- `urgency`: the time pressure of the knowledge itself, not of the goals. It is 1 for operational and foundational knowledge. For an ephemeral Claim it is the fraction of the Claim's remaining validity that would be left when the best plan's investigation finished, and 0 if the Claim would expire first: an answer that arrives after the question has lapsed is not worth seeking.
+
+A goal's horizon is not part of `urgency`. It already enters `importance`, through the goal's effective priority (section 5.1.5), and counting it in both would make every near deadline count twice. A gap linked to no goal takes `importance` from the knowledge-model floor and is unaffected by any horizon.
 
 Salience is recomputed when its inputs change, and the discovery-service hands the most salient open Gaps to the agenda-service.
 

@@ -35,7 +35,7 @@ print("base", fmt(base), "stored r s", rq, sq, "P", round(float(P(b0)), 3), beli
 study = item("supports", 3, src["R1"], lit); rs = to_counts(study)[0]
 print("study", fmt(study), fx(study), "units", rs, float(rs))
 exp = from_counts(rq + 3 * rs, sq); red = 1 - exp[2] / b0[2]
-print("expected after 3 studies", fmt(exp), "reducible", round(float(red), 3), "salience", round(float(F(7, 10) * red * F(3, 4)), 3))
+print("expected after 3 studies", fmt(exp), "reducible", round(float(red), 3), "salience", round(float(F(7, 10) * red * 1), 3))   # urgency 1: operational knowledge (#3)
 allnow = from_counts(rq + 5 * rs, sq); print("all five on 1 March, no decay", fmt(allnow))
 
 k = F(99, 100); r, s = rq, sq; last = date(2027, 3, 1)

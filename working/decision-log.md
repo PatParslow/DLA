@@ -35,3 +35,15 @@ Judgement calls made without a question:
 - **Unknown grounds.** Secondary items whose grounds are unknown are grouped together per Claim. This keeps the conservative default for secondary material of unknown basis without applying it to primary reports. Rejected alternative: treating unknown grounds as independent, which would let a stack of unsourced blog posts add up.
 - **Rejected alternative: an overlap threshold** on bibliographies. It is arbitrary, and it still conflates reading the same papers with resting on the same finding.
 - **No values changed**: the existing groupings (R2 with R1; SCN-07's five studies independent; SCN-02's benchmark runs sharing a source) all follow from the new rules. DLA-EPI-012's scenario value was stale from #1 and is corrected to (0.143, 0, 0.857). Two scenarios added.
+
+## #3 Goal horizon counted twice in gap salience (2026-12-08)
+
+- **Decision.** The horizon belongs to the goal's effective priority (`goal-policy@1`), which feeds gap `importance`. Gap `urgency` now means only the time pressure of the knowledge itself: 1 for operational and foundational Claims, and for ephemeral Claims the fraction of validity left when the planned investigation would end (0 if it would expire first). Ontology §5.3.2; DLA-DIS-004 restated, with two scenarios added.
+- **Why there.** The horizon is goal-level policy and also drives agenda priority. Keeping it in one place means a learner saying "the exam moved" changes one number, and that number propagates.
+- **Rejected alternative.** Keeping urgency and using the stated, rather than effective, priority as importance. That would drop the other effective-priority inputs (dependency centrality, stalled progress) from gap salience.
+- **Values changed:**
+  - SCN-07 salience 0.319 → 0.425;
+  - SCN-02 0.383 → 0.510;
+  - SCN-01's prerequisite Gap previous salience 9/32 → 3/8 (the new value, 9/20, is unchanged).
+
+  All of them still pass the consideration threshold, so no story changes. Agenda item urgency, from an item's own deadline (ADD §8.1.3), is a different factor and is unchanged.

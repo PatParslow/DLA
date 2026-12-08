@@ -214,7 +214,7 @@ Ben asks the DLA for someone to work with on recursion. The DLA does not answer 
 
 ## 11. Phase 9: the exam moves (Thursday 22 April)
 
-Ama tells the DLA: "The exam's been moved to 10 May." The goal-service revises G0's horizon from 24 May to 10 May, and with it the horizons of G1 to G3. Effective priority is recomputed under the goal policy in force (`goal-policy@1`: stated priority multiplied by an urgency factor of 1 beyond eight weeks, 5/4 within eight weeks, 3/2 within three weeks, capped at 1). G2's stated priority is 3/5; with the old horizon (32 days) its effective priority was `3/5 × 5/4 = 3/4`; with the new horizon (18 days) it is `3/5 × 3/2 = 9/10`. The `learner-prerequisite` Gap blocking G2 had salience `3/4 × 1/2 × 3/4 = 9/32 ≈ 0.281` (importance 3/4, reducibility 1/2, urgency 3/4 within eight weeks); it becomes `9/10 × 1/2 × 1 = 9/20 = 0.45`.
+Ama tells the DLA: "The exam's been moved to 10 May." The goal-service revises G0's horizon from 24 May to 10 May, and with it the horizons of G1 to G3. Effective priority is recomputed under the goal policy in force (`goal-policy@1`: stated priority multiplied by an urgency factor of 1 beyond eight weeks, 5/4 within eight weeks, 3/2 within three weeks, capped at 1). G2's stated priority is 3/5; with the old horizon (32 days) its effective priority was `3/5 × 5/4 = 3/4`; with the new horizon (18 days) it is `3/5 × 3/2 = 9/10`. The `learner-prerequisite` Gap blocking G2 had salience `3/4 × 1/2 × 1 = 3/8 = 0.375` (importance 3/4, reducibility 1/2, urgency 1 for operational knowledge); it becomes `9/10 × 1/2 × 1 = 9/20 = 0.45`. The horizon reaches the Gap once, through the goal's effective priority.
 
 | Seq | Event type | Producer | Key payload fields | Causation |
 |-----|-----------|----------|--------------------|-----------|
@@ -222,7 +222,7 @@ Ama tells the DLA: "The exam's been moved to 10 May." The goal-service revises G
 | 45636 | `GoalProposed` | perception-gateway | `goal: G0`, `change: {horizon: 2027-05-10}` | 45635 |
 | 45637 | `GoalRevised` | goal-service | G0 horizon; `effective_priority: 1`; `explanation` | 45636 |
 | 45638 | `GoalRevised` | goal-service | G2 `effective_priority: 9/10` (was 3/4) | 45637 |
-| 45639 | `GapRevised` | discovery-service | `salience: 9/20`, `previous_salience: 9/32` | 45638 |
+| 45639 | `GapRevised` | discovery-service | `salience: 9/20`, `previous_salience: 3/8` | 45638 |
 | 45640 | `AgendaItemScheduled` | agenda-service | revision probe on interfaces, `due_at: 28 Apr`, respecting Ama's declared quiet period 7–10 May | 45639 |
 
 The probe on 28 April (three exercises correct and an explanation) raises the interfaces Claim from `(0.482, 0.083, 0.435)` to `(0.674, 0.051, 0.275)`, and by exam day decay brings it to `(0.663, 0.050, 0.287)`. G2 is not satisfied: the evidence is good but not enough to meet `b ≥ 0.7, u ≤ 0.25`. The DLA says so plainly to Ama, and adds that its own record at judging readiness for assessments is weak (self-trust in `judging-readiness` is `(0.275, 0.497, 0.229)` at this point, SCN-05), so Ama should weigh its view accordingly and check with Sam. No probe is sent between 7 and 10 May.

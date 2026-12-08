@@ -38,9 +38,9 @@ The discovery-service's incremental rules fire on `GoalAdopted`: a Claim referen
 
 - importance: the goal's effective priority, 7/10;
 - uncertainty_reducible: estimated from the best available plan's expected evidence. If the plan yields three primary studies of the expected kind (each, discounted by current trust, worth `(51/125, 0, 74/125)` ≈ (0.408, 0, 0.592), that is `51/37` ≈ 1.378 units), the Claim's uncertainty would fall from 0.748 to 0.294, so reducibility is `1 − 0.294/0.748 ≈ 0.607`;
-- urgency: the horizon is within ten weeks of the revision period, 3/4.
+- urgency: C is operational knowledge, so 1. The goal's horizon has already entered importance through its effective priority (Ontology chapter 5, section 5.3.2).
 
-Salience is `7/10 × 0.607 × 3/4 ≈ 0.319`, above the consideration threshold, and the agenda schedules a `gap-consideration` item for the night.
+Salience is `7/10 × 0.607 × 1 ≈ 0.425`, above the consideration threshold, and the agenda schedules a `gap-consideration` item for the night.
 
 The DLA answers Chen at once, from what it has and with its uncertainty visible: "The evidence I have leans towards a little each day, but it's thin: one review article, a blog that repeats it, and two people's experience. I'm looking into it properly and will tell you what I find." (DLA-INT-005.)
 
@@ -48,7 +48,7 @@ The DLA answers Chen at once, from what it has and with its uncertainty visible:
 |-----|-----------|----------|--------------------|-----------|
 | 40501 | `GoalProposed` | interaction-service | `owner: self`, Pat's instruction, desired state on C | 40500 (owner view) |
 | 40502 | `GoalAdopted` | goal-service | `adopted_by_dla: true`, `effective_priority: 7/10`, `horizon: 2027-05-10` | 40501 |
-| 40503 | `GapIdentified` | discovery-service | `gap_kind: low-confidence`, `scope: [claim/0000002871]`, `owner_model: knowledge model`, `salience ≈ 0.319`, `detected_by: rule low-confidence-goal-ref`, `explanation` | 40502 |
+| 40503 | `GapIdentified` | discovery-service | `gap_kind: low-confidence`, `scope: [claim/0000002871]`, `owner_model: knowledge model`, `salience ≈ 0.425`, `detected_by: rule low-confidence-goal-ref`, `explanation` | 40502 |
 | 40504 | `AgendaItemScheduled` | agenda-service | `item_type: gap-consideration`, `priority`, `due_at: 01:00` | 40503 |
 | 40520 | `UtteranceReceived` | interaction-service | Chen's question | none |
 | 40523 | `QuestionRaised` | discovery-service | `form: which`, `target_proposition: C`, `asked_by: Chen`, `gap: 40503` | 40522 |

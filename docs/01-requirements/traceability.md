@@ -592,7 +592,7 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | EPI | 22 | 5 | 0 | 27 | 29 | P0 1, P1 14, P2 8, P3 2, P4 1, P5 1 |
 | TRU | 20 | 5 | 1 | 26 | 26 | P2 21, P3 1, P5 1, P6 2, P7 1 |
 | GOL | 13 | 6 | 0 | 19 | 14 | P1 1, P3 17, P5 1 |
-| DIS | 15 | 4 | 1 | 20 | 16 | P3 18, P5 1, P6 1 |
+| DIS | 15 | 4 | 1 | 20 | 18 | P3 18, P5 1, P6 1 |
 | REF | 9 | 7 | 1 | 17 | 9 | P2 2, P3 7, P5 8 |
 | IDN | 13 | 6 | 0 | 19 | 13 | P1 1, P4 2, P5 16 |
 | COM | 12 | 4 | 0 | 16 | 13 | P6 16 |
@@ -605,11 +605,11 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | PRV | 16 | 2 | 1 | 19 | 16 | P1 4, P4 1, P5 14 |
 | SAF | 19 | 0 | 0 | 19 | 19 | P2 5, P3 2, P4 2, P5 10 |
 | PER | 19 | 5 | 0 | 24 | 19 | P0 2, P1 7, P2 3, P3 1, P4 2, P5 8, P6 1 |
-| **All** | 255 | 60 | 6 | 321 | 278 | |
+| **All** | 255 | 60 | 6 | 321 | 280 | |
 
 ## T.5 Coverage findings
 
-**Every item is covered.** Each of the 21 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 255 Must requirements has at least one acceptance scenario (278 scenarios in all).
+**Every item is covered.** Each of the 21 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 255 Must requirements has at least one acceptance scenario (280 scenarios in all).
 
 **Thin coverage.** Some items are covered by only one requirement, which is adequate where the item is narrow and worth watching where it is broad:
 
@@ -622,4 +622,4 @@ The tables below list, for each item, the requirements that cite it (area and nu
 
 **Exit-gate criteria that depend on artefacts outside the system.** P5-AC5 (pilot readiness) depends on a completed DPIA and P6-AC1 on a synthetic dataset with planted structure. The requirements specify what the system must produce for them (DLA-PRV-014, DLA-COM-006); the DPIA template and the dataset are test assets to be built in P5 and P6.
 
-**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 278 scenarios and 1,687 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.
+**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 280 scenarios and 1,701 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.

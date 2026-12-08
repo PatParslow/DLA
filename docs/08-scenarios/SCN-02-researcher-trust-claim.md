@@ -47,7 +47,7 @@ The perception-gateway extracts a Question (form `whether`), a Claim reported in
 
 The reflection-service checks C1 against the DLA's own Claims. The designers' rationale for `λ` ("longer chains carry more chance of drift and misreporting than the opinions alone capture") is a Claim of the trust policy; C1's structured form is the negation of its structured form, so a `direct` Contradiction is detected. Its severity is `min(P(C1), P(rationale)) × centrality`: `P(C1) = 1/2` with no evidence, the rationale's projected probability is higher, and centrality is 1 because every propagated trust value depends on the parameter, so severity is 1/2. The discovery-service raises a `low-confidence` Gap on C1 (and links the contradiction Gap to it).
 
-The Gap's salience uses Rowan's goal: importance is the goal's effective priority, 4/5; urgency is 3/4 because the horizon is within eight weeks; and `uncertainty_reducible` is estimated from the candidate plan's expected evidence: the planner's expected weights, discounted by current method trust, predict a final uncertainty near 0.362 from the present 1, so reducibility is `1 − 0.362 = 319/500`. Salience is `4/5 × 319/500 × 3/4 ≈ 0.383`, high enough for consideration that night.
+The Gap's salience uses Rowan's goal: importance is the goal's effective priority, 4/5, which already reflects its horizon; urgency is 1 because C1 is operational knowledge (Ontology chapter 5, section 5.3.2); and `uncertainty_reducible` is estimated from the candidate plan's expected evidence: the planner's expected weights, discounted by current method trust, predict a final uncertainty near 0.362 from the present 1, so reducibility is `1 − 0.362 = 319/500`. Salience is `4/5 × 319/500 × 1 ≈ 0.510`, high enough for consideration that night.
 
 **Table 2.1: Question, Claim and Gap.**
 
@@ -65,7 +65,7 @@ The Gap's salience uses Rowan's goal: importance is the goal's effective priorit
 | 35612 | `ClaimClassified` | model-service | `from: ephemeral`, `migration: promotion`, reason: referenced by adopted goal | 35611 |
 | 35613 | `QuestionRaised` | discovery-service | `question: @self`, `motivated_by: [goal]` | 35608 |
 | 35614 | `ContradictionDetected` | reflection-service | `members: [C1, policy rationale Claim]`, `conflict_type: direct`, `severity: 1/2` | 35610 |
-| 35615 | `GapIdentified` | discovery-service | `gap_kind: low-confidence`, `scope: [C1]`, `salience: ≈0.383`, `explanation` | 35612 |
+| 35615 | `GapIdentified` | discovery-service | `gap_kind: low-confidence`, `scope: [C1]`, `salience: ≈0.510`, `explanation` | 35612 |
 | 35616 | `AgendaItemScheduled` | agenda-service | `item_type: gap-consideration`, `due_at: 02:00` | 35615 |
 | 35618 | `ResponseDelivered` | interaction-service | acknowledges; states that the DLA has no evidence either way yet and that the question concerns one of its own parameters | 35613 |
 
