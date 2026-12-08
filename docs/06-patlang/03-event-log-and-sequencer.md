@@ -1279,7 +1279,38 @@ n=4000 sequenced in 77488 ms (19372 us/event); verified 4000 records (ok) in 109
 
 The machine was also running other work, and the variation between runs is larger than the cost of syncing. Verification makes no syncs, yet its cost per record ranged from 10.5 to 27.3 ms. Both versions stay linear, between 17 and 26 ms per event. The microbenchmark in chapter 9 (GAP-25) gives the cost more precisely, about 1.1 ms per sync and so about 3.3 ms per single-event commit. Syncing therefore does not change the conclusion below: the interpreted sequencer sustains roughly 45 to 60 events a second.
 
-The absolute figures are interpreter figures and are dominated by the per-byte work of canonical serialisation, parsing and SHA-256 written in PatLang. At 16 ms per event the interpreted sequencer sustains about 60 events a second, against the reference average of under one a second and bursts of a few hundred (ADD chapter 6, section 6.4.1). The compiled event-service is expected to be several times faster, and the throughput claims of ADD chapter 6, section 6.4.1 must be confirmed by this benchmark on the compiled build at the four sizes before they are relied on. Verifying a year's log (1.5 million records) at 11 ms per record would take about four and a half hours interpreted; the nightly verification therefore checks only segments closed since the last verified checkpoint, using the sidecar hashes for the rest (Volume 5, section 1.8.2), and a full verification is a weekly job.
+The absolute figures are interpreter figures and are dominated by the per-byte work of canonical serialisation, parsing and SHA-256 written in PatLang. At 16 ms per event the interpreted sequencer sustains about 60 events a second, against the reference average of under one a second and bursts of a few hundred (ADD chapter 6, section 6.4.1). The same benchmark compiled with `v2.exe` (`v2.exe seq_bench.patlang seq_bench.exe`), run twice with the `file_sync` calls of section 3.5 and twice with a copy of `seq.patlang` that has none, on the reference workstation's SSD:
+
+```
+sync run 1
+n=500 sequenced in 3774 ms (7548 us/event); verified 500 records (ok) in 471 ms (942 us/record)
+n=1000 sequenced in 7871 ms (7871 us/event); verified 1000 records (ok) in 1143 ms (1143 us/record)
+n=2000 sequenced in 15974 ms (7987 us/event); verified 2000 records (ok) in 2152 ms (1076 us/record)
+n=4000 sequenced in 31563 ms (7890 us/event); verified 4000 records (ok) in 4685 ms (1171 us/record)
+nosync run 1
+n=500 sequenced in 2251 ms (4502 us/event); verified 500 records (ok) in 522 ms (1044 us/record)
+n=1000 sequenced in 4983 ms (4983 us/event); verified 1000 records (ok) in 1376 ms (1376 us/record)
+n=2000 sequenced in 8505 ms (4252 us/event); verified 2000 records (ok) in 1984 ms (992 us/record)
+n=4000 sequenced in 18137 ms (4534 us/event); verified 4000 records (ok) in 4008 ms (1002 us/record)
+sync run 2
+n=500 sequenced in 4191 ms (8382 us/event); verified 500 records (ok) in 481 ms (962 us/record)
+n=1000 sequenced in 8061 ms (8061 us/event); verified 1000 records (ok) in 1056 ms (1056 us/record)
+n=2000 sequenced in 15384 ms (7692 us/event); verified 2000 records (ok) in 1929 ms (964 us/record)
+n=4000 sequenced in 31249 ms (7812 us/event); verified 4000 records (ok) in 3939 ms (984 us/record)
+nosync run 2
+n=500 sequenced in 1645 ms (3290 us/event); verified 500 records (ok) in 521 ms (1042 us/record)
+n=1000 sequenced in 4347 ms (4347 us/event); verified 1000 records (ok) in 981 ms (981 us/record)
+n=2000 sequenced in 8075 ms (4037 us/event); verified 2000 records (ok) in 1962 ms (981 us/record)
+n=4000 sequenced in 16114 ms (4028 us/event); verified 4000 records (ok) in 3990 ms (997 us/record)
+```
+
+Compiled, both phases stay linear across the four sizes:
+- **Sequencing** costs about 7.7 to 8.4 ms per event with syncs, about 125 events a second, and 3.3 to 5.0 ms without. The three syncs per commit now make up close to half the cost per event, as ADR-020 anticipated for compiled builds.
+- **Verification** costs about 1 ms per record, ten times faster than interpreted.
+
+The demonstration commits one event per turn. The event-service's commit batching (up to 100 events or 20 ms, ADD chapter 6, section 6.4.1) shares one set of syncs across a batch, which brings throughput under load towards the unsynced figure of roughly 200 to 300 events a second. That covers the reference bursts of a few hundred a second with batching, though not without it.
+
+Verifying a year's log (1.5 million records) at 11 ms per record would take about four and a half hours interpreted, and about 25 minutes compiled; the nightly verification therefore checks only segments closed since the last verified checkpoint, using the sidecar hashes for the rest (Volume 5, section 1.8.2), and a full verification is a weekly job.
 
 ## 3.10 Snapshots
 

@@ -102,7 +102,7 @@ Likelihood and impact are rated low, medium or high, over the life of the system
 
 **Likelihood.** Medium. **Impact.** Medium to high.
 
-**Warning signs.** Workarounds accumulating in services. Benchmarks showing non-linear behaviour traceable to runtime primitives (for example, character-level string indexing over large text). Toolchain upgrades breaking builds.
+**Warning signs.** Workarounds accumulating in services. Benchmarks showing non-linear behaviour traceable to runtime primitives (for example, character-level string indexing over large text). Toolchain upgrades breaking builds. Throughput below target: the compiled reference sequencer reaches about 200 to 300 events per second at best, short of DLA-PER-016's 1,000, with most of its cost in canonical serialisation and SHA-256 written in PatLang (Volume 6, chapter 3, section 3.9). This sign is present now.
 
 **Mitigations.** The DLA's architecture depends on a small set of capabilities: files, queues, signals, JSON, exact rationals, rules and the planner, TLS client, Ed25519. These are listed in Volume 6 with their tests. Byte lists rather than strings for scanning large text. Pinned toolchain versions per release. Gaps reported upstream with reproductions.
 

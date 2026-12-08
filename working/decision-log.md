@@ -125,3 +125,12 @@ Judgement calls made without a question:
   - ADR-007: rounded investigation figure;
   - ADR-008: per-context detection and OQ-14.
 - **Rejected alternatives.** Editing the Context in place, which loses the record of what was believed when the decision was taken. Superseding ADRs, which is disproportionate for factual drift that leaves the decision standing.
+
+## #16 Benchmark the sequencer on the compiled build (2026-12-08)
+
+- **Done.** `seq_bench.patlang` was compiled with `v2.exe` and run twice with syncs and twice without, at 500, 1,000, 2,000 and 4,000 events, on the reference SSD. Results are in Volume 6 §3.9 and ADD §6.4.1:
+  - sequencing is linear, about 7.7–8.4 ms per event with syncs (about 125 events/s) and 3.3–5.0 ms without;
+  - verification is about 1 ms per record, ten times faster than interpreted;
+  - syncs are close to half the compiled per-event cost, which bears out ADR-020's batching rationale.
+- **Finding.** Even with batching, the ceiling is about 200–300 events/s, below DLA-PER-016's target of 1,000. This is recorded in the requirement's rationale and as a present warning sign of risk R9, and is tracked as a new issue. The target was left unchanged: it is a SHOULD, and the cost is concentrated in serialisation and hashing that can be optimised.
+- **Not covered.** Storage classes other than the reference SSD; ADR-020's check 5 makes that a per-deployment task.
