@@ -1438,7 +1438,14 @@ n=2000 sequenced in 6856 ms (3428 us/event); verified 2000 records (ok) in 1844 
 n=4000 sequenced in 15383 ms (3845 us/event); verified 4000 records (ok) in 3972 ms (993 us/record)
 ```
 
-Batched, the sequencer stays linear at about 3.3 to 4.2 ms per event, about 280 events a second. That is 2.2 times the one-at-a-time rate and the same as the unsynced run, so batching removes the cost of syncs and writes entirely. The per-stage profile above accounts for about 1.8 ms of the remainder: parse, two serialisations, hashing, and queue consume and acknowledgement. The other 1.6 ms is validation itself: field lookups, the registry and key-index solves, and the canonical comparison. Validation, the queue's consume path, hashing and the duplicate serialisation are the next costs to reduce (DLA-PER-016).
+Batched, the sequencer stays linear at about 3.3 to 4.2 ms per event, about 280 events a second. That is 2.2 times the one-at-a-time rate and the same as the unsynced run, so batching removes the cost of syncs and writes entirely. A further compiled profile measured the remaining stages, each per event:
+- `validate` as a whole: about 0.6 ms, mostly the parse and the canonical comparison; its field lookups, registry solve and key-index solve take about 0.1 ms between them;
+- consume and acknowledge: about 0.6 ms, whether the sequencer polls one outbox or four;
+- SHA-256: about 0.4 ms;
+- the commit's serialisation: about 0.2 ms;
+- fan-out and the key index: about 0.1 ms.
+
+These account for about 1.9 ms. The other 1.6 ms is not yet attributed, and is most likely record assembly: `cj_with` copies, byte and string conversions, and segment naming. It is the next thing to profile, followed by the queue's consume path, hashing and the duplicate serialisation (DLA-PER-016).
 
 Verifying a year's log (1.5 million records) at 11 ms per record would take about four and a half hours interpreted, and about 25 minutes compiled; the nightly verification therefore checks only segments closed since the last verified checkpoint, using the sidecar hashes for the rest (Volume 5, section 1.8.2), and a full verification is a weekly job.
 

@@ -260,7 +260,7 @@ Feature: DLA-PER Performance, capacity, scaling and quality attributes
 
 **Statement.** The compiled sequencer SHOULD sustain at least 1,000 events per second on SSD storage, batching commits (up to 100 events or 20 ms) where needed.
 
-**Rationale.** Bursts during conversations, reviews and bulk ingestion reach a few hundred per second (ADD chapter 6, section 6.4.1). The reference sequencer, measured compiled (Volume 6, chapter 3, section 3.9), reaches about 125 events per second committing one event at a time with `file_sync`, and about 280 with batches of 100, which remove the sync cost entirely. It does not yet meet this target. The remaining cost per event is validation, queue consume and acknowledgement, SHA-256, and canonical serialisation done twice, all written in PatLang (Volume 6, chapter 3, section 3.9).
+**Rationale.** Bursts during conversations, reviews and bulk ingestion reach a few hundred per second (ADD chapter 6, section 6.4.1). The reference sequencer, measured compiled (Volume 6, chapter 3, section 3.9), reaches about 125 events per second committing one event at a time with `file_sync`, and about 280 with batches of 100, which remove the sync cost entirely. It does not yet meet this target. Of the remaining cost per event, about 1.9 ms is accounted for by validation, queue consume and acknowledgement, SHA-256 and serialisation, all written in PatLang, and about 1.6 ms is not yet attributed (Volume 6, chapter 3, section 3.9).
 
 **Priority:** Should. **Phase:** P1. **Verification:** Test. **Gate:** —.
 **Sources:** ADD 6.4.1; Volume 6, 3.9; ADR-020. **Interfaces:** — . **Scenarios:** —.
