@@ -89,3 +89,9 @@ Judgement calls made without a question:
 
 - **Decision.** Keep the example at seq 20741 (week 4), but remove its `originating_community` link to the study group. Its labellers include the lecturer and span the module forum, so it is a course topic entering the DLA's concept graph, not the study group's repertoire. `originating_community` is now defined as the community the label emerged and converged within. Volume 7 chapter 6 states that a forum-wide topic counts towards a community's repertoire only if the community's own use converges beyond the base rate.
 - **Why not move the example to week 7.** The seq number would have to change, together with its references, and the example is more useful as it stands: it shows the difference between vocabulary entering the concept graph and a community's repertoire. "Print the boundary" (SCN-03, week 7) remains the repertoire case.
+
+## #9 Eleven ADRs list only three options (2026-12-08)
+
+- **Decision.** Three options (the chosen one plus two serious alternatives) meet the standard. That is the template's reading, and adding token options would break the "options must be real" rule. The ADR README now states the minimum: at least two serious alternatives besides the chosen option, more where they exist, and no token options.
+- **Review.** The options of the eleven ADRs (006, 007, 008, 010, 011, 015, 016, 017, 018, 019, 020; ADR-021 has four) were checked. Each spans its decision's range with real alternatives. One serious alternative was found missing: ADR-008 does not consider a hybrid in which declared groups seed or label inferred communities. Accepted ADRs are not edited, so this is recorded as OQ-14 in ADD chapter 14, to be settled by a superseding ADR if pursued.
+- **Rule added for later finds.** A serious alternative recognised after acceptance goes into an open question or a superseding ADR, never an edit.

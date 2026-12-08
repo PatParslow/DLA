@@ -38,7 +38,7 @@ A new decision is needed when a change would alter an element kind, an event's m
 The procedure is:
 
 1. **Take the next number.** Numbers are never reused. A withdrawn proposal keeps its number with status `Deprecated`.
-2. **Write the record with status `Proposed`,** using the template below. Options must be real: if no serious alternative to the proposal exists, the matter probably does not need an ADR.
+2. **Write the record with status `Proposed`,** using the template below. Options must be real: if no serious alternative to the proposal exists, the matter probably does not need an ADR. Consider at least two serious alternatives besides the chosen option, as the template's options A to C show, and more where more exist. Do not add a token option to reach a count. When a serious alternative is recognised only after acceptance, record it as an open question (ADD chapter 14) or a superseding ADR, not by editing the accepted record.
 3. **Check it against the core.** The decision must agree with the conventions, the glossary, the Ontology and the ADD, or say explicitly which part of them it changes. New event types, fields or element kinds are listed in the record and integrated into Volume 5 and the Ontology when the record is accepted.
 4. **Review by the DLA architecture group.** The group checks the options, the stated costs and the compliance checks, and in particular whether the proposal reintroduces any anti-pattern.
 5. **Accept or reject.** On acceptance, status becomes `Accepted` with the date. If it replaces an earlier decision, the earlier record's status becomes `Superseded by ADR-NNN`; its text is otherwise left unchanged.

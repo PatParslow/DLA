@@ -21,7 +21,7 @@ It is written for three kinds of reader: implementers (human or coding agents), 
 | [11. Security, privacy, safety and audit](11-security-privacy-safety-audit.md) | Threat model, access control, privacy and erasure, safety mechanisms, claims discipline, audit. |
 | [12. Deployment architecture](12-deployment.md) | Processes, storage, ports, supervision, deployment profiles, sizing, backup, upgrades. |
 | [13. Implementation roadmap](13-roadmap.md) | Phases P0–P7 with deliverables and exit-gate acceptance criteria. |
-| [14. Risks, gaps and open questions](14-risks-gaps-open-questions.md) | Risks R1–R11, PatLang capability gaps, open questions OQ-01–OQ-13. |
+| [14. Risks, gaps and open questions](14-risks-gaps-open-questions.md) | Risks R1–R11, PatLang capability gaps, open questions OQ-01–OQ-14. |
 
 ## Reading paths
 
