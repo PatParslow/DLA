@@ -296,7 +296,7 @@ The envelope is `public` although Sam is named, because Sam's assertion about th
 | `scope_note` | string | O | At most 1,024 characters. |
 | `broader` | {ElementRef<concept>} | O | Proposed broader Concepts. |
 | `label_basis` | LabelBasis | O | For Concepts from label usage: `{"occurrences": [LabelAssignment], "distinct_labellers": integer, "distinct_elements": integer, "gated_count": Rational}`. |
-| `originating_community` | ElementRef<community> | O | The community the label emerged from. |
+| `originating_community` | ElementRef<community> | O | The community the label emerged and converged within, when it is part of that community's repertoire (Volume 7, chapter 6). Absent for labels used across a channel by people of several groups. |
 | `definition_claims` | {ElementRef<claim>} | O | Existing definition Claims. |
 
 **Preconditions.** For label-based proposals, the thresholds of Ontology chapter 2, section 2.1.4.2 hold with each usage counted at its gating weight `g`.
@@ -305,7 +305,7 @@ The envelope is `public` although Sam is named, because Sam's assertion about th
 
 **Causation.** The community window or review that found the pattern.
 
-Example (committed as seq 20741): the community-service proposes "sealed interfaces" from label usage in the module forum.
+Example (committed as seq 20741): the community-service proposes "sealed interfaces" from label usage across the module forum, by students and the lecturer. It is a course topic entering the DLA's concept graph, not any community's repertoire, so it names no `originating_community`.
 
 ```json
 {
@@ -323,13 +323,12 @@ Example (committed as seq 20741): the community-service proposes "sealed interfa
       {"element": "dla.pat-01/resource/0000020633", "label": "sealed-interface", "labeller": "dla.pat-01/person/0000000214"},
       {"element": "dla.pat-01/resource/0000020633", "label": "sealed interfaces", "labeller": "dla.pat-01/person/0000000203"}
     ]},
-    "originating_community": "dla.pat-01/community/0000019904",
     "preferred_label": "sealed interfaces"
   },
   "producer": {"instance": "cs-1", "service": "community-service"},
   "producer_event_key": "community-service/cs-1.e1/000000002230",
-  "provenance": {"origin": "derived", "source_events": ["dla.pat-01/event/0000020739"], "sources": ["dla.pat-01/community/0000019904"]},
-  "subjects": ["dla.pat-01/community/0000019904", "dla.pat-01/concept/0000000917", "dla.pat-01/person/0000000203", "dla.pat-01/person/0000000214", "dla.pat-01/person/0000000221"],
+  "provenance": {"origin": "derived", "source_events": ["dla.pat-01/event/0000020739"]},
+  "subjects": ["dla.pat-01/concept/0000000917", "dla.pat-01/person/0000000203", "dla.pat-01/person/0000000214", "dla.pat-01/person/0000000221"],
   "type": "ConceptProposed",
   "type_version": "1.0"
 }

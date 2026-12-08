@@ -84,3 +84,8 @@ Judgement calls made without a question:
   - The crew is detected in the interfaces lab's channel (new consent seq 12234), without a predecessor. The Vol 5 `CommunityProposed` and `CommunityDetected` examples were updated (predecessor and the 19904 subject removed). The `predecessor` field now reads "for a split within the same observation context".
   - SCN-03's later crew "merge" became a `quiet` dissolution when the lab ends. As a result SCN-03 no longer exercises DLA-COM-005 (merges and splits), which keeps its own planted-split scenario and Vol 7 §5.7's worked split.
 - **Rejected alternatives.** An overlapping-community algorithm, which is harder to make deterministic for replay (OQ-04). Weighting windows by day, which the earlier text implied, and which weekly windows cannot express.
+
+## #8 "sealed interfaces" appeared before the group had a repertoire (2026-12-08)
+
+- **Decision.** Keep the example at seq 20741 (week 4), but remove its `originating_community` link to the study group. Its labellers include the lecturer and span the module forum, so it is a course topic entering the DLA's concept graph, not the study group's repertoire. `originating_community` is now defined as the community the label emerged and converged within. Volume 7 chapter 6 states that a forum-wide topic counts towards a community's repertoire only if the community's own use converges beyond the base rate.
+- **Why not move the example to week 7.** The seq number would have to change, together with its references, and the example is more useful as it stands: it shows the difference between vocabulary entering the concept graph and a community's repertoire. "Print the boundary" (SCN-03, week 7) remains the repertoire case.
