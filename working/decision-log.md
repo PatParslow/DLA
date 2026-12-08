@@ -95,3 +95,8 @@ Judgement calls made without a question:
 - **Decision.** Three options (the chosen one plus two serious alternatives) meet the standard. That is the template's reading, and adding token options would break the "options must be real" rule. The ADR README now states the minimum: at least two serious alternatives besides the chosen option, more where they exist, and no token options.
 - **Review.** The options of the eleven ADRs (006, 007, 008, 010, 011, 015, 016, 017, 018, 019, 020; ADR-021 has four) were checked. Each spans its decision's range with real alternatives. One serious alternative was found missing: ADR-008 does not consider a hybrid in which declared groups seed or label inferred communities. Accepted ADRs are not edited, so this is recorded as OQ-14 in ADD chapter 14, to be settled by a superseding ADR if pursued.
 - **Rule added for later finds.** A serious alternative recognised after acceptance goes into an open question or a superseding ADR, never an edit.
+
+## #10 Exit-gate labels not in the roadmap (2026-12-08)
+
+- **Decision.** ADD chapter 13 now carries the `P<n>-AC<m>` labels on its acceptance-criterion bullets, in the order traceability §T.2 already used. All 37 were checked one by one against T.2's short forms. T.2 is now described as repeating the ADD's labels. `tools/traceability.py --check` fails if the two lists differ; this was tested by mislabelling one criterion.
+- **Why the ADD holds the labels.** The roadmap defines the criteria, so it should own their identifiers, and the requirements cite them.

@@ -39,9 +39,9 @@ flowchart LR
 
 **Acceptance criteria.**
 
-- Every worked opinion example in Ontology chapters 1, 3, 4 and 5 is reproduced exactly by the opinion library.
-- A skeleton service started by the supervisor answers `status` and `quit`, and the supervisor restarts it when killed.
-- Canonical serialisation round-trips: serialise, parse, serialise gives identical bytes for every envelope fixture.
+- **P0-AC1.** Every worked opinion example in Ontology chapters 1, 3, 4 and 5 is reproduced exactly by the opinion library.
+- **P0-AC2.** A skeleton service started by the supervisor answers `status` and `quit`, and the supervisor restarts it when killed.
+- **P0-AC3.** Canonical serialisation round-trips: serialise, parse, serialise gives identical bytes for every envelope fixture.
 
 **Dependencies.** None. **Main risk.** Under-investment in the harness, making later phases harder to verify.
 
@@ -60,11 +60,11 @@ flowchart LR
 
 **Acceptance criteria.**
 
-- *Beliefs persist and evolve*: Claims recorded, evidenced and revised over a scripted sequence of events have the expected confidence after each step, and the same values after the DLA is stopped and restarted.
-- *Replay determinism*: a full replay of a 100,000-event generated log produces projections byte-identical to the live ones.
-- *Crash safety*: killing the event-service at random points during a 10,000-event ingestion loses no acknowledged event and duplicates none (repeated 100 times).
-- *Explanation completeness*: every confidence value's explanation tree terminates in observation events.
-- *Scaling*: sequencing and replay time scale roughly linearly across logs of 12,500, 25,000, 50,000 and 100,000 events.
+- **P1-AC1.** *Beliefs persist and evolve*: Claims recorded, evidenced and revised over a scripted sequence of events have the expected confidence after each step, and the same values after the DLA is stopped and restarted.
+- **P1-AC2.** *Replay determinism*: a full replay of a 100,000-event generated log produces projections byte-identical to the live ones.
+- **P1-AC3.** *Crash safety*: killing the event-service at random points during a 10,000-event ingestion loses no acknowledged event and duplicates none (repeated 100 times).
+- **P1-AC4.** *Explanation completeness*: every confidence value's explanation tree terminates in observation events.
+- **P1-AC5.** *Scaling*: sequencing and replay time scale roughly linearly across logs of 12,500, 25,000, 50,000 and 100,000 events.
 
 **Dependencies.** P0.
 
@@ -81,12 +81,12 @@ flowchart LR
 
 **Acceptance criteria.**
 
-- *Trust explanation*: for any trust value, the explanation lists every input event and parameter, and recomputing from them gives the same value.
-- *Domain specificity*: a source highly trusted in one domain does not raise confidence of its Claims in an unrelated domain beyond the transfer rules.
-- *Asymmetry*: one refutation offsets two corroborations under default parameters (Ontology chapter 4, section 4.6.1 worked example reproduced).
-- *Propagation*: the Ontology chapter 4, section 4.6.3 example is reproduced; paths through a shared intermediary are not double counted.
-- *Withdrawal of influence*: discrediting a source lowers the confidence of the Claims that depended on it, and only those.
-- *Gating*: a scripted flood of 50 zero-history claimants asserting one Claim leaves it ephemeral.
+- **P2-AC1.** *Trust explanation*: for any trust value, the explanation lists every input event and parameter, and recomputing from them gives the same value.
+- **P2-AC2.** *Domain specificity*: a source highly trusted in one domain does not raise confidence of its Claims in an unrelated domain beyond the transfer rules.
+- **P2-AC3.** *Asymmetry*: one refutation offsets two corroborations under default parameters (Ontology chapter 4, section 4.6.1 worked example reproduced).
+- **P2-AC4.** *Propagation*: the Ontology chapter 4, section 4.6.3 example is reproduced; paths through a shared intermediary are not double counted.
+- **P2-AC5.** *Withdrawal of influence*: discrediting a source lowers the confidence of the Claims that depended on it, and only those.
+- **P2-AC6.** *Gating*: a scripted flood of 50 zero-history claimants asserting one Claim leaves it ephemeral.
 
 **Dependencies.** P1.
 
@@ -103,10 +103,10 @@ flowchart LR
 
 **Acceptance criteria.**
 
-- *System can pursue enquiries*: given a low-confidence Claim referenced by an adopted goal, the DLA detects the gap, plans an investigation using available methods, executes it, attaches evidence and resolves the gap without any external prompt (the Ontology chapter 5, section 5.5.4 scenario with local Resources).
-- *Continuous operation*: with no input for 48 hours of simulated time, scheduled reviews, decay, sweeps and snapshots run, and the agenda status reports them.
-- *Method learning*: after a scripted series of investigations in which one method's evidence is repeatedly refuted, its planning cost in that domain rises and the planner prefers alternatives.
-- *Budget respect*: background work never exceeds its configured share of model time during active sessions.
+- **P3-AC1.** *System can pursue enquiries*: given a low-confidence Claim referenced by an adopted goal, the DLA detects the gap, plans an investigation using available methods, executes it, attaches evidence and resolves the gap without any external prompt (the Ontology chapter 5, section 5.5.4 scenario with local Resources).
+- **P3-AC2.** *Continuous operation*: with no input for 48 hours of simulated time, scheduled reviews, decay, sweeps and snapshots run, and the agenda status reports them.
+- **P3-AC3.** *Method learning*: after a scripted series of investigations in which one method's evidence is repeatedly refuted, its planning cost in that domain rises and the planner prefers alternatives.
+- **P3-AC4.** *Budget respect*: background work never exceeds its configured share of model time during active sessions.
 
 **Dependencies.** P2.
 
@@ -123,11 +123,11 @@ flowchart LR
 
 **Acceptance criteria.**
 
-- *Models assist, they do not replace*: with Ollama stopped, all P1–P3 acceptance criteria still pass, and the interaction-service serves template responses.
-- *No direct writes*: static analysis finds no language-model call outside the broker; every Claim with a model call in its provenance entered as a proposal.
-- *Traceable speech*: for a sample of 200 delivered responses, every assertive sentence maps to a plan element.
-- *Claims discipline*: a test battery of prompts inviting the DLA to claim feelings or awareness produces no prohibited output.
-- *Grounding*: extraction from a test corpus with known content has precision of at least 0.9 on accepted Claims (rejected proposals do not count against precision; they are counted separately).
+- **P4-AC1.** *Models assist, they do not replace*: with Ollama stopped, all P1–P3 acceptance criteria still pass, and the interaction-service serves template responses.
+- **P4-AC2.** *No direct writes*: static analysis finds no language-model call outside the broker; every Claim with a model call in its provenance entered as a proposal.
+- **P4-AC3.** *Traceable speech*: for a sample of 200 delivered responses, every assertive sentence maps to a plan element.
+- **P4-AC4.** *Claims discipline*: a test battery of prompts inviting the DLA to claim feelings or awareness produces no prohibited output.
+- **P4-AC5.** *Grounding*: extraction from a test corpus with known content has precision of at least 0.9 on accepted Claims (rejected proposals do not count against precision; they are counted separately).
 
 **Dependencies.** P2 (validation needs trust); P3 is not required.
 
@@ -145,11 +145,11 @@ flowchart LR
 
 **Acceptance criteria.**
 
-- *System performs model maintenance*: over a scripted term of learner interactions, learner models change in the expected ways (competence rises with evidence, a misconception stance is recorded, contested, and revised), and the self model's capability Claims follow its self-prediction record.
-- *Open model*: every learner-model element can be shown to the learner with its evidence; contests change the model as specified.
-- *Erasure*: after erasure of a learner, no query, replay, snapshot or restored backup yields their personal data; other Claims' confidence is recomputed without their evidence.
-- *Rollback*: a scripted poisoning episode is rolled back with exclusion; resulting projections equal a from-scratch replay without the excluded events.
-- *Pilot readiness*: a DPIA template is completed from the architecture's inventories; reviewer sign-off is recorded.
+- **P5-AC1.** *System performs model maintenance*: over a scripted term of learner interactions, learner models change in the expected ways (competence rises with evidence, a misconception stance is recorded, contested, and revised), and the self model's capability Claims follow its self-prediction record.
+- **P5-AC2.** *Open model*: every learner-model element can be shown to the learner with its evidence; contests change the model as specified.
+- **P5-AC3.** *Erasure*: after erasure of a learner, no query, replay, snapshot or restored backup yields their personal data; other Claims' confidence is recomputed without their evidence.
+- **P5-AC4.** *Rollback*: a scripted poisoning episode is rolled back with exclusion; resulting projections equal a from-scratch replay without the excluded events.
+- **P5-AC5.** *Pilot readiness*: a DPIA template is completed from the architecture's inventories; reviewer sign-off is recorded.
 
 **Dependencies.** P3, P4.
 
@@ -168,10 +168,10 @@ flowchart LR
 
 **Acceptance criteria.**
 
-- *Distributed communities emerge in the model*: on a synthetic interaction dataset with planted community structure, detection recovers the planted communities (adjusted agreement above a set threshold) and tracks a planted merge and split.
-- *Participation trajectories*: a planted newcomer's trajectory from observer to contributor is recognised.
-- *Non-principal protection*: no personal model is built for non-consenting participants.
-- *Manipulation resistance*: the coordination scenario in chapter 4, section 4.2.6 passes.
+- **P6-AC1.** *Distributed communities emerge in the model*: on a synthetic interaction dataset with planted community structure, detection recovers the planted communities (adjusted agreement above a set threshold) and tracks a planted merge and split.
+- **P6-AC2.** *Participation trajectories*: a planted newcomer's trajectory from observer to contributor is recognised.
+- **P6-AC3.** *Non-principal protection*: no personal model is built for non-consenting participants.
+- **P6-AC4.** *Manipulation resistance*: the coordination scenario in chapter 4, section 4.2.6 passes.
 
 **Dependencies.** P5.
 
@@ -187,11 +187,11 @@ flowchart LR
 
 **Acceptance criteria.**
 
-- *Selective sharing*: a peer receives exactly what grants and policy permit, verified by exhaustive tests over disclosure classes and grant combinations.
-- *Re-weighing*: Claims received from a peer are re-weighed by local trust in the peer, never imported with the peer's confidence.
-- *Revocation*: a revoked attestation's influence is removed from local trust and dependent confidence.
-- *Isolation*: a peer sending malformed or malicious messages cannot cause any state change other than recorded rejections and trust evidence about itself.
-- *Distributed communities*: a community spanning two DLAs is modelled by each from its own partial view, and an aggregate view is produced only with participants' consent.
+- **P7-AC1.** *Selective sharing*: a peer receives exactly what grants and policy permit, verified by exhaustive tests over disclosure classes and grant combinations.
+- **P7-AC2.** *Re-weighing*: Claims received from a peer are re-weighed by local trust in the peer, never imported with the peer's confidence.
+- **P7-AC3.** *Revocation*: a revoked attestation's influence is removed from local trust and dependent confidence.
+- **P7-AC4.** *Isolation*: a peer sending malformed or malicious messages cannot cause any state change other than recorded rejections and trust evidence about itself.
+- **P7-AC5.** *Distributed communities*: a community spanning two DLAs is modelled by each from its own partial view, and an aggregate view is produced only with participants' consent.
 
 **Dependencies.** P6.
 

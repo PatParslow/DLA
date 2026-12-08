@@ -19,7 +19,7 @@ Volume 6 (PatLang realisation, including the gap register GAP-01 to GAP-25) and 
 
 ## T.2 Exit-gate criteria
 
-ADD chapter 13 gives each phase's acceptance criteria as prose. This volume labels them `P<n>-AC<m>` in the order the ADD lists them, so that requirements and scenarios can name them.
+ADD chapter 13 labels each phase's acceptance criteria `P<n>-AC<m>`, in the order it lists them. The table repeats the labels with a short form of each criterion, so that requirements and scenarios can name them. `tools/traceability.py --check` confirms that the two lists agree.
 
 | Label | Criterion (ADD chapter 13) |
 |---|---|

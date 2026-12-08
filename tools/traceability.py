@@ -84,6 +84,12 @@ def gate_labels(matrix_text):
     return re.findall(r"^\| (P\d-AC\d+) \|", t2, re.M)
 
 
+def roadmap_labels():
+    """Exit-gate labels as ADD chapter 13 writes them on its acceptance criteria."""
+    text = read(os.path.join(ROOT, "docs", "02-architecture", "13-roadmap.md"))
+    return re.findall(r"^- \*\*(P\d-AC\d+)\.\*\*", text, re.M)
+
+
 def adr_numbers():
     nums = sorted(int(m) for m in re.findall(r"ADR-(\d{3})-", " ".join(os.listdir(ADR_DIR))))
     missing = [n for n in nums if n not in ADR_LABELS]
@@ -178,6 +184,9 @@ def main():
         else:
             print("traceability.md already up to date")
     elif mode == "--check":
+        if roadmap_labels() != gate_labels(text):
+            sys.exit("exit-gate labels differ between ADD chapter 13 and section T.2: "
+                     f"{roadmap_labels()} vs {gate_labels(text)}")
         if new != text:
             import difflib
             sys.stdout.writelines(difflib.unified_diff(text.splitlines(True), new.splitlines(True),
