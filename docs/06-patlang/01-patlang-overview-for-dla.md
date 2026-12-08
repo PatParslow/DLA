@@ -18,7 +18,7 @@ The ADD (chapter 1, section 1.6, constraint C1) commits the DLA to PatLang, and 
 - **hashing and signatures**: the hash chain and signed reviewer commands (Volume 5, chapter 1, sections 1.8 and 1.9);
 - **outbound network access**: Ollama on the same host, and Claude escalation over HTTPS (ADD chapter 10).
 
-PatLang has each of these in its runtime or its standard libraries and packages. What it lacks is listed in chapter 9; the most consequential absences are a TLS server (GAP-02), a fabric that spans hosts (GAP-03), a public authenticated-encryption interface (GAP-08) and a sandbox (GAP-16).
+PatLang has each of these in its runtime or its standard libraries and packages. What it lacks is listed in chapter 9; the most consequential absences are a TLS server (GAP-02), a fabric that spans hosts (GAP-03) and a sandbox (GAP-16).
 
 The rest of this section is a tour, in the order the services meet each feature.
 
@@ -512,7 +512,8 @@ Packages live in `D:/PatLang/packages/`, one directory each, with a manifest, SH
 | `sha256` | the hash chain, content hashes of Claims, blob names, HMAC-SHA-256 |
 | `curve25519` (with `sha512`) | Ed25519 signatures on reviewer commands, attestations and federated messages |
 | `signals` | the service lifecycle |
-| `tls` (through `self_hosting/lib/http_client.patlang`) | outbound HTTPS for escalation and resource fetching |
+| `tls` (through `self_hosting/lib/http_client.patlang`) | outbound HTTPS for escalation and resource fetching; HKDF for federation keys |
+| `aead` | sealing personal payload fields (ADR-022) and federation bodies (Volume 7, chapter 4, section 4.8.4), from phase P5 |
 | `trust` | key files and group records for federation (Volume 7) |
 | `port_marshal` | reaching services by name on one well-known local port |
 | `file_marshal` | not used by the services in version 1 (its single-owner file service is a candidate for the resource store) |

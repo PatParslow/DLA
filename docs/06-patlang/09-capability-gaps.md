@@ -2,20 +2,20 @@
 
 This chapter is the authoritative register of what the DLA needs and PatLang does not provide today. ADD chapter 14, section 14.2 summarises it; every other volume cites gaps by the identifiers given here. Each entry states the need, what PatLang has (with file references in the PatLang repository, [github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang), checked out at `D:\PatLang` for the runs in this volume), the impact on the DLA, the workaround the design adopts, and the change that would close the gap. Statements about PatLang are about the v2 toolchain as checked for this volume; where a statement rests on a test run in this volume, the chapter and section are given.
 
-The register is numbered GAP-01 to GAP-26. Volume 7 used GAP-04 to GAP-10 and GAP-13 to GAP-15 as working numbers for federation gaps; this register adopts those numbers for the same gaps, so Volume 7's citations remain valid. Section 9.4 lists what is not a gap, including capabilities older documentation describes as missing. GAP-01 and GAP-25 are closed; their entries are kept, with their numbers, so that citations elsewhere stay valid, and each says what closed it and how the DLA uses the new capability.
+The register is numbered GAP-01 to GAP-27. Volume 7 used GAP-04 to GAP-10 and GAP-13 to GAP-15 as working numbers for federation gaps; this register adopts those numbers for the same gaps, so Volume 7's citations remain valid. Section 9.4 lists what is not a gap, including capabilities older documentation describes as missing. GAP-01, GAP-08 and GAP-25 are closed; their entries are kept, with their numbers, so that citations elsewhere stay valid, and each says what closed it and how the DLA uses the new capability.
 
 ## 9.1 Summary
 
 | Gap | Title | Severity for the DLA | Phase first affected | Upstream issue |
 |---|---|---|---|---|
 | GAP-01 | No listener reachable from another machine | closed | | — |
-| GAP-02 | No TLS server | high | P4 (remote learners); P7 until GAP-08 closes | — |
+| GAP-02 | No TLS server | high | P4 (remote learners) | — |
 | GAP-03 | No networked queue driver | medium | multi-machine deployment | — |
 | GAP-04 | No HTTP server-side request handling | medium | P4, P7 | — |
 | GAP-05 | JSON library: no canonical writer; parser not total | high (workaround in place) | P0 | — |
 | GAP-06 | Trust package record kinds and transition-making | medium | P7 | — |
 | GAP-07 | No protected key store | medium | P5 (reviewer keys), P7 | — |
-| GAP-08 | No public authenticated-encryption interface | high | P5 (erasure), P7 | [PatLang#291](https://github.com/PatParslow/PatLang/issues/291) |
+| GAP-08 | No public authenticated-encryption interface | closed | | [PatLang#291](https://github.com/PatParslow/PatLang/issues/291) |
 | GAP-09 | No differential privacy primitives | low in version 1 | P6, P7 | — |
 | GAP-10 | No coordinator for multi-party computation rounds | low in version 1 | P7 | — |
 | GAP-11 | One writer per queue topic | low (designed around) | P0 | — |
@@ -34,6 +34,7 @@ The register is numbered GAP-01 to GAP-26. Volume 7 used GAP-04 to GAP-10 and GA
 | GAP-24 | Actions and goals belong to the world; no store-scoped numeric planning | low (workaround in place) | P3 | — |
 | GAP-25 | No call to flush a file to stable storage | closed | | [PatLang#290](https://github.com/PatParslow/PatLang/issues/290) |
 | GAP-26 | Hashing, serialisation and queue primitives too slow for the sequencer's throughput target | medium | P1 (DLA-PER-016) | — |
+| GAP-27 | Authenticated encryption slow beside hashing | medium | P5 (crypto-shredding), P7 | — |
 
 The upstream column links the issue on PatLang's public tracker ([github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang/issues)) where one exists; "—" means none has been filed. When an upstream issue is filed or closed, this table is updated with it. Severity reflects the gap's effect after the workaround: "high" means the workaround leaves a real limitation or risk; "low" means the design has absorbed it; "closed" means PatLang now provides the capability.
 
@@ -48,7 +49,7 @@ The upstream column links the issue on PatLang's public tracker ([github.com/Pat
 **How the DLA uses it.** The decision to be reachable is explicit in the source, as this entry's proposed change asked. Two rules apply:
 
 - Only the federation-gateway and the interaction-service may call `tcp_allow_incoming()`, and each does so only when its deployment configuration names an external port. Code review and a build check reject the call in any other service; every other service listens on 127.0.0.1 only (ADR-019).
-- A listener reachable from other machines carries no plaintext personal data, because PatLang has no TLS server (GAP-02). Learner and reviewer traffic therefore still arrives through the TLS-terminating transport bridge (ADD chapter 12, section 12.1), which forwards to loopback ports. The federation-gateway may take peer connections directly once federation payloads are sealed end to end (GAP-08); until then peer traffic also arrives through the bridge.
+- A listener reachable from other machines carries no plaintext personal data, because PatLang has no TLS server (GAP-02). Learner and reviewer traffic therefore still arrives through the TLS-terminating transport bridge (ADD chapter 12, section 12.1), which forwards to loopback ports. The federation-gateway may take peer connections directly once it seals federation payloads end to end (Volume 7, chapter 4, section 4.8.5), which the `aead` package now makes possible (GAP-08); until the gateway does, peer traffic also arrives through the bridge.
 
 Incident response uses the withdrawal. When an operator takes the DLA off the network during an incident, the federation-gateway and the interaction-service call `tcp_disallow_incoming()`. Connections from other machines are then refused at once, while the bridge's loopback connections and each service's signals port keep working, so the reviewer console stays available.
 
@@ -128,21 +129,25 @@ Incident response uses the withdrawal. When an operator takes the DLA off the ne
 
 ### GAP-08. No public authenticated-encryption interface
 
-**Need.** Per-person encryption of personal payloads so that erasure can destroy a key instead of rewriting segments (crypto-shredding; ADD chapter 11, section 11.4.4; OQ-12); encryption of federation payloads end to end and of secret-sharing channels (Volume 7, chapter 3, section 3.8.2; chapter 4, section 4.8.4); encrypted backups.
+**Need.** Per-person encryption of personal payloads so that erasure can destroy a key instead of rewriting segments (crypto-shredding; ADD chapter 11, section 11.4.4; ADR-022); encryption of federation payloads end to end and of secret-sharing channels (Volume 7, chapter 3, section 3.8.2; chapter 4, section 4.8.4); encrypted backups.
 
-**What PatLang has.** X25519, HKDF and ChaCha20-Poly1305 (and AES-128-GCM) exist in the `tls` package (`packages/tls/aead.patlang`, `kdf.patlang`, `chacha20.patlang`, `poly1305.patlang`), on modints and passing the constant-time check, but as internals of the TLS implementation with no documented public interface. The PatLang project is moving these primitives into a package of their own, separate from `tls`. A random source exists (section 9.4), so that package is the only missing piece for crypto-shredding.
+**Status.** Closed. The `aead` package (0.1.0, `packages/aead/README.md`; PatLang#291) holds the authenticated encryption that was inside the `tls` package, which now depends on it:
 
-**Impact.** Erasure must rewrite closed segments (ADD chapter 11, section 11.4.4); federation payloads are signed but not encrypted beyond the transport.
+- `chacha20_poly1305_seal(key, nonce, aad, plaintext)` takes a 32-byte key and a 12-byte nonce and gives the ciphertext followed by a 16-byte tag;
+- `chacha20_poly1305_open(key, nonce, aad, sealed)` gives the plaintext, or `false` when the tag does not match;
+- `chacha20_poly1305_check` gives the tag's verdict alone, and `aes128_gcm_seal`, `aes128_gcm_open` and `aes128_gcm_check` do the same with AES-128-GCM.
 
-**Workaround.** Segment rewrite with chain-repair records for erasure; transport encryption only for federation in version 1.
+Keys, nonces, associated data and texts are lists of bytes; results are modints modulo 256, turned into ints with `mod_reveal` for writing. Sealing and opening pass the constant-time check, with the tag's verdict the one declared reveal, and are checked against RFC 8439's and the GCM specification's known answers. The package has no key derivation: HKDF stays in the `tls` package (`tls_hkdf_extract` and `tls_hkdf_expand` in `kdf.patlang`), and X25519 is `x25519(k, u)` in the `curve25519` package. A probe for this volume sealed a 16-byte field under a key from `random_bytes(32)` and opened it, and opening returned `false` when a ciphertext byte, the associated data or the key was changed.
 
-**Proposed change.** The separate package should expose, at a minimum, sealing and opening with ChaCha20-Poly1305 (key, nonce, associated data, plaintext), HKDF extract and expand, and X25519 key agreement, with nonces from `random_bytes`. When it is published the DLA can:
+**How the DLA uses it.**
 
-- migrate to crypto-shredding by the cut-over of ADR-022, which settles OQ-12;
-- seal federation payloads end to end, so the federation-gateway can take peer connections directly (GAP-01, GAP-02);
-- encrypt backups.
+- **Crypto-shredding** by the cut-over of ADR-022: each personal field sealed with ChaCha20-Poly1305 under its subject's key, the nonce from `random_bytes(12)`, and the event's canonical envelope without its payload as associated data (Volume 5, chapter 2, section 2.15).
+- **Federation sealing**: X25519 and HKDF-SHA-256 for the directional keys, ChaCha20-Poly1305 for each body (Volume 7, chapter 4, section 4.8.4), which the direct inbox of ADR-019 requires.
+- **Encrypted backups** and passphrase-protected key files (GAP-07), with a key derivation still to be chosen for passphrases.
 
-The DLA's adoption is a P5 task if the package is available then, and otherwise the first change after it is published. Segments written before adoption keep the rewrite procedure for erasure.
+ChaCha20-Poly1305 is the DLA's one cipher; AES-128-GCM is not used. The package is far slower than hashing, which limits how much the DLA seals (GAP-27). Adoption is a P5 task (ADD chapter 13).
+
+**Former workaround.** Erasure by segment rewrite with chain-repair records, which stays the mechanism for events before the cut-over; federation payloads protected by the transport only.
 
 ### GAP-09. No differential privacy primitives
 
@@ -383,6 +388,36 @@ The cost is linear: about 1.1 ms for each sync. A commit makes three syncs (the 
 
 In the DLA: one serialisation per event, splicing the sequencer's four fields into the validated canonical text.
 
+### GAP-27. Authenticated encryption slow beside hashing
+
+**Need.** Personal payload fields are sealed by their producers and opened by every service that reads them, live and on replay (ADR-022). Replay of two weeks must finish within 30 minutes (DLA-PER-005), and a cold start, a snapshot plus one day, within 5 minutes (DLA-PER-006). Federation bodies of up to 256 KiB are sealed and opened end to end (Volume 7, chapter 4, section 4.8.4).
+
+**What PatLang has.** The `aead` package (GAP-08), written in PatLang on modints so that it passes the constant-time check. Its README gives about 26 KB a second compiled for ChaCha20-Poly1305. Measured on the reference workstation, sealing and opening one field under a fresh nonce, against SHA-256 of the same bytes (`examples/vol06/seal_bench.patlang`, compiled, 100 fields a size, two runs):
+
+| Field | Seal | Open | SHA-256 |
+|---|---|---|---|
+| 64 bytes | 8.7 to 11.5 ms | 8.9 to 9.7 ms | 0.2 ms |
+| 128 bytes | 15.8 to 16.4 ms | 15.5 to 20.3 ms | 0.2 ms |
+| 256 bytes | 23.9 to 27.0 ms | 25.0 to 28.3 ms | 0.3 to 0.4 ms |
+| 512 bytes | 34.7 to 47.2 ms | 41.4 to 53.7 ms | 0.4 to 0.6 ms |
+
+The cost is linear in the field's length: about 5 ms a call and 60 to 80 µs a byte, 40 to 80 times SHA-256's. The interpreter is barely slower (18 to 48 ms a field over the same sizes), because the time is in modint arithmetic either way.
+
+**Impact.**
+
+- **Producers.** Sealing adds 10 to 50 ms to each event with a personal field. It is invisible beside a model's reply (DLA-PER-003), and does not touch the sequencer, which hashes the ciphertext as it would the plaintext.
+- **Replay.** Opening one 150-byte field in every event of two weeks at reference scale (about 58,000 events) takes about 16 minutes per service that reads personal fields: half of DLA-PER-005's budget if every event were personal. Most events carry no personal field (ADD chapter 4, section 4.3), so the expected cost is a fraction of this, but the margin now depends on that fraction. A cold start's day of events (about 4,100) needs at most about 70 seconds of opening.
+- **Federation.** A body at the 256 KiB limit takes 15 to 20 seconds to seal or open; a typical Claim body of 1 to 2 KB about 0.1 seconds.
+
+**Workaround.**
+
+- Projections and snapshots hold opened values, so only events after the latest snapshot are opened on a restart.
+- A field whose key was destroyed is applied as an erasure marker without being opened.
+- Replay benchmarks for DLA-PER-005 and DLA-PER-006 are run with the deployment's measured share of personal events before the cut-over is recorded (ADR-022).
+- Sealing all of one subject's personal fields in an event as one object, instead of each field separately, would save the fixed 5 ms per extra field. It changes the `Sealed` format (Volume 5, chapter 2, section 2.15) and is left as an option for adoption.
+
+**Proposed change.** In PatLang, a runtime-level ChaCha20-Poly1305 that keeps the constant-time property, as GAP-26 proposes for SHA-256.
+
 ## 9.3 Practices that avoid traps
 
 Some PatLang properties are not gaps but cost time when forgotten. They are listed so that code review can check for them.
@@ -420,7 +455,7 @@ ADD chapter 14, section 14.2 lists thirteen gaps. Their entries here:
 
 | ADD chapter 14 entry | Register |
 |---|---|
-| No public authenticated-encryption interface | GAP-08 (and GAP-14 for derived random streams) |
+| Authenticated encryption slow beside hashing (the interface now exists) | GAP-27; GAP-08 closed (and GAP-14 for derived random streams) |
 | No TLS server (incoming listeners now exist) | GAP-02 (and GAP-04); GAP-01 closed |
 | No networked queue driver | GAP-03 |
 | No sandbox | GAP-16 |

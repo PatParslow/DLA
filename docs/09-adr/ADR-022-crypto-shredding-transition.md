@@ -89,3 +89,9 @@ The DLA adopts **option C** (ADD chapter 11, section 11.4.4; Volume 6, GAP-08; D
 - **Requirements areas:** PRV (DLA-PRV-009, DLA-PRV-018), EVT.
 - **ADRs:** ADR-004 (event-sourced log), ADR-011 (PatLang), ADR-020 (synced commits apply to the key store).
 - **Anti-patterns:** —.
+
+## Notes since acceptance
+
+*2026-12-08, later.* PatLang published the package as `aead` 0.1.0 (PatLang#291; Volume 6, GAP-08, closed). It holds ChaCha20-Poly1305 and AES-128-GCM: `chacha20_poly1305_seal(key, nonce, aad, plaintext)` and `chacha20_poly1305_open`, which returns `false` for a wrong tag. HKDF stayed in the `tls` package and X25519 is in `curve25519`. Sealing as decided needs only the AEAD, so the decision is unaffected.
+
+The Performance consequence above was wrong. The benchmark it asked for, at four field sizes on both builds (Volume 6, GAP-27), measured 9 to 47 ms to seal a field of 64 to 512 bytes compiled, and about the same to open it: 40 to 80 times SHA-256 of the same bytes. Sealing at the producers is still acceptable. Opening on replay is not negligible: two weeks of events at reference scale, each with one 150-byte field, would take about 16 minutes to open per service that reads them, against DLA-PER-005's 30. The cut-over is therefore recorded only after replay with the deployment's measured share of personal events meets DLA-PER-005 and DLA-PER-006 (DLA-PRV-018). Sealing one object per subject per event instead of per field would save about 5 ms per extra field; it would change the `Sealed` format and is recorded in GAP-27 as an option, not adopted.

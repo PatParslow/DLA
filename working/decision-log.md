@@ -147,3 +147,38 @@ Judgement calls made without a question:
 - **Correction (same day).** A micro-profile showed `validate` costs about 0.6 ms in total, not the 1.6 ms the previous entry and commit attributed to it. Queue consume and ack is about 0.6 ms regardless of the number of topics polled. The identified stages sum to about 1.9 ms of the 3.5 ms batched cost; about 1.6 ms is unattributed, probably record assembly. Volume 6 §3.9, DLA-PER-016 and R9 are corrected.
 - **Closed (same day).** Record assembly was profiled (`cj_with` 0.07 ms, serialisation to bytes about 0.33 ms, byte conversion 0.07 ms, SHA-256 about 0.5 ms, segment naming 0.03 ms). The large costs are SHA-256 (about 1 MB/s in PatLang code), queue consume and ack, and the double serialisation; the first two are library-level. Reaching 1,000 events/s needs faster primitives in PatLang, and sequencer code alone can save only about 10% by serialising once.
 - **Decision.** Keep DLA-PER-016 as a SHOULD target and record the limitation as **GAP-26** (with ADD §14.2, the Vol 6 README and PER-016 sources). The upstream proposals are native SHA-256 over `bytes` and a cheaper queue consume and ack. The single-serialisation splice remains a DLA-side improvement. The issue's own exit condition, identifying the limiting primitive, is met. The profiling programs are kept as benchmark examples.
+
+## #12 Adopt PatLang's authenticated-encryption package (2026-12-08, later): adopted in the specification, closed
+
+- **Trigger.** PatLang#291 landed as `packages/aead` 0.1.0 (commits 0c35ca17 and e2c59682 on PatLang `main`, pushed to GitHub). It holds ChaCha20-Poly1305 and AES-128-GCM. HKDF stays in `tls` (`tls_hkdf_extract`/`expand`), and X25519 is in `curve25519`.
+- **TLS server: not found.** The owner said PatLang "at least in theory" now has TLS. I found no TLS server anywhere:
+  - not on PatLang `main` (in step with GitHub);
+  - not on any local branch or worktree;
+  - not in `packages/tls`, which is still a client; its `tls_server_hello` parses the server's message.
+
+  GAP-02 and everything that depends on it (ADR-019, the bridge, ADD C3) are unchanged. To revisit when a server lands.
+- **Probe.** Seal and open of a 16-byte field round-trips. Opening returns `false` for a changed ciphertext byte, changed associated data, or a wrong key.
+- **Benchmark** (`examples/vol06/seal_bench.patlang`, kind `benchmark`): four field sizes (64 to 512 bytes), compiled with 100 fields per size and two runs, plus the interpreter at 5 fields per size.
+  - Sealing a field takes 9 to 47 ms compiled. Opening costs about the same.
+  - That is 40 to 80 times SHA-256 on the same bytes.
+  - Cost is linear: about 5 ms per call plus 60 to 80 µs per byte.
+  - The interpreter is barely slower.
+  - ADR-022's statement that sealing is "small beside canonical serialisation and hashing" was wrong.
+- **Decisions.**
+  - **GAP-08 closed.** Adoption is written into the specification:
+    - GAP-08's status and how the DLA uses the package;
+    - ADD §11.4.4 and §14.2;
+    - the Vol 6 overview and package table, and the Vol 6 README;
+    - Vol 7 §4.8.4 and the Vol 7 README;
+    - rationale ch10.
+  - **New GAP-27** (authenticated encryption slow beside hashing), with the impact quantified:
+    - producers are fine;
+    - replay of two weeks with one 150-byte field per event costs about 16 minutes per service that reads personal fields, against DLA-PER-005's 30;
+    - a cold start's day costs about 70 seconds;
+    - a federation body at the 256 KiB limit takes 15 to 20 seconds.
+  - **DLA-PRV-018 restated.** The precondition "when PatLang publishes the package" became "once a protected key store exists and replay with the deployment's share of personal events meets DLA-PER-005/006". The second condition is new and comes from the measurement.
+  - **ADR-022 and ADR-011** get dated notes since acceptance. The decision is unaffected, because sealing needs only the AEAD.
+- **Not adopted (owner's call).**
+  - Sealing one object per subject per event instead of per field would save about 5 ms per extra field. It changes the Vol 5 `Sealed` format, so it is recorded as an option in GAP-27.
+  - A runtime-level ChaCha20-Poly1305 would be a PatLang upstream issue. It is not filed, because it would be posted publicly under the owner's account.
+- **Closed** because the issue's exit condition (update GAP-08 and ADD §14.2 once the package is published) is met. Implementation is a P5 task. It needs a protected key store (GAP-07), which is still open.

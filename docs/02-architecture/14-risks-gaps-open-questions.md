@@ -132,11 +132,11 @@ Likelihood and impact are rated low, medium or high, over the life of the system
 
 ## 14.2 PatLang capability gaps
 
-The DLA's design assumes only capabilities PatLang has today, except where a gap is named. Volume 6, chapter 9 keeps the authoritative register (GAP-01 to GAP-26), with identifiers, evidence from the PatLang repository, workarounds and proposed upstream work. In summary:
+The DLA's design assumes only capabilities PatLang has today, except where a gap is named. Volume 6, chapter 9 keeps the authoritative register (GAP-01 to GAP-27), with identifiers, evidence from the PatLang repository, workarounds and proposed upstream work. In summary:
 
 | Gap | Effect on the DLA | Interim approach |
 |-----|-------------------|------------------|
-| No public authenticated-encryption interface (ChaCha20-Poly1305 and HKDF exist inside the `tls` package and are being moved to a package of their own) | Personal payloads cannot be encrypted at rest under per-person keys, so crypto-shredding is not yet possible; federation payloads are not sealed end to end | Erasure by segment rewrite (chapter 11, section 11.4.4); federation inbound through the bridge |
+| Authenticated encryption slow beside hashing (GAP-27; the `aead` package closed GAP-08) | Sealing or opening a personal field takes 10 to 50 ms, so replay time depends on the share of events with personal fields | Snapshots hold opened values; replay benchmarks against DLA-PER-005 and DLA-PER-006 before the crypto-shredding cut-over (ADR-022); a runtime-level cipher proposed upstream |
 | No TLS server (incoming listeners now exist, declared with `tcp_allow_incoming()`) | A service can be reached from another machine but cannot encrypt the connection | Transport bridge for remote access and, until messages are sealed, inbound federation; outbound connections via `tcp_allow_remote()` and the TLS client |
 | No networked queue driver | Services sharing the fabric must share a file system | Single-host deployment of all services; off-host Ollama, runner and bridge only |
 | No sandbox | Untrusted code cannot run inside services | Isolated runner under a separate operating-system account (chapter 11, section 11.5.4) |
@@ -150,7 +150,7 @@ The DLA's design assumes only capabilities PatLang has today, except where a gap
 | Hashing, serialisation and queue primitives slow for the sequencer (GAP-26) | The compiled sequencer reaches about 280 events a second with batching, below DLA-PER-016's 1,000 | Commit batching; target kept as SHOULD; faster primitives proposed upstream |
 | No differential privacy primitives | Any statistic about people released outside the DLA must be protected by differential privacy (Volume 7, chapter 3), which needs custom code | The DLA implements the geometric mechanism over exact rationals and a privacy-budget ledger itself, recording each noise draw and the budget spent (Volume 7) |
 
-GAP-01 and GAP-25 are closed: PatLang provides listeners reachable from other machines, declared with `tcp_allow_incoming()`, and `file_sync` for putting files on stable storage. Volume 6, chapter 9 records how the DLA restricts the first and where it calls the second.
+GAP-01, GAP-08 and GAP-25 are closed: PatLang provides listeners reachable from other machines, declared with `tcp_allow_incoming()`, `file_sync` for putting files on stable storage, and authenticated encryption in its `aead` package. Volume 6, chapter 9 records how the DLA restricts the first, where it calls the second and what it seals with the third.
 
 ## 14.3 Open questions
 
@@ -174,9 +174,9 @@ GAP-01 and GAP-25 are closed: PatLang provides listeners reachable from other ma
 
 **OQ-10. Evaluation methodology.** How should the claims of the architecture (persistence, explainability, manipulation resistance, usefulness for learning) be evaluated empirically, and what counts as success? The roadmap's acceptance criteria test function. Evaluation of value to learners needs a research design, to be written before the pilot.
 
-**OQ-11. Upstream PatLang work.** Which gaps should be closed in PatLang itself (a public authenticated-encryption interface, a networked queue driver, a TLS server) and which by bridges? A public authenticated-encryption package is in progress, and incoming listeners and `file_sync` now exist. The answer depends on PatLang's own direction, which is outside this suite's scope.
+**OQ-11. Upstream PatLang work.** Which gaps should be closed in PatLang itself (a public authenticated-encryption interface, a networked queue driver, a TLS server) and which by bridges? A public authenticated-encryption package, incoming listeners and `file_sync` now exist. The answer depends on PatLang's own direction, which is outside this suite's scope.
 
-**OQ-12. Crypto-shredding transition.** *Settled by ADR-022: cut-over by sequence number, with opportunistic re-encryption of old segments when they are rewritten anyway.* The original question: when PatLang's separate authenticated-encryption package is published, how should the DLA migrate from segment rewriting to crypto-shredding? Should existing events be re-encrypted, or should both mechanisms coexist with a cut-over sequence number?
+**OQ-12. Crypto-shredding transition.** *Settled by ADR-022: cut-over by sequence number, with opportunistic re-encryption of old segments when they are rewritten anyway.* The original question: once PatLang's separate authenticated-encryption package is published, how should the DLA migrate from segment rewriting to crypto-shredding? Should existing events be re-encrypted, or should both mechanisms coexist with a cut-over sequence number?
 
 **OQ-13. Does peer review warrant a baseline of integrity?** A reviewed publication's evidence is discounted only by doubt about its integrity, not by the DLA's lack of knowledge of its authors (ADR-021; Ontology chapter 4, section 4.5.1). This assumes that peer review and editorial control give a document a baseline of integrity. The replication crisis in several fields, and review that misses fabrication, give reason to question the assumption, in general or for particular venues. The design records retractions, failed replications and fabrications as integrity evidence against the Resource, its authors and its publisher, so a venue that keeps failing accumulates doubt. Open questions remain: how quickly that correction comes, whether some venues or fields should start with recorded doubt, and what replication evidence the DLA can observe for itself.
 

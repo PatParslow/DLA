@@ -308,17 +308,17 @@ Feature: DLA-PRV Privacy, consent, disclosure and data subject rights
 
 ### DLA-PRV-018: Crypto-shredding replaces rewriting only by decision
 
-**Statement.** When PatLang publishes its authenticated encryption as a package separate from `tls`, and a protected key store exists, the DLA MAY move to per-person encryption with erasure by key destruction. If it does, it SHALL follow ADR-022:
+**Statement.** Once a protected key store exists, and replay with the deployment's share of personal events meets DLA-PER-005 and DLA-PER-006, the DLA MAY move to per-person encryption with PatLang's `aead` package and erasure by key destruction. If it does, it SHALL follow ADR-022:
 - record the cut-over as a policy parameter Claim;
 - seal personal fields of events after the cut-over under per-person keys;
 - erase post-cut-over data by destroying the key;
 - keep segment rewriting for pre-cut-over data, sealing other subjects' personal fields in any segment it rewrites;
 - apply a field whose key is gone as an erasure marker on replay.
 
-**Rationale.** Crypto-shredding avoids segment rewrites and covers backups, and the cut-over with opportunistic re-encryption avoids a bulk rewrite of history (ADD chapter 11, section 11.4.4; Volume 6, GAP-08; ADR-022).
+**Rationale.** Crypto-shredding avoids segment rewrites and covers backups, and the cut-over with opportunistic re-encryption avoids a bulk rewrite of history (ADD chapter 11, section 11.4.4; Volume 6, GAP-08, GAP-27; ADR-022).
 
 **Priority:** Could. **Phase:** P5. **Verification:** Test. **Gate:** —.
-**Sources:** ADD 11.4.4, 14.3 (OQ-12); ADR-022. **Interfaces:** `ErasureCompleted`. **Scenarios:** —.
+**Sources:** ADD 11.4.4, 14.3 (OQ-12); Volume 6, GAP-08, GAP-27; ADR-022. **Interfaces:** `ErasureCompleted`. **Scenarios:** —.
 
 ```gherkin
   @DLA-PRV-018 @P5

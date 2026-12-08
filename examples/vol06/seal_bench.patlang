@@ -1,0 +1,60 @@
+include "D:/PatLang/packages/sha256/sha256.patlang"
+include "D:/PatLang/packages/aead/aead.patlang"
+
+# Sealing a personal payload field (ADR-022): ChaCha20-Poly1305 under a
+# per-person key, with a fresh nonce and the envelope as associated data.
+# Seal, open and SHA-256 of the same bytes, at four field sizes.
+
+make a function called field takes size returns bytes
+  let b = []
+  let i = 0
+  while i < size do
+    let b = list_push(b, 97 + (i % 26))
+    let i = i + 1
+  end
+  return b
+end
+
+make a function called bench takes size, n returns done
+  let key = random_bytes(32)
+  let aad = bytes_to_list(bytes_from_str("{\"type\":\"ClaimProposed\",\"seq\":41291}"))
+  let pt = field(size)
+  let sealed = []
+  let nonces = []
+  let t0 = clock_ms()
+  let i = 0
+  while i < n do
+    let nonce = random_bytes(12)
+    let nonces = list_push(nonces, nonce)
+    let sealed = list_push(sealed, chacha20_poly1305_seal(key, nonce, aad, pt))
+    let i = i + 1
+  end
+  let t1 = clock_ms()
+  let ok = 0
+  let i = 0
+  while i < n do
+    let o = chacha20_poly1305_open(key, nonces[i], aad, sealed[i])
+    if type_of(o) == "list" then
+      let ok = ok + 1
+    end
+    let i = i + 1
+  end
+  let t2 = clock_ms()
+  let i = 0
+  while i < n do
+    let h = sha256_hex(pt)
+    let i = i + 1
+  end
+  let t3 = clock_ms()
+  print("size=" + size + " n=" + n + " seal " + ((t1 - t0) * 1000 / n) + " us/field, open " + ((t2 - t1) * 1000 / n) + " us/field (" + ok + " ok), sha256 " + ((t3 - t2) * 1000 / n) + " us/field")
+  return true
+end
+
+let n = 20
+if list_len(argv()) > 0 then
+  let n = to_num(argv()[0])
+end
+bench(64, n)
+bench(128, n)
+bench(256, n)
+bench(512, n)

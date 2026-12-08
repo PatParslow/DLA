@@ -58,7 +58,7 @@ Volume 6, chapter 9 holds the authoritative register of PatLang capability gaps,
 | GAP-05 | No canonical JSON output (sorted keys, integer-only numbers, rationals as strings) in `json.patlang`, needed for signature-stable envelopes. | ch 4, section 4.2.2 |
 | GAP-06 | The trust package's record kinds are designed for package publishers: no DLA-specific identity record kind (the dla-id must be written in package-name form), and no function to make transition records (`pkg` can check but not make them); also covers group-certified records. | ch 2, sections 2.3.1, 2.3.2, 2.8.4 |
 | GAP-07 | No passphrase-protected key file or operating-system key store; key files hold seeds in plain hex. | ch 2, section 2.2.3 |
-| GAP-08 | X25519, HKDF and ChaCha20-Poly1305 exist only as internals of the TLS package, which is being split so they have a public package of their own; until then there is no authenticated-encryption interface for end-to-end payload encryption and secret-sharing channels. | ch 3, section 3.8.2; ch 4, sections 4.8.4, 4.8.5 |
+| GAP-08 | Closed: ChaCha20-Poly1305 is in PatLang's `aead` package, X25519 in `curve25519` and HKDF in `tls`, which together give end-to-end payload encryption and secret-sharing channels. Their cost is GAP-27. | ch 3, section 3.8.2; ch 4, sections 4.8.4, 4.8.5 |
 | GAP-09 | No differential privacy library: sampling the two-sided geometric mechanism with rational `α` and keeping a privacy budget ledger. | ch 3, section 3.8.1 |
 | GAP-10 | No coordinator for multi-party computation rounds (fixing participant list and round). | ch 3, section 3.8.2 |
 | GAP-13 | No homomorphic encryption library (not needed in version 1). | ch 3, section 3.8.3 |
