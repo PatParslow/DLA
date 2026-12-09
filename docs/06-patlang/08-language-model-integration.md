@@ -281,5 +281,5 @@ ADD chapter 10, section 10.7 defers embedding-based retrieval, and the architect
 | No second call | effect journal keyed `<request id>#0` | |
 | Replay | recorded output only; no call path in replay mode | |
 | Escalation | `http_client.patlang` over TLS 1.3 after `tcp_allow_remote()` | |
-| Inbound | not used by the broker; the broker never listens beyond 127.0.0.1 | GAP-01 (closed), GAP-02 |
+| Inbound | not used by the broker; the broker never listens beyond 127.0.0.1 | GAP-01 and GAP-02 (closed) |
 | Embeddings | possible through `/api/embed`; derived index only | GAP-17 |

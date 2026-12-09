@@ -613,7 +613,7 @@ Feature: DLA-COM Communities, participation and Communities of Practice
 
 Federation lets separately owned DLAs collaborate: negotiate trust, share Claims, attest to each other's standing, and help with each other's Gaps (Volume 7). Each DLA remains sovereign: it owns its log, decides what it records and how it interprets what it receives, and is responsible for the personal data it holds. Nothing is shared but signed messages. Content received from a peer becomes local proposals and observations, weighed by local trust in the peer; it is never imported as state, and a peer's confidence is never adopted.
 
-Federation is phase P7, built only after P6's exit gate (ADR-016). It depends on the transport bridge, because PatLang has no TLS server (Volume 6, GAP-02) and federation messages are not yet sealed end to end (GAP-08), and on instance key material seeded at installation. Its exit gate has five criteria: selective sharing exactly as grants and policy permit (P7-AC1, DLA-FED-006); re-weighing (P7-AC2, DLA-FED-005); revocation (P7-AC3, DLA-FED-010, DLA-TRU-013); isolation from malicious peers (P7-AC4, DLA-FED-011); and distributed communities modelled from partial views, with aggregates only with consent (P7-AC5, DLA-FED-013).
+Federation is phase P7, built only after P6's exit gate (ADR-016). It depends on the transport bridge, which terminates TLS for the DLA (ADR-019; Volume 6, GAP-28), until a DLA seals every inbound message and advertises a direct inbox (Volume 7, chapter 4, section 4.8.5), and on instance key material seeded at installation. Its exit gate has five criteria: selective sharing exactly as grants and policy permit (P7-AC1, DLA-FED-006); re-weighing (P7-AC2, DLA-FED-005); revocation (P7-AC3, DLA-FED-010, DLA-TRU-013); isolation from malicious peers (P7-AC4, DLA-FED-011); and distributed communities modelled from partial views, with aggregates only with consent (P7-AC5, DLA-FED-013).
 
 The examples use `dla.pat-01`, the reading Community of Practice's DLA `dla.reading-cop-01`, and Ben's personal DLA `dla.ben-01` (Volume 8, SCN-04).
 
@@ -666,7 +666,7 @@ Feature: DLA-FED Federation between DLAs
 
 **Statement.** Inbound federation traffic SHALL arrive only through the transport bridge's TLS termination and authentication, forwarded to the gateway's localhost port, until federation payloads are sealed end to end under an ADR (Volume 6, GAP-08). After that ADR, the gateway MAY take peer connections on a listener made with `tcp_listen_incoming` after `tcp_allow_incoming()`, and only on the port its deployment configuration names. Either way, every inbound message SHALL be verified as DLA-FED-002 requires. Outbound messages SHALL be sent directly with PatLang's TLS client after `tcp_allow_remote()`, which only the federation-gateway (and, for escalation, the model broker) declares.
 
-**Rationale.** PatLang can take connections from another machine but cannot terminate TLS on them (Volume 6, GAP-01, GAP-02; constraint C3), so confidentiality comes from the bridge until each message is sealed.
+**Rationale.** PatLang can take connections from another machine, and has a TLS server, but its handshakes cost about 3 seconds (Volume 6, GAP-01, GAP-02, GAP-28; constraint C3). Confidentiality therefore comes from the bridge until each message is sealed.
 
 **Priority:** Must. **Phase:** P7. **Verification:** Inspection and test. **Gate:** —.
 **Sources:** ADD 12.5.4, 4.1.2; Volume 7, 4.8; ADR-019. **Interfaces:** SVC-MBR-01. **Scenarios:** SCN-04.

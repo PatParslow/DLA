@@ -96,3 +96,4 @@ The DLA adopts **option C** (constraint C1 in [ADD chapter 1, section 1.6](../02
 - `file_sync(path)` puts files on stable storage (GAP-25, closed). See ADR-020.
 - The authenticated-encryption primitives are moving to a package of their own (GAP-08; PatLang#291). See ADR-022.
 - *Later on 2026-12-08:* the move is done: ChaCha20-Poly1305 and AES-128-GCM are in the `aead` package (GAP-08, closed). Being written in PatLang on modints, it seals about 13 to 26 KB a second (GAP-27). The decision is unaffected.
+- *2026-12-09:* the `tls` package has a TLS 1.3 server (0.2.6; GAP-02, closed). Its handshakes cost about 3 seconds (GAP-28), and ADR-019 keeps TLS at the bridge. The decision is unaffected.

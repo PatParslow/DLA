@@ -474,10 +474,10 @@ Two principles run through the table. **A failure can be held against a peer onl
 
 ### 4.8.1 The constraint
 
-PatLang has a TLS 1.3 client but no TLS server (ADD chapter 1, constraint C3). A listener binds 127.0.0.1 unless the program declares `tcp_allow_incoming()` and makes it with `tcp_listen_incoming(port)`; such a listener takes plain TCP connections from other machines, and `tcp_disallow_incoming()` withdraws the permission. A program that declares `tcp_allow_remote()` can connect out to other hosts, resolve names (`dns_resolve`), and so make outbound HTTPS connections with the TLS client (PatLang `docs/spec/values-and-memory.md`, section on TCP). Federation traffic therefore splits:
+PatLang has a TLS 1.3 client and server, but a server handshake takes about 3 seconds (Volume 6, GAP-28), so the DLA terminates TLS at its bridge (ADD chapter 1, constraint C3; ADR-019). A listener binds 127.0.0.1 unless the program declares `tcp_allow_incoming()` and makes it with `tcp_listen_incoming(port)`; such a listener takes plain TCP connections from other machines, and `tcp_disallow_incoming()` withdraws the permission. A program that declares `tcp_allow_remote()` can connect out to other hosts, resolve names (`dns_resolve`), and so make outbound HTTPS connections with the TLS client (PatLang `docs/spec/values-and-memory.md`, section on TCP). Federation traffic therefore splits:
 
 - **Outbound** messages go directly from the federation-gateway, which declares `tcp_allow_remote()`, over the TLS client to the peer's inbox URL or to a relay, verifying the server's certificate against the system's roots. No bridge is involved. `self_hosting/lib/http_client.patlang` sends the HTTPS `POST` with a body over the TLS client (Volume 6, chapter 8, section 8.7.3).
-- **Inbound** messages arrive through the **transport bridge**, a TLS-terminating reverse proxy on the DLA's host that forwards to the gateway's localhost port (ADD chapter 12, `12-deployment.md`, section 12.5.4). The gateway could take connections from other machines itself, but without a TLS server it could not encrypt them. Section 4.8.5 gives the conditions under which a DLA may instead take inbound messages directly, once every message body is sealed end to end.
+- **Inbound** messages arrive through the **transport bridge**, a TLS-terminating reverse proxy on the DLA's host that forwards to the gateway's localhost port (ADD chapter 12, `12-deployment.md`, section 12.5.4). The gateway could take connections from other machines itself, and could terminate TLS on them with PatLang's server, but not at an acceptable cost (OQ-15 in ADD chapter 14). Section 4.8.5 gives the conditions under which a DLA may instead take inbound messages directly, once every message body is sealed end to end.
 
 The TLS client has no client-certificate support, so mutual TLS between DLAs is not available. It is not needed: DLAs authenticate each other by the signatures on every message, which is stronger than a transport credential because it survives relays and is recorded with the message.
 
@@ -550,7 +550,7 @@ Once end-to-end encryption is in place, a DLA may take inbound messages on the f
 4. **The declaration is reversible at once.** During an incident the gateway calls `tcp_disallow_incoming()`, which refuses further connections from other machines while loopback tools keep working (ADD chapter 11, section 11.3.1).
 5. **The choice is recorded.** Switching an inbox between bridged and direct is a configuration change made by the owner and recorded in the audit trail. It is announced to peers by an updated public identity document and in the `endpoint` of the next `peer.hello`.
 
-A learner-facing interface is never served this way: browsers need TLS, which only the bridge provides (GAP-02).
+A learner-facing interface is never served this way: browsers need TLS, which the bridge provides (ADR-019; GAP-28).
 
 ## 4.9 Versioning
 

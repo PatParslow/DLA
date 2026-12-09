@@ -79,3 +79,20 @@ The DLA adopts **option C** (ADD chapter 1, constraint C3; ADD chapter 11, secti
 - **Requirements areas:** DEP (DLA-DEP-002), FED (DLA-FED-003), PRV.
 - **ADRs:** ADR-016 (replaces its compliance check 1), ADR-011 (PatLang networking), ADR-010 (outbound escalation unchanged).
 - **Anti-patterns:** ANTI-07 service coupling.
+
+## Notes since acceptance
+
+*2026-12-09.* Confirmed by the owner. Option C keeps personal data off unencrypted connections in every configuration, confines `tcp_allow_incoming()` to two services, and gives an in-process switch for incidents.
+
+Two facts in the Context have since changed:
+
+- PatLang's authenticated encryption is published as the `aead` package (Volume 6, GAP-08, closed), so a direct federation inbox can be built.
+- PatLang's `tls` package has a TLS 1.3 server (0.2.6; GAP-02, closed). That is the condition under which the rejected alternatives said option B would be reconsidered.
+
+The owner confirmed option C knowing of the server, and the decision stands:
+
+- The restriction to two named services would remain under any option, as the rejected alternatives already said.
+- Each server handshake costs about 3 seconds of computation, with no session resumption (GAP-28). Terminating learners' TLS in the interaction-service would delay every new connection and make floods of connections cheap to send and expensive to serve. The bridge keeps native handshakes, resumption and rate limits.
+- PatLang has no HTTP server side (GAP-04).
+
+"Only the bridge terminates TLS" in option C now reads "the bridge terminates TLS". Moving TLS termination into the two services is open question OQ-15 (ADD chapter 14), and would be decided by a new ADR.

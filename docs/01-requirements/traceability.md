@@ -15,7 +15,7 @@ Each row of Table T.1 gives, for one requirement:
 - **SCN**: the scenarios of Volume 8 that exercise the requirement.
 - **Gate**: the exit-gate criteria of ADD chapter 13 that the requirement's scenarios implement, labelled as in section T.2.
 
-Volume 6 (PatLang realisation, including the gap register GAP-01 to GAP-27) and Volume 7 (federation) are cited in the requirements' own Sources lines where they apply; they are not repeated in the matrix columns.
+Volume 6 (PatLang realisation, including the gap register GAP-01 to GAP-28) and Volume 7 (federation) are cited in the requirements' own Sources lines where they apply; they are not repeated in the matrix columns.
 
 ## T.2 Exit-gate criteria
 

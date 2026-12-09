@@ -53,7 +53,7 @@ Volume 6, chapter 9 holds the authoritative register of PatLang capability gaps,
 | Identifier | Meaning | Where used |
 |------------|---------|------------|
 | GAP-01 | Closed: a program that declares `tcp_allow_incoming()` can listen for connections from other machines. Used for direct inbound delivery of sealed messages. | ch 4, section 4.8.5 |
-| GAP-02 | No TLS server: inbound HTTPS needs the transport bridge. | ch 4, sections 4.8.1, 4.8.2 |
+| GAP-02 | Closed: PatLang has a TLS 1.3 server, but its handshakes take about 3 seconds (GAP-28), so inbound HTTPS still goes through the transport bridge (ADR-019). | ch 4, sections 4.8.1, 4.8.2 |
 | GAP-04 | No HTTP server-side request handling in PatLang: the federation-gateway needs minimal HTTP/1.1 request parsing for its inbox. The client side is covered by `http_client.patlang`. | ch 4, sections 4.8.1, 4.8.2, 4.8.5 |
 | GAP-05 | No canonical JSON output (sorted keys, integer-only numbers, rationals as strings) in `json.patlang`, needed for signature-stable envelopes. | ch 4, section 4.2.2 |
 | GAP-06 | The trust package's record kinds are designed for package publishers: no DLA-specific identity record kind (the dla-id must be written in package-name form), and no function to make transition records (`pkg` can check but not make them); also covers group-certified records. | ch 2, sections 2.3.1, 2.3.2, 2.8.4 |

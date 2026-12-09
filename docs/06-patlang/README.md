@@ -42,14 +42,14 @@ Several results reproduce published values exactly, which checks the code agains
 
 **[Chapter 8: Language Model Integration](08-language-model-integration.md).** The model broker in PatLang: prompt contracts as data, a real call to a local Qwen model through `ollama_chat_once`, validation with the total parser (a plausible but wrong extraction passes validation and becomes only a proposal; four faulty outputs are rejected without hanging), recording so that replay never calls the model, the effect journal for calls, degraded operation, and escalation to Claude over the TLS client, shown refused by the runtime in a world without `tcp_allow_remote()`.
 
-**[Chapter 9: PatLang Capability Gaps](09-capability-gaps.md).** The authoritative register, GAP-01 to GAP-27: for each, the need, what PatLang has with file references, the impact, the workaround and the proposed change. It also lists practices that avoid known traps, capabilities older documentation describes as missing (notably randomness), and the mapping from the ADD's gap summary.
+**[Chapter 9: PatLang Capability Gaps](09-capability-gaps.md).** The authoritative register, GAP-01 to GAP-28: for each, the need, what PatLang has with file references, the impact, the workaround and the proposed change. It also lists practices that avoid known traps, capabilities older documentation describes as missing (notably randomness), and the mapping from the ADD's gap summary.
 
 ## Gap register summary
 
 | Gap | Title |
 |---|---|
 | GAP-01 | No listener reachable from another machine (closed) |
-| GAP-02 | No TLS server |
+| GAP-02 | No TLS server (closed) |
 | GAP-03 | No networked queue driver |
 | GAP-04 | No HTTP server-side request handling |
 | GAP-05 | JSON library: no canonical writer; parser not total |
@@ -75,8 +75,9 @@ Several results reproduce published values exactly, which checks the code agains
 | GAP-25 | No call to flush a file to stable storage (closed) |
 | GAP-26 | Hashing, serialisation and queue primitives too slow for the sequencer's throughput target |
 | GAP-27 | Authenticated encryption slow beside hashing |
+| GAP-28 | TLS server handshakes cost about 3 seconds each |
 
-The gaps with the largest effect after their workarounds are GAP-02 (a transport bridge is needed for inbound TLS) and GAP-27 (sealing and opening a field cost 10 to 50 ms, which bounds how much personal data replay can afford to open). GAP-01, GAP-08 and GAP-25 are closed: PatLang now provides listeners reachable from other machines, behind an explicit declaration, `file_sync`, and authenticated encryption in its `aead` package. PatLang provides a random source, `random_bytes`.
+The gaps with the largest effect after their workarounds are GAP-03 (all services share one host's file system) and GAP-27 (sealing and opening a field cost 10 to 50 ms, which bounds how much personal data replay can afford to open). GAP-01, GAP-02, GAP-08 and GAP-25 are closed: PatLang now provides listeners reachable from other machines, behind an explicit declaration, a TLS 1.3 server, `file_sync`, and authenticated encryption in its `aead` package. The DLA still terminates TLS at the transport bridge, because a PatLang handshake costs about 3 seconds (GAP-28; ADR-019). PatLang provides a random source, `random_bytes`.
 
 ## Additions
 

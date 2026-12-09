@@ -34,7 +34,7 @@ A DLA holds detailed models of identifiable people, including what they understa
 
 ### 11.3.1 Interfaces
 
-DLA services listen on 127.0.0.1. PatLang binds every other address only for a program that declares `tcp_allow_incoming()` (constraint C3), and only the interaction-service and the federation-gateway may make that declaration; a build check rejects it anywhere else. Because PatLang has no TLS server, neither uses it for traffic that carries personal data until that traffic is encrypted end to end. The interaction-service serves the conversational interface, open learner model views, owner views and the reviewer console on localhost ports. Remote use (learners on their own devices) goes through the transport bridge (chapter 12), which terminates TLS and authenticates each request before forwarding it to localhost.
+DLA services listen on 127.0.0.1. PatLang binds every other address only for a program that declares `tcp_allow_incoming()` (constraint C3), and only the interaction-service and the federation-gateway may make that declaration; a build check rejects it anywhere else. Neither uses it for traffic that carries personal data unless that traffic is sealed end to end: PatLang's TLS server costs about 3 seconds a handshake (Volume 6, GAP-28), so TLS is terminated at the bridge (ADR-019). The interaction-service serves the conversational interface, open learner model views, owner views and the reviewer console on localhost ports. Remote use (learners on their own devices) goes through the transport bridge (chapter 12), which terminates TLS and authenticates each request before forwarding it to localhost.
 
 ### 11.3.2 Authentication
 

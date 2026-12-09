@@ -116,7 +116,7 @@ In outline, the DLA:
 
 **Language models.** Ollama runs on the DLA's host (or, in the multi-machine profile, on a GPU server reached through a bridge pair on untrusted networks) with instruction-tuned models from the Qwen and Llama families. Claude escalation, when enabled, is an outbound HTTPS call from the model-broker-service using PatLang's TLS client.
 
-**Network.** PatLang's listeners bind 127.0.0.1 unless a program declares `tcp_allow_incoming()`, and PatLang has a TLS client but no TLS server. All services listen on localhost; only the interaction-service and the federation-gateway may also declare incoming connections. Remote access by learners and the reviewer passes through a TLS-terminating, authenticating transport bridge on the same host, and so does inbound federation traffic until federation messages are sealed end to end. Outbound connections (escalation, web retrieval, outbound federation) are made directly after `tcp_allow_remote()`.
+**Network.** PatLang's listeners bind 127.0.0.1 unless a program declares `tcp_allow_incoming()`, and the DLA terminates TLS at a bridge rather than with PatLang's TLS server, whose handshakes are slow. All services listen on localhost; only the interaction-service and the federation-gateway may also declare incoming connections. Remote access by learners and the reviewer passes through a TLS-terminating, authenticating transport bridge on the same host, and so does inbound federation traffic until federation messages are sealed end to end. Outbound connections (escalation, web retrieval, outbound federation) are made directly after `tcp_allow_remote()`.
 
 **Storage.** The data directory holds the log segments, snapshots, queue topics, effect journals, replay workspaces and keys (ADD chapter 12, section 12.2). Only the DLA's service account can write it.
 
@@ -130,7 +130,7 @@ The constraints C1–C9 of ADD chapter 1, section 1.6 bind every requirement in 
 
 **C2. Randomness is used only for secrets.** PatLang's `random_bytes` is used only for secret material; identifiers are deterministic (DLA-EVT-010, ADR-015) and random choices that affect state are recorded in events. Federation key material derives from an installation seed drawn at installation (DLA-FED-015). Erasure uses segment rewriting rather than crypto-shredding until PatLang publishes its authenticated encryption as a package separate from `tls` (DLA-PRV-009, DLA-PRV-018).
 
-**C3. Incoming connections are declared; no TLS server.** Services listen on localhost, and only two may declare incoming connections (DLA-DEP-002). Remote access, and inbound federation until messages are sealed end to end, need the transport bridge (DLA-FED-003). The fabric is file-based, so services that share it share a file system (DLA-DEP-017).
+**C3. Incoming connections are declared; TLS ends at the bridge.** Services listen on localhost, and only two may declare incoming connections (DLA-DEP-002). Remote access, and inbound federation until messages are sealed end to end, need the transport bridge (DLA-FED-003). The fabric is file-based, so services that share it share a file system (DLA-DEP-017).
 
 **C4. PatLang has no sandbox.** Code supplied by learners, peers or language models never runs inside a DLA service; any such execution uses the isolated runner (DLA-SAF-014, DLA-DEP-014).
 

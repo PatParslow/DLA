@@ -488,10 +488,10 @@ Feature: DLA-DEP Deployment, operation, backup and recovery
 
 **Statement.** Every DLA service SHALL listen on 127.0.0.1. Only the interaction-service and the federation-gateway MAY declare `tcp_allow_incoming()`, and only when the deployment configuration names an external port for them. No listener on another address SHALL carry personal data unencrypted. Remote access by learners, the owner and the reviewer SHALL pass through the transport bridge, which terminates TLS and authenticates each request before forwarding it with an authenticated principal identifier.
 
-**Rationale.** PatLang binds another address only for a program that declares it, so the declaration can be checked in the source; PatLang has no TLS server; and unauthenticated access to learner data must be impossible (constraint C3; ADD chapter 11, section 11.3).
+**Rationale.** PatLang binds another address only for a program that declares it, so the declaration can be checked in the source; PatLang's TLS server is too slow to face browsers directly (Volume 6, GAP-28); and unauthenticated access to learner data must be impossible (constraint C3; ADD chapter 11, section 11.3).
 
 **Priority:** Must. **Phase:** P4. **Verification:** Test and inspection. **Gate:** —.
-**Sources:** ADD 11.3.1, 11.3.2, 12.3, 12.5.2; Volume 6, GAP-01, GAP-02, GAP-04; ADR-019. **Interfaces:** — . **Scenarios:** SCN-01.
+**Sources:** ADD 11.3.1, 11.3.2, 12.3, 12.5.2; Volume 6, GAP-01, GAP-02, GAP-04, GAP-28; ADR-019. **Interfaces:** — . **Scenarios:** SCN-01.
 
 ```gherkin
   @DLA-DEP-002 @P4 @negative

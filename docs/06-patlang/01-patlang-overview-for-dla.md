@@ -18,7 +18,7 @@ The ADD (chapter 1, section 1.6, constraint C1) commits the DLA to PatLang, and 
 - **hashing and signatures**: the hash chain and signed reviewer commands (Volume 5, chapter 1, sections 1.8 and 1.9);
 - **outbound network access**: Ollama on the same host, and Claude escalation over HTTPS (ADD chapter 10).
 
-PatLang has each of these in its runtime or its standard libraries and packages. What it lacks is listed in chapter 9; the most consequential absences are a TLS server (GAP-02), a fabric that spans hosts (GAP-03) and a sandbox (GAP-16).
+PatLang has each of these in its runtime or its standard libraries and packages. What it lacks is listed in chapter 9; the most consequential absences are a fabric that spans hosts (GAP-03) and a sandbox (GAP-16), and the most consequential limits are the speed of its hashing, encryption and TLS handshakes (GAP-26 to GAP-28).
 
 The rest of this section is a tour, in the order the services meet each feature.
 

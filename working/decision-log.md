@@ -182,3 +182,23 @@ Judgement calls made without a question:
   - Sealing one object per subject per event instead of per field would save about 5 ms per extra field. It changes the Vol 5 `Sealed` format, so it is recorded as an option in GAP-27.
   - A runtime-level ChaCha20-Poly1305 would be a PatLang upstream issue. It is not filed, because it would be posted publicly under the owner's account.
 - **Closed** because the issue's exit condition (update GAP-08 and ADD §14.2 once the package is published) is met. Implementation is a P5 task. It needs a protected key store (GAP-07), which is still open.
+
+## #11 Confirm ADR-019 (2026-12-09): confirmed by the owner, closed
+
+- **Owner's decision.** Option C, because it:
+  - keeps personal data off unencrypted connections in every configuration;
+  - confines `tcp_allow_incoming()` to two services;
+  - gives an in-process incident switch.
+- **New fact the same day.** PatLang#293 added a TLS 1.3 server, `tls` 0.2.6 (`server13.patlang`, ECDSA P-256 and RSA-PSS signing, keys from PEM).
+- **Verification.** A compiled PatLang server took 2, 4, 8 and 16 consecutive connections from Python's `ssl` on loopback (`examples/vol06/tls_serve_bench.patlang`, `tls_client.py`).
+  - Every handshake completed and every exchange was read.
+  - Each handshake cost the server 2.8 to 3.2 s, flat across the four counts.
+  - First attempt: a contract violation. The cause was mine: `chain_ec.pem` holds only the intermediate, and my program ignored the `["err", ...]` that `tls_server_credentials` returned. The spec passes the leaf followed by the chain, and so does the benchmark now, with the result checked.
+- **Decisions.**
+  - **GAP-02 closed:** the capability exists.
+  - **New GAP-28** (handshakes about 3 s, no resumption): severity low, designed around.
+  - **TLS stays at the bridge.** The owner confirmed option C; the cost per connection and the cheap-flood exposure argue against terminating TLS in PatLang now; there is no HTTP server side (GAP-04).
+  - **New OQ-15:** when to move TLS termination into the two services, with conditions (resumption, sub-second handshakes, an HTTP server library, review); it would take a new ADR.
+  - ADR-019 and ADR-011 got dated notes since acceptance.
+  - "No TLS server" statements were reworded across the suite: SRS intro and C3, DLA-DEP-002 and DLA-FED-003 rationales, P7 text, ADD C3, §11.3, §14.2 and OQ-11, Vol 6 overview, gaps, README and ch8, Vol 7 §4.8 and README, and rationale ch9, ch10 and README.
+- **Not done.** Upstream proposals for GAP-28 (resumption, faster P-256 signing) are not filed, because they would be posted publicly under the owner's account.

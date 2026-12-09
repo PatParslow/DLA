@@ -2,14 +2,14 @@
 
 This chapter is the authoritative register of what the DLA needs and PatLang does not provide today. ADD chapter 14, section 14.2 summarises it; every other volume cites gaps by the identifiers given here. Each entry states the need, what PatLang has (with file references in the PatLang repository, [github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang), checked out at `D:\PatLang` for the runs in this volume), the impact on the DLA, the workaround the design adopts, and the change that would close the gap. Statements about PatLang are about the v2 toolchain as checked for this volume; where a statement rests on a test run in this volume, the chapter and section are given.
 
-The register is numbered GAP-01 to GAP-27. Volume 7 used GAP-04 to GAP-10 and GAP-13 to GAP-15 as working numbers for federation gaps; this register adopts those numbers for the same gaps, so Volume 7's citations remain valid. Section 9.4 lists what is not a gap, including capabilities older documentation describes as missing. GAP-01, GAP-08 and GAP-25 are closed; their entries are kept, with their numbers, so that citations elsewhere stay valid, and each says what closed it and how the DLA uses the new capability.
+The register is numbered GAP-01 to GAP-28. Volume 7 used GAP-04 to GAP-10 and GAP-13 to GAP-15 as working numbers for federation gaps; this register adopts those numbers for the same gaps, so Volume 7's citations remain valid. Section 9.4 lists what is not a gap, including capabilities older documentation describes as missing. GAP-01, GAP-02, GAP-08 and GAP-25 are closed; their entries are kept, with their numbers, so that citations elsewhere stay valid, and each says what closed it and how the DLA uses the new capability.
 
 ## 9.1 Summary
 
 | Gap | Title | Severity for the DLA | Phase first affected | Upstream issue |
 |---|---|---|---|---|
 | GAP-01 | No listener reachable from another machine | closed | | — |
-| GAP-02 | No TLS server | high | P4 (remote learners) | — |
+| GAP-02 | No TLS server | closed | | — |
 | GAP-03 | No networked queue driver | medium | multi-machine deployment | — |
 | GAP-04 | No HTTP server-side request handling | medium | P4, P7 | — |
 | GAP-05 | JSON library: no canonical writer; parser not total | high (workaround in place) | P0 | — |
@@ -35,6 +35,7 @@ The register is numbered GAP-01 to GAP-27. Volume 7 used GAP-04 to GAP-10 and GA
 | GAP-25 | No call to flush a file to stable storage | closed | | [PatLang#290](https://github.com/PatParslow/PatLang/issues/290) |
 | GAP-26 | Hashing, serialisation and queue primitives too slow for the sequencer's throughput target | medium | P1 (DLA-PER-016) | — |
 | GAP-27 | Authenticated encryption slow beside hashing | medium | P5 (crypto-shredding), P7 | — |
+| GAP-28 | TLS server handshakes cost about 3 seconds each | low (designed around) | P4, P7 (only if a service terminates TLS) | — |
 
 The upstream column links the issue on PatLang's public tracker ([github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang/issues)) where one exists; "—" means none has been filed. When an upstream issue is filed or closed, this table is updated with it. Severity reflects the gap's effect after the workaround: "high" means the workaround leaves a real limitation or risk; "low" means the design has absorbed it; "closed" means PatLang now provides the capability.
 
@@ -49,7 +50,7 @@ The upstream column links the issue on PatLang's public tracker ([github.com/Pat
 **How the DLA uses it.** The decision to be reachable is explicit in the source, as this entry's proposed change asked. Two rules apply:
 
 - Only the federation-gateway and the interaction-service may call `tcp_allow_incoming()`, and each does so only when its deployment configuration names an external port. Code review and a build check reject the call in any other service; every other service listens on 127.0.0.1 only (ADR-019).
-- A listener reachable from other machines carries no plaintext personal data, because PatLang has no TLS server (GAP-02). Learner and reviewer traffic therefore still arrives through the TLS-terminating transport bridge (ADD chapter 12, section 12.1), which forwards to loopback ports. The federation-gateway may take peer connections directly once it seals federation payloads end to end (Volume 7, chapter 4, section 4.8.5), which the `aead` package now makes possible (GAP-08); until the gateway does, peer traffic also arrives through the bridge.
+- A listener reachable from other machines carries no plaintext personal data. PatLang's TLS server (GAP-02) is not used for it (ADR-019; GAP-28), so learner and reviewer traffic still arrives through the TLS-terminating transport bridge (ADD chapter 12, section 12.1), which forwards to loopback ports. The federation-gateway may take peer connections directly once it seals federation payloads end to end (Volume 7, chapter 4, section 4.8.5), which the `aead` package now makes possible (GAP-08); until the gateway does, peer traffic also arrives through the bridge.
 
 Incident response uses the withdrawal. When an operator takes the DLA off the network during an incident, the federation-gateway and the interaction-service call `tcp_disallow_incoming()`. Connections from other machines are then refused at once, while the bridge's loopback connections and each service's signals port keep working, so the reviewer console stays available.
 
@@ -59,13 +60,16 @@ Incident response uses the withdrawal. When an operator takes the DLA off the ne
 
 **Need.** Inbound connections from other machines must be encrypted and authenticated.
 
-**What PatLang has.** The `tls` package is a TLS 1.3 client (`packages/tls/README.md`; `packages/README.md`, the package table): handshakes, certificate chains to the system's roots, AEADs. There is no server side.
+**Status.** Closed. The `tls` package (0.2.6, `packages/tls/README.md`; PatLang#293) has a TLS 1.3 server, `server13.patlang`, beside its client:
 
-**Impact.** A PatLang service can now take connections from other machines (GAP-01) but cannot terminate TLS on them, so browsers cannot reach a DLA service directly over HTTPS.
+- `tls_server_credentials(chain_pem, key_pem)` reads an unencrypted P-256 or RSA key and its certificates, leaf first, and refuses a key that does not match the leaf;
+- `tls13_server_new(io, creds)` and `tls13_server_handshake(s)` make the handshake over a connection from `tcp_accept`, after which `tls13_recv`, `tls13_send` and `tls13_close` are the client's.
 
-**Workaround.** The transport bridge (ADD chapter 12, section 12.1) terminates TLS and forwards to loopback ports. It is the only non-PatLang component in the deployment and is specified with an ADR. For federation, end-to-end sealing of each message (GAP-08) would remove the need for TLS between peers, since messages are already signed; the bridge would then serve browsers only.
+It offers ChaCha20-Poly1305 and AES-128-GCM, x25519 and P-256, and signs with ECDSA P-256 or RSA-PSS; it reads SNI and ALPN. It has no session tickets, no resumption, no 0-RTT and no client certificates. A probe for this volume served 2, 4, 8 and 16 consecutive connections on loopback from Python's `ssl` module, which trusted the test root, with a P-256 leaf and its intermediate: every handshake completed, and each side read the other's message.
 
-**Proposed change.** A TLS 1.3 server in the `tls` package, reusing its key schedule and AEADs, with certificate and key loading.
+**How the DLA uses it.** Not in version 1. TLS from browsers and peers stays terminated at the transport bridge (ADD chapter 12, section 12.1), as ADR-019 decides, because each handshake costs the server about 3 seconds and there is no resumption (GAP-28), and because PatLang has no HTTP server side (GAP-04). Whether the interaction-service and the federation-gateway should terminate TLS themselves is open question OQ-15 (ADD chapter 14).
+
+**Former workaround.** The bridge was the only way to encrypt an inbound connection. It now terminates TLS by decision rather than by necessity.
 
 ### GAP-03. No networked queue driver
 
@@ -77,7 +81,7 @@ Incident response uses the withdrawal. When an operator takes the DLA off the ne
 
 **Workaround.** Single-host deployment of services (ADR-016).
 
-**Proposed change.** A queue driver over TCP (with GAP-01 and GAP-02 closed) or a topic relay that mirrors topics between hosts while preserving per-topic single-writer discipline and inbox order.
+**Proposed change.** A queue driver over TCP and TLS (GAP-01 and GAP-02 are closed) or a topic relay that mirrors topics between hosts while preserving per-topic single-writer discipline and inbox order.
 
 ### GAP-04. No HTTP server-side request handling
 
@@ -418,6 +422,34 @@ The cost is linear in the field's length: about 5 ms a call and 60 to 80 µs a b
 
 **Proposed change.** In PatLang, a runtime-level ChaCha20-Poly1305 that keeps the constant-time property, as GAP-26 proposes for SHA-256.
 
+### GAP-28. TLS server handshakes cost about 3 seconds each
+
+**Need.** Learners and reviewers on other machines, and peer DLAs, reach the interaction-service and the federation-gateway over TLS. A listener on a public address must withstand floods of connections.
+
+**What PatLang has.** The TLS 1.3 server of GAP-02. Its README gives about 2 seconds for a handshake between its own client and server, compiled, "mostly its signature". Measured for this volume, compiled, serving Python's `ssl` client one connection after another on loopback with a P-256 key (`examples/vol06/tls_serve_bench.patlang` with `tls_client.py`):
+
+| Connections | Server's handshake, each | Client's whole connection, each |
+|---|---|---|
+| 2 | 2.8 s | 2.8 s |
+| 4 | 2.8 s | 2.8 s |
+| 8 | 3.2 s | 3.3 s |
+| 16 | 3.1 s | 3.2 s |
+
+The cost is per connection and does not grow with the number served. After the handshake, a short exchange takes 17 to 36 ms.
+
+**Impact.**
+
+- **Interactive use.** Each new connection waits about 3 seconds before its first byte. A browser opens several connections for a page and, with no resumption, pays again on every connection opened after an idle timeout.
+- **Capacity.** A single-threaded service makes about one handshake every 3 seconds.
+- **Denial of service.** Opening a connection costs a client almost nothing and costs the server about 3 seconds of computation. A public listener that terminated TLS in PatLang would need per-source rate limits before the handshake begins.
+- **Federation.** Messages are few enough that a handshake per connection would be acceptable, but the denial-of-service exposure is the same.
+
+**Workaround.** The transport bridge terminates TLS with a native implementation, session resumption and its own rate limits (ADR-019). The direct federation inbox carries sealed bodies over plain HTTP (Volume 7, chapter 4, section 4.8.5) and needs no handshake.
+
+**Proposed change.** In PatLang:
+- session resumption (tickets or pre-shared keys) in the server;
+- faster P-256 signing, with the runtime-level arithmetic proposed for GAP-26 and GAP-27.
+
 ## 9.3 Practices that avoid traps
 
 Some PatLang properties are not gaps but cost time when forgotten. They are listed so that code review can check for them.
@@ -456,7 +488,7 @@ ADD chapter 14, section 14.2 lists thirteen gaps. Their entries here:
 | ADD chapter 14 entry | Register |
 |---|---|
 | Authenticated encryption slow beside hashing (the interface now exists) | GAP-27; GAP-08 closed (and GAP-14 for derived random streams) |
-| No TLS server (incoming listeners now exist) | GAP-02 (and GAP-04); GAP-01 closed |
+| TLS server handshakes slow (the server and incoming listeners now exist) | GAP-28 (and GAP-04); GAP-01 and GAP-02 closed |
 | No networked queue driver | GAP-03 |
 | No sandbox | GAP-16 |
 | No embeddings call in the Ollama client | GAP-17 |

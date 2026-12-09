@@ -1,0 +1,38 @@
+include "D:/PatLang/packages/tls/tls.patlang"
+
+# A TLS 1.3 server answering n clients one after another on loopback (GAP-28),
+# timing the server's side of each handshake and the exchange after it.
+# Arguments: n, leaf PEM, key, port (the test PKI of PatLang's tls package);
+# tls_client.py is the client.
+let d = "D:/PatLang/packages/tls/spec/data/certs/"
+let creds = tls_server_credentials(bytes_to_list(read_file_raw(d + argv()[1])) + bytes_to_list(read_file_raw(d + "chain_ec.pem")), bytes_to_list(read_file_raw(d + argv()[2])))
+if creds[0] != "ok" then
+  print("credentials: " + creds[2])
+  exit(1)
+end
+let n = to_num(argv()[0])
+let port = tcp_listen(to_num(argv()[3]))
+print("ready " + port)
+let i = 0
+let hs = 0
+let ex = 0
+let ok = 0
+while i < n do
+  let conn = tcp_accept(port)
+  let t0 = clock_ms()
+  let s = tls13_server_new(tls_io_tcp(conn), creds[1])
+  let h = tls13_server_handshake(s)
+  let t1 = clock_ms()
+  if h[0] == "ok" then
+    let got = tls13_recv(s)
+    tls13_send(s, tls_text_bytes("hello"))
+    tls13_close(s)
+    let ok = ok + 1
+  end
+  let t2 = clock_ms()
+  tcp_close(conn)
+  let hs = hs + (t1 - t0)
+  let ex = ex + (t2 - t1)
+  let i = i + 1
+end
+print("n=" + n + " ok=" + ok + " handshake " + (hs / n) + " ms each, exchange " + (ex / n) + " ms each")
