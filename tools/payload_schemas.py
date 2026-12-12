@@ -511,7 +511,7 @@ def main(argv):
         for root, _, names in os.walk(target):
             for n in names:
                 rel = os.path.relpath(os.path.join(root, n), ROOT)
-                if rel not in files:
+                if n.endswith(".json") and rel not in files:
                     os.remove(os.path.join(root, n))
         for rel, text in files.items():
             p = os.path.join(ROOT, rel)
