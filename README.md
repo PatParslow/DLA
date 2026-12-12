@@ -4,6 +4,8 @@ The Digital Learning Assistant is a long-lived system that keeps explicit, inspe
 
 The system is designed to be built in [PatLang](https://github.com/PatParslow/PatLang), whose goals, logic programming, contracts, events, message queue and exact rationals map directly onto the architecture. PatLang's public repository, with its issue tracker, is on GitHub; a mirror for the University of Reading is at [csgitlab.reading.ac.uk/patparslow/patlang](https://csgitlab.reading.ac.uk/patparslow/patlang). Statements about PatLang in the suite cite paths in that repository.
 
+This specification is public at [github.com/PatParslow/DLA](https://github.com/PatParslow/DLA). Its home and issue tracker are at [csgitlab.reading.ac.uk/patparslow/DLA](https://csgitlab.reading.ac.uk/patparslow/DLA); the issue numbers cited in the commit history and in `working/decision-log.md` refer to that tracker.
+
 ## Status
 
 This repository holds the specification. There is no implementation yet. The design is complete enough to build from: requirements with acceptance scenarios, the architecture, event and service schemas, the mapping to PatLang with tested code patterns, worked scenarios and the decision records. The build is planned in eight phases, P0 to P7, from foundations through trust, goals, language models, identity and communities to federation (Architecture Description, chapter 13).
