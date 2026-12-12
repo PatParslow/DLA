@@ -14,7 +14,8 @@ This repository holds the specification. There is no implementation yet. The des
 
 | Path | Contents |
 |------|----------|
-| [`docs/`](docs/) | The specification suite, ten volumes. Start at [`docs/README.md`](docs/README.md), which gives the volumes and reading orders for architects, implementers, researchers and coding agents. |
+| [`docs/`](docs/) | The specification suite, eleven volumes (0 to 10). Start at [`docs/README.md`](docs/README.md), which gives the volumes and reading orders for architects, implementers, researchers and coding agents. |
+| [`schemas/`](schemas/) | JSON Schemas for every event payload and the common types, generated from Volume 5 by `tools/payload_schemas.py`. |
 | [`examples/`](examples/) | The PatLang programs whose code and output the docs show, with a manifest of the output each must reproduce. |
 | [`tools/`](tools/) | Scripts that check the docs: examples, event schemas and signatures, acceptance scenarios, the traceability matrix; and the derivations of the opinion values. |
 | [`working/`](working/) | Planning notes, and [`working/sources/`](working/sources/), the source material the design draws on: the calculus-of-trust and folksonomological-reification papers, the modelling-the-self specifications, and the conversation log that set out the original concept. |
@@ -23,23 +24,24 @@ This repository holds the specification. There is no implementation yet. The des
 
 | # | Volume | Words |
 |---|--------|------:|
-| 0 | [Conventions and glossary](docs/00-conventions/) | 5,159 |
-| 1 | [Requirements specification](docs/01-requirements/): 324 requirements, 285 Gherkin acceptance scenarios, traceability matrix | 67,310 |
-| 2 | [Architecture description](docs/02-architecture/) | 35,016 |
-| 3 | [Cognitive foundations and rationale](docs/03-rationale/) | 47,829 |
-| 4 | [Ontology and epistemic framework](docs/04-ontology/) | 24,552 |
-| 5 | [Event and service interface specification](docs/05-interfaces/): 123 event types | 71,086 |
-| 6 | [PatLang mapping](docs/06-patlang/), with the register of PatLang capability gaps | 49,893 |
-| 7 | [Federation and community architecture](docs/07-federation-community/) | 51,371 |
-| 8 | [Worked scenarios](docs/08-scenarios/) SCN-01 to SCN-07 | 32,621 |
-| 9 | [Architecture decision records](docs/09-adr/) ADR-001 to ADR-022, and anti-patterns | 43,621 |
+| 0 | [Conventions and glossary](docs/00-conventions/) | 5,395 |
+| 1 | [Requirements specification](docs/01-requirements/): 336 requirements, 298 Gherkin acceptance scenarios, traceability matrix | 73,392 |
+| 2 | [Architecture description](docs/02-architecture/) | 36,404 |
+| 3 | [Cognitive foundations and rationale](docs/03-rationale/) | 47,880 |
+| 4 | [Ontology and epistemic framework](docs/04-ontology/) | 27,352 |
+| 5 | [Event and service interface specification](docs/05-interfaces/): 123 event types | 72,087 |
+| 6 | [PatLang mapping](docs/06-patlang/), with the register of PatLang capability gaps | 53,545 |
+| 7 | [Federation and community architecture](docs/07-federation-community/) | 51,770 |
+| 8 | [Worked scenarios](docs/08-scenarios/) SCN-01 to SCN-07 | 33,416 |
+| 9 | [Architecture decision records](docs/09-adr/) ADR-001 to ADR-022, and anti-patterns | 47,910 |
+| 10 | [Verification, validation and values](docs/10-verification/): test levels, contract tests, test doubles TD-01 to TD-14, the test-first plan, the values stroke | 15,850 |
 
 ## How the specification is checked
 
 The checks are scripts in [`tools/`](tools/); see [`tools/README.md`](tools/README.md).
 
 - **PatLang examples.** The programs whose code and output appear in Volumes 3, 6, 7 and 9 are in [`examples/`](examples/). `tools/check_examples.py` runs them on the PatLang v2 interpreter and confirms that each reproduces the output its documentation shows. Volume 6 reproduces Volume 5's example hashes and Ed25519 signature byte for byte.
-- **Event examples.** `tools/validate_events.py` checks every event example in Volume 5 against the event registry and the canonical-form rules, and verifies every signed example.
+- **Event examples.** `tools/validate_events.py` checks every event example in Volume 5 against the event registry and the canonical-form rules, and verifies every signed example; it also checks every example's payload against the JSON Schemas that `tools/payload_schemas.py` generates from Volume 5 into [`schemas/`](schemas/), and chapter 9's service lists against the registry.
 - **Acceptance scenarios.** `tools/gherkin_check.py` confirms that all of Volume 1's scenarios, and all their steps, parse in PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`). Their step definitions are the first implementation task (phase P0).
 - **Traceability.** `tools/traceability.py --check` confirms that the traceability matrix matches the requirements' metadata.
 - **Opinion values.** The values quoted in the Ontology, the ADD and the scenarios were computed with exact rational arithmetic by the scripts in `tools/derivations/`.

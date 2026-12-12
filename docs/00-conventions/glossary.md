@@ -134,7 +134,11 @@ This glossary is canonical. Every volume uses these terms with these meanings. A
 
 **Service.** A long-running PatLang program that maintains one or more models by consuming and producing events. Services are named for the models they maintain. ADD chapter 5.
 
+**Stakeholder panel.** The group the owner convenes to answer, at every exit gate, whether the next phase should go ahead: at least a learner or learner representative, a member of teaching staff, the institution's data protection lead in institutional deployments, the owner and the **human reviewer**. Its decisions are **values reviews** (Volume 1, DLA-VAL-002; Volume 10, chapter 6).
+
 **Stance.** A holder's position on a Claim: accept, reject or suspend, with an opinion and a rationale. Stances let the DLA represent that a learner believes something it does not, or that two communities disagree. A Stance held by the DLA itself is a **Belief**. Ontology chapter 3.
+
+**Test double.** A component that replaces a real one for a test: a fake fabric, a stub query responder, a scripted language model, a synthetic learner population. The DLA's doubles are catalogued as `TD-01` onward and are themselves tested against the contracts they play (Volume 10, chapter 4).
 
 **Transparency.** Used in Metzinger's sense. A component's output is *transparent* when downstream processing uses it without it being available as a labelled, inspectable representation (the system looks through it, not at it); it is *opaque* when it is available to the DLA's reasoning as labelled model state that can be examined as a model. Each component's setting is recorded in the self model as `reasoning_access: transparent | opaque`; the self model itself is opaque by default. Distinct from **instrumentation**: a component can be fully instrumented for external audit whatever its reasoning access.
 
@@ -143,5 +147,9 @@ This glossary is canonical. Every volume uses these terms with these meanings. A
 **Trust discounting.** The subjective-logic operator that weakens an opinion received via a source according to the trustor's trust in that source. Used when evidence from a source contributes to confidence, and along each hop of trust propagation. ADD chapter 7.
 
 **Trust-gated learning.** The rule that any update learned from repeated exposure (new Claims accepted from interaction, compiled rules, community vocabulary) is weighted by the current trust in its sources, so a coordinated flood from low-trust or unknown sources cannot reshape the DLA. ADR-014.
+
+**V3 model.** The V model of development with a third stroke for values: each level of decision has an engineering check and a values question with its own check, designed when the decision is made, and the top of the values stroke is decided by people, on the record (Volume 10, chapter 1).
+
+**Values review.** The **stakeholder panel's** recorded decision, at an exit gate, on whether the next phase should go ahead, made from the phase's values checks and their stated limits; also the reviewer's recorded answer to a values concern. Recorded as `ReviewerDecisionRecorded` with `decision_kind` `values-review` (Volume 1, DLA-VAL-001, DLA-VAL-012).
 
 **Weak-AI framing.** The position, following Searle's distinction, that the DLA models and simulates cognitive processes for research and engineering purposes and does not claim to instantiate them. Every public description of the DLA states this framing (ADR-013).

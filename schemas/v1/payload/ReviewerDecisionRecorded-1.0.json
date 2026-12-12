@@ -25,7 +25,8 @@
         "escalation-class",
         "retention-exception",
         "alert-dismissal",
-        "phase-enable"
+        "phase-enable",
+        "values-review"
       ]
     },
     "target": {

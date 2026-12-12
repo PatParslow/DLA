@@ -1,6 +1,6 @@
 """Check that Volume 1's acceptance scenarios parse in PatLang's Gherkin runner.
 
-Each area of Volume 1 (docs/01-requirements/0[2-8]-*.md) carries its scenarios
+Each area of Volume 1 (docs/01-requirements/0[2-9]-*.md) carries its scenarios
 in ```gherkin blocks: the first block of an area holds the Feature header and
 Background, and the rest are that area's scenarios in order. This script writes
 one .feature file per area into a temporary directory, runs them all through
@@ -64,7 +64,7 @@ def count_steps(feature_text):
 
 def extract(outdir):
     files, n_scen = [], 0
-    for f in sorted(glob.glob(os.path.join(ROOT, "docs", "01-requirements", "0[2-8]-*.md"))):
+    for f in sorted(glob.glob(os.path.join(ROOT, "docs", "01-requirements", "0[2-9]-*.md"))):
         blocks = re.findall(r"```gherkin\n(.*?)```", io.open(f, encoding="utf-8").read(), re.S)
         cur = None
         for b in blocks:

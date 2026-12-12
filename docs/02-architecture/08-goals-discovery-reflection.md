@@ -39,6 +39,7 @@ The agenda is the ordered set of pending cognitive work. Each item has:
 | `snapshot` | event-service | schedule | daily |
 | `verification-replay` | event-service | schedule | nightly |
 | `outreach` | interaction-service | goals, gaps, community support | as planned, within preferences |
+| `values-review` | audit-service | a values concern raised by a person (Volume 1, DLA-VAL-012) | on demand |
 
 ### 8.1.2 Dispatch
 

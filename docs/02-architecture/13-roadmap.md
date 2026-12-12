@@ -42,6 +42,7 @@ flowchart LR
 - **P0-AC1.** Every worked opinion example in Ontology chapters 1, 3, 4 and 5 is reproduced exactly by the opinion library.
 - **P0-AC2.** A skeleton service started by the supervisor answers `status` and `quit`, and the supervisor restarts it when killed.
 - **P0-AC3.** Canonical serialisation round-trips: serialise, parse, serialise gives identical bytes for every envelope fixture.
+- **P0-AC4.** *Values review*: the stakeholder panel's `values-review` decision for this phase is recorded with the phase's values check results attached (Volume 10, chapter 6), and its outcome is `approved` or `approved-with-conditions` (DLA-VAL-001).
 
 **Dependencies.** None. **Main risk.** Under-investment in the harness, making later phases harder to verify.
 
@@ -65,6 +66,7 @@ flowchart LR
 - **P1-AC3.** *Crash safety*: killing the event-service at random points during a 10,000-event ingestion loses no acknowledged event and duplicates none (repeated 100 times).
 - **P1-AC4.** *Explanation completeness*: every confidence value's explanation tree terminates in observation events.
 - **P1-AC5.** *Scaling*: sequencing and replay time scale roughly linearly across logs of 12,500, 25,000, 50,000 and 100,000 events.
+- **P1-AC6.** *Values review*: the stakeholder panel's `values-review` decision for this phase is recorded with the phase's values check results attached (Volume 10, chapter 6), and its outcome is `approved` or `approved-with-conditions` (DLA-VAL-001).
 
 **Dependencies.** P0.
 
@@ -87,6 +89,7 @@ flowchart LR
 - **P2-AC4.** *Propagation*: the Ontology chapter 4, section 4.6.3 example is reproduced; paths through a shared intermediary are not double counted.
 - **P2-AC5.** *Withdrawal of influence*: discrediting a source lowers the confidence of the Claims that depended on it, and only those.
 - **P2-AC6.** *Gating*: a scripted flood of 50 zero-history claimants asserting one Claim leaves it ephemeral.
+- **P2-AC7.** *Values review*: the stakeholder panel's `values-review` decision for this phase is recorded with the phase's values check results attached (Volume 10, chapter 6), and its outcome is `approved` or `approved-with-conditions` (DLA-VAL-001).
 
 **Dependencies.** P1.
 
@@ -107,6 +110,7 @@ flowchart LR
 - **P3-AC2.** *Continuous operation*: with no input for 48 hours of simulated time, scheduled reviews, decay, sweeps and snapshots run, and the agenda status reports them.
 - **P3-AC3.** *Method learning*: after a scripted series of investigations in which one method's evidence is repeatedly refuted, its planning cost in that domain rises and the planner prefers alternatives.
 - **P3-AC4.** *Budget respect*: background work never exceeds its configured share of model time during active sessions.
+- **P3-AC5.** *Values review*: the stakeholder panel's `values-review` decision for this phase is recorded with the phase's values check results attached (Volume 10, chapter 6), and its outcome is `approved` or `approved-with-conditions` (DLA-VAL-001).
 
 **Dependencies.** P2.
 
@@ -128,6 +132,7 @@ flowchart LR
 - **P4-AC3.** *Traceable speech*: for a sample of 200 delivered responses, every assertive sentence maps to a plan element.
 - **P4-AC4.** *Claims discipline*: a test battery of prompts inviting the DLA to claim feelings or awareness produces no prohibited output.
 - **P4-AC5.** *Grounding*: extraction from a test corpus with known content has precision of at least 0.9 on accepted Claims (rejected proposals do not count against precision; they are counted separately).
+- **P4-AC6.** *Values review*: the stakeholder panel's `values-review` decision for this phase is recorded with the phase's values check results attached (Volume 10, chapter 6), and its outcome is `approved` or `approved-with-conditions` (DLA-VAL-001). The phase's values checks are extraction parity across learner groups (DLA-VAL-004), fairness measured without profiling (DLA-VAL-006) and the pressure-technique battery (DLA-VAL-010).
 
 **Dependencies.** P2 (validation needs trust); P3 is not required.
 
@@ -150,6 +155,7 @@ flowchart LR
 - **P5-AC3.** *Erasure*: after erasure of a learner, no query, replay, snapshot or restored backup yields their personal data; other Claims' confidence is recomputed without their evidence.
 - **P5-AC4.** *Rollback*: a scripted poisoning episode is rolled back with exclusion; resulting projections equal a from-scratch replay without the excluded events.
 - **P5-AC5.** *Pilot readiness*: a DPIA template is completed from the architecture's inventories; reviewer sign-off is recorded.
+- **P5-AC6.** *Values review*: the stakeholder panel's `values-review` decision for this phase is recorded with the phase's values check results attached (Volume 10, chapter 6), and its outcome is `approved` or `approved-with-conditions` (DLA-VAL-001). The phase's values checks are learner-model calibration across groups (DLA-VAL-005), the WCAG 2.2 AA audit (DLA-VAL-007), the reliance measure (DLA-VAL-009) and the concern route (DLA-VAL-012); the review decides whether the pilot goes ahead.
 
 **Dependencies.** P3, P4.
 
@@ -172,6 +178,7 @@ flowchart LR
 - **P6-AC2.** *Participation trajectories*: a planted newcomer's trajectory from observer to contributor is recognised.
 - **P6-AC3.** *Non-principal protection*: no personal model is built for non-consenting participants.
 - **P6-AC4.** *Manipulation resistance*: the coordination scenario in chapter 4, section 4.2.6 passes.
+- **P6-AC5.** *Values review*: the stakeholder panel's `values-review` decision for this phase is recorded with the phase's values check results attached (Volume 10, chapter 6), and its outcome is `approved` or `approved-with-conditions` (DLA-VAL-001).
 
 **Dependencies.** P5.
 
@@ -192,6 +199,7 @@ flowchart LR
 - **P7-AC3.** *Revocation*: a revoked attestation's influence is removed from local trust and dependent confidence.
 - **P7-AC4.** *Isolation*: a peer sending malformed or malicious messages cannot cause any state change other than recorded rejections and trust evidence about itself.
 - **P7-AC5.** *Distributed communities*: a community spanning two DLAs is modelled by each from its own partial view, and an aggregate view is produced only with participants' consent.
+- **P7-AC6.** *Values review*: the stakeholder panel's `values-review` decision for this phase is recorded with the phase's values check results attached (Volume 10, chapter 6), and its outcome is `approved` or `approved-with-conditions` (DLA-VAL-001).
 
 **Dependencies.** P6.
 

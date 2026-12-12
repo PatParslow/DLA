@@ -28,6 +28,7 @@ Every other volume explains, justifies and illustrates. When an explanatory volu
 | Service | `<name>-service` | `trust-service` | ADD chapter 5 |
 | Event type | PascalCase, past tense | `EvidenceAttached` | Volume 5 |
 | Capability gap (PatLang) | `GAP-<NN>` | `GAP-03` | Volume 6 |
+| Test double | `TD-<NN>` | `TD-06` | Volume 10 |
 
 Requirement areas:
 
@@ -49,6 +50,7 @@ Requirement areas:
 | `FED` | Federation between DLAs |
 | `DEP` | Deployment, operation, backup, recovery |
 | `PER` | Performance, capacity, scaling |
+| `VAL` | Values: the stakeholder panel's reviews, fairness across learner groups, accessibility, reliance, persuasion, values concerns |
 
 ### 2.1 Model element identifiers
 

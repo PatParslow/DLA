@@ -1075,7 +1075,7 @@ Example (committed as seq 20988):
 | Field | Type | Req | Meaning |
 |-------|------|-----|---------|
 | `decision` | ElementRef<event> | R | `@self:event`. |
-| `decision_kind` | `investigation-approval` \| `consolidation` \| `person-merge` \| `bootstrap-signoff` \| `trust-assignment` \| `escalation-class` \| `retention-exception` \| `alert-dismissal` \| `phase-enable` | R | |
+| `decision_kind` | `investigation-approval` \| `consolidation` \| `person-merge` \| `bootstrap-signoff` \| `trust-assignment` \| `escalation-class` \| `retention-exception` \| `alert-dismissal` \| `phase-enable` \| `values-review` | R | `values-review`: a stakeholder panel decision at a phase gate, or the reviewer's answer to a values concern (Volume 1, DLA-VAL-001, DLA-VAL-012). |
 | `target` | {ElementRef} | R | What the decision is about (proposals, elements). |
 | `outcome` | `approved` \| `declined` \| `approved-with-conditions` | R | |
 | `conditions` | [string] | O | |

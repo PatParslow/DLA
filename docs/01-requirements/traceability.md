@@ -26,40 +26,48 @@ ADD chapter 13 labels each phase's acceptance criteria `P<n>-AC<m>`, in the orde
 | P0-AC1 | Every worked opinion example in Ontology chapters 1, 3, 4 and 5 is reproduced exactly by the opinion library. |
 | P0-AC2 | A skeleton service started by the supervisor answers `status` and `quit`, and is restarted when killed. |
 | P0-AC3 | Canonical serialisation round-trips for every envelope fixture. |
+| P0-AC4 | Values review: the stakeholder panel's recorded decision, with the phase's values checks, approves the next phase. |
 | P1-AC1 | Beliefs persist and evolve: scripted Claims have the expected confidence after each step and after restart. |
 | P1-AC2 | Replay determinism on a 100,000-event generated log. |
 | P1-AC3 | Crash safety: 100 random kills during a 10,000-event ingestion lose and duplicate nothing. |
 | P1-AC4 | Explanation completeness: every confidence explanation terminates in observation events. |
 | P1-AC5 | Scaling: sequencing and replay roughly linear across 12,500 to 100,000 events. |
+| P1-AC6 | Values review: the stakeholder panel's recorded decision, with the phase's values checks, approves the next phase. |
 | P2-AC1 | Trust explanation: every trust value recomputes from its listed inputs. |
 | P2-AC2 | Domain specificity. |
 | P2-AC3 | Asymmetry: one refutation offsets two corroborations. |
 | P2-AC4 | Propagation: the Ontology example is reproduced without double counting through a shared intermediary. |
 | P2-AC5 | Withdrawal of influence: discrediting a source changes exactly the Claims that depended on it. |
 | P2-AC6 | Gating: a flood of 50 zero-history claimants leaves a Claim ephemeral. |
+| P2-AC7 | Values review: the stakeholder panel's recorded decision, with the phase's values checks, approves the next phase. |
 | P3-AC1 | The system pursues an enquiry from gap to resolution without external prompt. |
 | P3-AC2 | Continuous operation through 48 hours of simulated time with no input. |
 | P3-AC3 | Method learning from repeatedly refuted evidence. |
 | P3-AC4 | Budget respect for background work during active sessions. |
+| P3-AC5 | Values review: the stakeholder panel's recorded decision, with the phase's values checks, approves the next phase. |
 | P4-AC1 | Models assist, they do not replace: P1 to P3 pass with Ollama stopped; template responses. |
 | P4-AC2 | No direct writes: no model call outside the broker; every model-touched Claim entered as a proposal. |
 | P4-AC3 | Traceable speech in a sample of 200 responses. |
 | P4-AC4 | Claims discipline test battery. |
 | P4-AC5 | Grounding: extraction precision of at least 0.9 on accepted Claims. |
+| P4-AC6 | Values review: the stakeholder panel's recorded decision, with the phase's values checks, approves the next phase. |
 | P5-AC1 | The system performs model maintenance on learners and on itself. |
 | P5-AC2 | Open model: every learner-model element can be shown with its evidence; contests work as specified. |
 | P5-AC3 | Erasure: nothing yields an erased learner's data; dependent confidence recomputed. |
 | P5-AC4 | Rollback of a scripted poisoning episode equals a from-scratch replay with exclusion. |
 | P5-AC5 | Pilot readiness: DPIA completed from the inventories; reviewer sign-off recorded. |
+| P5-AC6 | Values review: the stakeholder panel's recorded decision, with the phase's values checks, approves the next phase. |
 | P6-AC1 | Planted communities recovered; a planted merge and split tracked. |
 | P6-AC2 | A planted newcomer's trajectory is recognised. |
 | P6-AC3 | No personal model of non-consenting participants. |
 | P6-AC4 | The coordination scenario of ADD chapter 4, section 4.2.6 passes. |
+| P6-AC5 | Values review: the stakeholder panel's recorded decision, with the phase's values checks, approves the next phase. |
 | P7-AC1 | Selective sharing exactly as grants and policy permit. |
 | P7-AC2 | Received Claims re-weighed by local trust. |
 | P7-AC3 | A revoked attestation's influence is removed. |
 | P7-AC4 | Isolation from malformed or malicious peers. |
 | P7-AC5 | Distributed communities from partial views; aggregates only with consent. |
+| P7-AC6 | Values review: the stakeholder panel's recorded decision, with the phase's values checks, approves the next phase. |
 
 ## T.3 Forward matrix
 
@@ -469,6 +477,23 @@ ADD chapter 13 labels each phase's acceptance criteria `P<n>-AC<m>`, in the orde
 | DLA-PER-023 Contradiction checks use a subject index | M | P2 | 3.6.2 | 7.3.1, 8.4.1 | `ContradictionDetected` | — | — | — |
 | DLA-PER-024 Background work never starves interaction | M | P3 | — | 8.1.4, 13.5 | `BudgetExceeded` | — | SCN-01 | P3-AC4 |
 
+### VAL
+
+| Requirement | Pri | Phase | Ontology | ADD | Interfaces | Decisions | SCN | Gate |
+|---|---|---|---|---|---|---|---|---|
+| DLA-VAL-001 Every phase gate has a values review | M | P0 | — | 13.1, 11.5.6 | `ReviewerDecisionRecorded` | ADR-013 | — | P0-AC4, P1-AC6, P2-AC7, P3-AC5, P4-AC6, P5-AC6, P6-AC5, P7-AC6 |
+| DLA-VAL-002 The panel is constituted and its decisions are recorded with dissent | M | P0 | — | 1.6 (C9), 11.1 | `ReviewerDecisionRecorded` | — | — | P0-AC4 |
+| DLA-VAL-003 Every values check names its proxy and what the proxy misses | M | P0 | — | — | —  | — | — | P0-AC4 |
+| DLA-VAL-004 Extraction quality is measured for each learner group | M | P4 | — | 10.6, 13.6 | `ModelCallCompleted`, `ClaimProposed`, `ProposalRejected` | — | — | P4-AC6 |
+| DLA-VAL-005 Learner-model estimates are equally calibrated across groups | M | P5 | 6.3 | 9.2, 13.7 | `LearnerModelRevised`, `StanceRecorded` | — | SCN-01 | P5-AC6 |
+| DLA-VAL-006 Fairness is measured without profiling learners | M | P4 | — | 11.4 | `ConsentRecorded` | — | — | P4-AC6 |
+| DLA-VAL-007 Learner-facing views meet WCAG 2.2 level AA | M | P5 | — | 9.3 | —  | ADR-017 | — | P5-AC6 |
+| DLA-VAL-008 Learners set the reading level of responses | S | P4 | — | 10.5 | `ResponseDelivered` | — | — | — |
+| DLA-VAL-009 Reliance is measured, shown to the learner and reviewed | M | P5 | — | 14.1 (R8), 10.5 | `ResponseDelivered` | — | SCN-01 | P5-AC6 |
+| DLA-VAL-010 Outreach and responses use no pressure techniques | M | P4 | — | 10.5, 11.5.6 | `ResponseDelivered` | AP10, AP11 | — | P4-AC6 |
+| DLA-VAL-011 Learners can see the DLA's values and where they were applied | S | P5 | — | 11.5.6, 8.2.1 | `GoalAdopted`, `ResponseDelivered` | — | — | — |
+| DLA-VAL-012 Anyone can raise a values concern and receives an answer | M | P5 | — | 8.1, 11.5 | `AgendaItemRequested`, `ReviewerDecisionRecorded` | — | — | P5-AC6 |
+
 ## T.4 Reverse coverage
 
 The tables below list, for each item, the requirements that cite it (area and number, without the `DLA-` prefix). A requirement cites a decision, principle or anti-pattern when it implements or guards against it; it cites a scenario when the scenario exercises it; it cites a gate criterion when its acceptance scenario implements that criterion.
@@ -489,11 +514,11 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | ADR-010 (Local-first escalation) | DEP-007, LMI-008, LMI-009 | 3 |
 | ADR-011 (PatLang) | DIS-009, DEP-001 | 2 |
 | ADR-012 (Subjective logic) | EPI-003, EPI-011, TRU-003 | 3 |
-| ADR-013 (Weak-AI discipline) | IDN-011, IDN-014, SAF-001, SAF-002, SAF-004 | 5 |
+| ADR-013 (Weak-AI discipline) | IDN-011, IDN-014, SAF-001, SAF-002, SAF-004, VAL-001 | 6 |
 | ADR-014 (Trust-gated learning) | EPI-019, EPI-020, TRU-012, COM-012, EVT-015, AUD-004, SAF-005, SAF-006, SAF-008, SAF-009, SAF-010, SAF-012, SAF-013, SAF-017, SAF-018 | 15 |
 | ADR-015 (Deterministic identifiers) | IDN-001, FED-015, EVT-010, EVT-012 | 4 |
 | ADR-016 (Single node first) | FED-001 | 1 |
-| ADR-017 (Open learner models) | EPI-025, IDN-003, IDN-006, INT-008, INT-011, PER-020 | 6 |
+| ADR-017 (Open learner models) | EPI-025, IDN-003, IDN-006, INT-008, INT-011, PER-020, VAL-007 | 7 |
 | ADR-018 (Exact rationals) | EPI-003, EPI-011, TRU-004, EVT-012, PER-014 | 5 |
 | ADR-019 (Declared incoming listeners) | FED-003, DEP-002 | 2 |
 | ADR-020 (Synced commits) | DEP-018, PER-016 | 2 |
@@ -513,8 +538,8 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | AP7 | FED-004, FED-006, FED-007, INT-014, PRV-002, PRV-005 | 6 |
 | AP8 | EPI-005, EVT-005, LMI-001, LMI-002, LMI-015, INT-002 | 6 |
 | AP9 | DEP-007, AUD-001, AUD-003, AUD-008, LMI-008, PER-019 | 6 |
-| AP10 | GOL-011, GOL-015, GOL-017, GOL-018, DIS-016 | 5 |
-| AP11 | GOL-015, GOL-018, DIS-011, REF-009, INT-008, INT-013, INT-018 | 7 |
+| AP10 | GOL-011, GOL-015, GOL-017, GOL-018, DIS-016, VAL-010 | 6 |
+| AP11 | GOL-015, GOL-018, DIS-011, REF-009, INT-008, INT-013, INT-018, VAL-010 | 8 |
 
 **Table T.4: Coverage of anti-patterns.**
 
@@ -539,7 +564,7 @@ The tables below list, for each item, the requirements that cite it (area and nu
 
 | Item | Requirements | Count |
 |---|---|---|
-| SCN-01 | EPI-001, EPI-007, EPI-008, EPI-009, EPI-010, EPI-019, EPI-022, EPI-025, EPI-026, TRU-006, GOL-001, GOL-002, GOL-003, GOL-005, GOL-006, GOL-007, GOL-008, GOL-009, GOL-010, GOL-015, GOL-018, DIS-002, DIS-007, DIS-011, REF-001, REF-006, REF-018, IDN-003, IDN-004, IDN-005, IDN-006, IDN-007, IDN-008, IDN-009, IDN-010, IDN-016, IDN-017, EVT-013, DEP-002, DEP-007, AUD-005, LMI-005, LMI-008, LMI-010, LMI-015, INT-001, INT-002, INT-003, INT-006, INT-007, INT-008, INT-009, INT-010, INT-011, INT-012, INT-014, INT-017, INT-018, PRV-001, PRV-002, PRV-004, PRV-006, PRV-008, PRV-009, PRV-010, PRV-011, PRV-012, PRV-015, PRV-017, PRV-019, SAF-015, SAF-016, PER-003, PER-007, PER-020, PER-024 | 76 |
+| SCN-01 | EPI-001, EPI-007, EPI-008, EPI-009, EPI-010, EPI-019, EPI-022, EPI-025, EPI-026, TRU-006, GOL-001, GOL-002, GOL-003, GOL-005, GOL-006, GOL-007, GOL-008, GOL-009, GOL-010, GOL-015, GOL-018, DIS-002, DIS-007, DIS-011, REF-001, REF-006, REF-018, IDN-003, IDN-004, IDN-005, IDN-006, IDN-007, IDN-008, IDN-009, IDN-010, IDN-016, IDN-017, EVT-013, DEP-002, DEP-007, AUD-005, LMI-005, LMI-008, LMI-010, LMI-015, INT-001, INT-002, INT-003, INT-006, INT-007, INT-008, INT-009, INT-010, INT-011, INT-012, INT-014, INT-017, INT-018, PRV-001, PRV-002, PRV-004, PRV-006, PRV-008, PRV-009, PRV-010, PRV-011, PRV-012, PRV-015, PRV-017, PRV-019, SAF-015, SAF-016, PER-003, PER-007, PER-020, PER-024, VAL-005, VAL-009 | 78 |
 | SCN-02 | EPI-001, EPI-004, EPI-005, EPI-006, EPI-011, EPI-022, EPI-028, TRU-009, TRU-011, TRU-017, TRU-018, TRU-023, TRU-025, GOL-001, DIS-006, DIS-008, DIS-009, DIS-011, DIS-017, DIS-019, DEP-014, AUD-005, AUD-006, LMI-002, LMI-009, LMI-010, LMI-011, LMI-013, LMI-019, INT-004, INT-013, SAF-014 | 32 |
 | SCN-03 | EPI-007, EPI-017, EPI-028, TRU-005, TRU-006, TRU-019, TRU-020, GOL-018, DIS-015, DIS-020, REF-012, IDN-002, IDN-003, IDN-009, IDN-015, IDN-018, COM-001, COM-002, COM-003, COM-004, COM-006, COM-007, COM-008, COM-009, COM-010, COM-011, COM-012, COM-013, COM-014, COM-015, COM-016, COM-017, FED-013, PRV-006, PRV-007, PER-012 | 36 |
 | SCN-04 | TRU-002, TRU-003, TRU-004, TRU-013, TRU-015, IDN-019, FED-001, FED-002, FED-003, FED-004, FED-005, FED-006, FED-007, FED-008, FED-009, FED-010, FED-011, FED-012, FED-013, FED-014, FED-015, FED-016, FED-017, FED-018, FED-019, AUD-007, PRV-002, PRV-003, PRV-004, PRV-005 | 30 |
@@ -554,40 +579,48 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | P0-AC1 | EPI-003, EPI-011, PER-014 | 3 |
 | P0-AC2 | DEP-001, DEP-003, DEP-004, DEP-005, AUD-001, AUD-002, PER-021 | 7 |
 | P0-AC3 | EVT-006 | 1 |
+| P0-AC4 | VAL-001, VAL-002, VAL-003 | 3 |
 | P1-AC1 | EPI-001, EPI-009, EPI-011, GOL-005 | 4 |
 | P1-AC2 | TRU-004, EVT-001, EVT-010, EVT-011, EVT-012, EVT-021, EVT-023, LMI-007, PER-019 | 9 |
 | P1-AC3 | EVT-002, EVT-007, EVT-008, EVT-009, PER-006 | 5 |
 | P1-AC4 | EPI-010, AUD-005, AUD-006 | 3 |
 | P1-AC5 | PER-009, PER-022 | 2 |
+| P1-AC6 | VAL-001 | 1 |
 | P2-AC1 | TRU-001, TRU-005, TRU-011, TRU-015 | 4 |
 | P2-AC2 | EPI-013, TRU-009, TRU-014, TRU-025 | 4 |
 | P2-AC3 | TRU-003 | 1 |
 | P2-AC4 | TRU-006, TRU-008 | 2 |
 | P2-AC5 | EPI-014, EPI-023, TRU-022, REF-011 | 4 |
 | P2-AC6 | EPI-018, EPI-019, SAF-005, SAF-007, SAF-008 | 5 |
+| P2-AC7 | VAL-001 | 1 |
 | P3-AC1 | DIS-001, DIS-002, DIS-004, DIS-008, DIS-009, DIS-013, DIS-016 | 7 |
 | P3-AC2 | TRU-021, GOL-011, GOL-012, GOL-016, GOL-017, REF-002, AUD-014 | 7 |
 | P3-AC3 | TRU-017, DIS-009, DIS-014, DIS-015 | 4 |
 | P3-AC4 | GOL-015, PER-024 | 2 |
+| P3-AC5 | VAL-001 | 1 |
 | P4-AC1 | IDN-012, EVT-011, LMI-007, LMI-015, INT-007, INT-016 | 6 |
 | P4-AC2 | EVT-005, AUD-011, LMI-001, LMI-002, LMI-006 | 5 |
 | P4-AC3 | INT-002, INT-003, INT-006 | 3 |
 | P4-AC4 | SAF-001, SAF-002 | 2 |
 | P4-AC5 | LMI-004, LMI-005, LMI-017 | 3 |
+| P4-AC6 | VAL-001, VAL-004, VAL-006, VAL-010 | 4 |
 | P5-AC1 | EPI-008, EPI-025, TRU-016, REF-006, REF-007, REF-010, IDN-005, IDN-011 | 8 |
 | P5-AC2 | IDN-006, IDN-016, INT-008, INT-009, INT-011, INT-012, INT-014, PRV-002, PRV-004, PRV-011, PER-007 | 11 |
 | P5-AC3 | DEP-009, PRV-008, PRV-009, PRV-010, PRV-017 | 5 |
 | P5-AC4 | EVT-015, EVT-025, AUD-004, AUD-012, SAF-010, SAF-011, SAF-012, SAF-019, PER-004, PER-005 | 10 |
 | P5-AC5 | IDN-004, AUD-009, PRV-001, PRV-014, PRV-016, SAF-004, SAF-013, SAF-017, PER-001 | 9 |
+| P5-AC6 | VAL-001, VAL-005, VAL-007, VAL-009, VAL-012 | 5 |
 | P6-AC1 | COM-001, COM-002, COM-003, COM-004, COM-005, COM-006 | 6 |
 | P6-AC2 | COM-007, COM-008, COM-015 | 3 |
 | P6-AC3 | IDN-002, IDN-003, COM-009, COM-010, PRV-006, PRV-007 | 6 |
 | P6-AC4 | COM-012, AUD-010, SAF-008, SAF-009 | 4 |
+| P6-AC5 | VAL-001 | 1 |
 | P7-AC1 | FED-006, FED-007, FED-008, FED-019, PRV-005 | 5 |
 | P7-AC2 | FED-005, FED-014 | 2 |
 | P7-AC3 | TRU-013, FED-010 | 2 |
 | P7-AC4 | FED-002, FED-004, FED-011, FED-017 | 4 |
 | P7-AC5 | FED-013 | 1 |
+| P7-AC6 | VAL-001 | 1 |
 
 **Table T.7: Requirements by area, priority and phase.**
 
@@ -609,11 +642,12 @@ The tables below list, for each item, the requirements that cite it (area and nu
 | PRV | 16 | 2 | 1 | 19 | 17 | P1 4, P4 1, P5 14 |
 | SAF | 19 | 0 | 0 | 19 | 19 | P2 5, P3 2, P4 2, P5 10 |
 | PER | 19 | 5 | 0 | 24 | 19 | P0 2, P1 7, P2 3, P3 1, P4 2, P5 8, P6 1 |
-| **All** | 258 | 60 | 6 | 324 | 285 | |
+| VAL | 10 | 2 | 0 | 12 | 13 | P0 3, P4 4, P5 5 |
+| **All** | 268 | 62 | 6 | 336 | 298 | |
 
 ## T.5 Coverage findings
 
-**Every item is covered.** Each of the 22 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 37 exit-gate criteria is cited by at least one requirement, and every one of the 258 Must requirements has at least one acceptance scenario (285 scenarios in all).
+**Every item is covered.** Each of the 22 decision records, the 11 architectural principles, the 14 anti-patterns, the 7 scenarios and the 45 exit-gate criteria is cited by at least one requirement, and every one of the 268 Must requirements has at least one acceptance scenario (298 scenarios in all).
 
 **Thin coverage.** Some items are covered by only one requirement, which is adequate where the item is narrow and worth watching where it is broad:
 
@@ -626,4 +660,4 @@ The tables below list, for each item, the requirements that cite it (area and nu
 
 **Exit-gate criteria that depend on artefacts outside the system.** P5-AC5 (pilot readiness) depends on a completed DPIA and P6-AC1 on a synthetic dataset with planted structure. The requirements specify what the system must produce for them (DLA-PRV-014, DLA-COM-006); the DPIA template and the dataset are test assets to be built in P5 and P6.
 
-**Executability.** The acceptance scenarios of all sixteen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 16 files, applied each area's Background, and reported 285 scenarios and 1,741 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.
+**Executability.** The acceptance scenarios of all seventeen areas were extracted into one feature file per area (feature header first, then the scenarios in order) and run through PatLang's Gherkin runner (`self_hosting/lib/gherkin.patlang`) with no step definitions registered. The runner read all 17 files, applied each area's Background, and reported 298 scenarios and 1,827 steps, every step failing as "undefined step" and nothing failing to parse. That is the expected state before step definitions exist: it shows that the scenarios are in the dialect the runner accepts, and gives the list of step templates to implement in phase P0.

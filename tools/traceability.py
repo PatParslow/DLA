@@ -1,7 +1,7 @@
 """Regenerate or check the traceability matrix of Volume 1.
 
 The matrix (docs/01-requirements/traceability.md) is derived from the metadata
-lines of every requirement in docs/01-requirements/0[2-8]-*.md: Priority, Phase,
+lines of every requirement in docs/01-requirements/0[2-9]-*.md: Priority, Phase,
 Verification, Gate, Sources, Interfaces and Scenarios. This script rebuilds the
 forward matrix (section T.3, Table T.1) and the reverse-coverage tables
 (section T.4, Tables T.2 to T.7) and puts them in place. The prose sections
@@ -26,7 +26,7 @@ MATRIX = os.path.join(REQ_DIR, "traceability.md")
 ADR_DIR = os.path.join(ROOT, "docs", "09-adr")
 
 AREAS = ["EPI", "TRU", "GOL", "DIS", "REF", "IDN", "COM", "FED",
-         "EVT", "DEP", "AUD", "LMI", "INT", "PRV", "SAF", "PER"]
+         "EVT", "DEP", "AUD", "LMI", "INT", "PRV", "SAF", "PER", "VAL"]
 
 # Short names used in Table T.2. A new ADR needs an entry here.
 ADR_LABELS = {
@@ -50,7 +50,7 @@ def read(path):
 
 def requirements():
     reqs = []
-    for f in sorted(glob.glob(os.path.join(REQ_DIR, "0[2-8]-*.md"))):
+    for f in sorted(glob.glob(os.path.join(REQ_DIR, "0[2-9]-*.md"))):
         parts = re.split(r"^### (DLA-[A-Z]{3}-\d{3}): (.*)$", read(f), flags=re.M)
         for i in range(1, len(parts), 3):
             rid, title, body = parts[i], parts[i + 1], parts[i + 2]

@@ -36,6 +36,7 @@ The register is numbered GAP-01 to GAP-28. Volume 7 used GAP-04 to GAP-10 and GA
 | GAP-26 | Hashing, serialisation and queue primitives too slow for the sequencer's throughput target | medium | P1 (DLA-PER-016) | — |
 | GAP-27 | Authenticated encryption slow beside hashing | medium | P5 (crypto-shredding), P7 | — |
 | GAP-28 | TLS server handshakes cost about 3 seconds each | low (designed around) | P4, P7 (only if a service terminates TLS) | — |
+| GAP-29 | No property-based testing library | low (worked around) | P0 | — |
 
 The upstream column links the issue on PatLang's public tracker ([github.com/PatParslow/PatLang](https://github.com/PatParslow/PatLang/issues)) where one exists; "—" means none has been filed. When an upstream issue is filed or closed, this table is updated with it. Severity reflects the gap's effect after the workaround: "high" means the workaround leaves a real limitation or risk; "low" means the design has absorbed it; "closed" means PatLang now provides the capability.
 
@@ -449,6 +450,18 @@ The cost is per connection and does not grow with the number served. After the h
 **Proposed change.** In PatLang:
 - session resumption (tickets or pre-shared keys) in the server;
 - faster P-256 signing, with the runtime-level arithmetic proposed for GAP-26 and GAP-27.
+
+### GAP-29. No property-based testing library
+
+**Need.** Some facts about the DLA's modules hold for every input, not only for the worked examples: every opinion built from stored weights has b + d + u = 1 and u > 0, decay never moves an opinion away from uncertainty, canonical serialisation round-trips, an event at or below a service's watermark changes nothing (Volume 10, chapter 2, section 2.2). Checking them needs many generated inputs and, when one fails, a small failing case to read.
+
+**What PatLang has.** Seeded generation, written per use: `self_hosting/lib/engine_fuzz.patlang` builds test programs from a seed with a linear congruential generator and checks that the interpreter and the compiler agree on them. `self_hosting/lib/stochastic_bdd.patlang` checks an observed frequency against a declared probability over many trials. Neither offers reusable generators for values (integers, rationals, lists, records) or shrinking of a failing input to a smaller one, as QuickCheck does.
+
+**Impact.** Property tests can be written, but each writes its own generator, and a failure is reported as a seed and a possibly large input that has to be reduced by hand.
+
+**Workaround.** Seeded generators in the DLA's test library, a fixed number of cases per build, and the failing seed in the failure message so that the case can be replayed (Volume 10, chapter 2, section 2.2).
+
+**Proposed change.** A property-testing library: generators for PatLang's value classes, combinators for records and lists, a `for_all(generator, property, cases, seed)` runner, and shrinking of a failing case.
 
 ## 9.3 Practices that avoid traps
 

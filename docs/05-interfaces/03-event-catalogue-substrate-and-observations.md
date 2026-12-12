@@ -749,7 +749,7 @@ An item is scheduled either because a service asked (`AgendaItemRequested`) or b
 
 | Field | Type | Req | Meaning |
 |-------|------|-----|---------|
-| `item_type` | string | R | One of the item types of ADD chapter 8, Table 8.1: `claim-review`, `trust-review`, `goal-review`, `gap-consideration`, `investigation-step`, `self-prediction-check`, `self-prediction`, `reflection-sweep`, `identity-review`, `community-window`, `expiry`, `retention`, `snapshot`, `verification-replay`, `outreach`, `erasure-step`. |
+| `item_type` | string | R | One of the item types of ADD chapter 8, Table 8.1: `claim-review`, `trust-review`, `goal-review`, `gap-consideration`, `investigation-step`, `self-prediction-check`, `self-prediction`, `reflection-sweep`, `identity-review`, `community-window`, `expiry`, `retention`, `snapshot`, `verification-replay`, `outreach`, `erasure-step`, `values-review`. |
 | `owner_service` | string | R | The service that will perform the work. |
 | `target` | ElementRef | N | The element the work concerns, or `null` for scope-wide work (a sweep). |
 | `scope` | string | O | Free description of the scope when `target` is `null`, at most 256 characters. |
