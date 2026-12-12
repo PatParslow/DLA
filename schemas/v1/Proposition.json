@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/Proposition",
+  "type": "object",
+  "required": [
+    "lang",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "lang": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "structured": {
+      "type": "object",
+      "required": [
+        "args",
+        "polarity",
+        "predicate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "predicate": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "polarity": {
+          "type": "boolean"
+        },
+        "args": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "ElementRef"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "lit"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "lit": {
+                    "type": [
+                      "string",
+                      "integer",
+                      "boolean"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "rat"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "rat": {
+                    "$ref": "SignedRational"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

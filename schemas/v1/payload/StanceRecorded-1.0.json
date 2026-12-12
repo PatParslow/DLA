@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/StanceRecorded-1.0",
+  "title": "StanceRecorded",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "stance": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(stance))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(stance)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "claim": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "holder": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "position": {
+      "enum": [
+        "accept",
+        "reject",
+        "suspend"
+      ]
+    },
+    "opinion": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "rationale": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "inferred": {
+      "type": "boolean"
+    },
+    "since": {
+      "type": "integer"
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "claim",
+    "holder",
+    "inferred",
+    "opinion",
+    "position",
+    "proposal",
+    "rationale",
+    "since",
+    "stance"
+  ]
+}

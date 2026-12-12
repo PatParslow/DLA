@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/EventLogInitialised-1.0",
+  "title": "EventLogInitialised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "dla_id": {
+      "type": "string"
+    },
+    "self": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "owner_name": {
+      "type": "string"
+    },
+    "instance_public_key": {
+      "type": "string"
+    },
+    "catalogue_version": {
+      "type": "string"
+    },
+    "registry_digest": {
+      "type": "string"
+    },
+    "config_digest": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "catalogue_version",
+    "config_digest",
+    "display_name",
+    "dla_id",
+    "instance_public_key",
+    "owner_name",
+    "registry_digest",
+    "self"
+  ]
+}

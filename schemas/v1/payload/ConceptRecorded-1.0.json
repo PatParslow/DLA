@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ConceptRecorded-1.0",
+  "title": "ConceptRecorded",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "concept": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "preferred_label": {
+      "$ref": "https://dla.example/schema/v1/Label"
+    },
+    "concept_type": {
+      "enum": [
+        "topic",
+        "skill",
+        "practice",
+        "value",
+        "misconception-pattern"
+      ]
+    },
+    "scope_note": {
+      "type": "string"
+    },
+    "broader": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(concept))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "definition_claims": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "originating_community": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "concept",
+    "concept_type",
+    "content_hash",
+    "preferred_label",
+    "proposal"
+  ]
+}

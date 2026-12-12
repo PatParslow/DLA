@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/SelfPredictionChecked-1.0",
+  "title": "SelfPredictionChecked",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "prediction": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "contract_check": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "outcome_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "instrument",
+            "person",
+            "measurement"
+          ]
+        }
+      },
+      "required": [
+        "event",
+        "kind"
+      ]
+    },
+    "result": {
+      "enum": [
+        "correct",
+        "incorrect",
+        "uncheckable"
+      ]
+    },
+    "domain": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept|role))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|role)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "follow_up": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trust_outcome": {
+          "enum": [
+            "positive",
+            "negative",
+            "none"
+          ]
+        },
+        "evidence_direction": {
+          "enum": [
+            "supports",
+            "refutes",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "evidence_direction",
+        "trust_outcome"
+      ]
+    }
+  },
+  "required": [
+    "contract_check",
+    "domain",
+    "follow_up",
+    "outcome_source",
+    "prediction",
+    "result"
+  ]
+}

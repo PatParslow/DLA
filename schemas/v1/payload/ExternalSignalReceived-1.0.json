@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ExternalSignalReceived-1.0",
+  "title": "ExternalSignalReceived",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "source_system": {
+      "type": "string"
+    },
+    "issuer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(organisation|person|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(organisation|person|dla)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "signal_kind": {
+      "enum": [
+        "timetable-change",
+        "assessment-date",
+        "enrolment-list",
+        "calendar",
+        "feed-item",
+        "webhook"
+      ]
+    },
+    "body": {
+      "type": "object"
+    },
+    "body_blob": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "about": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "external_time": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "issuer",
+    "signal_kind",
+    "source_system"
+  ]
+}

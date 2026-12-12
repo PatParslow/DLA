@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/CommunityDissolved-1.0",
+  "title": "CommunityDissolved",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "community": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "reason": {
+      "enum": [
+        "quiet",
+        "merged"
+      ]
+    },
+    "successor": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "last_active_window": {
+      "type": "integer"
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "community",
+    "explanation",
+    "last_active_window",
+    "reason"
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/EntityRevised-1.0",
+  "title": "EntityRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "element": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept|resource|activity|person|organisation|role|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|resource|activity|person|organisation|role|dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "preferred_label": {
+          "$ref": "https://dla.example/schema/v1/Label"
+        },
+        "scope_note": {
+          "type": "string"
+        },
+        "aliases_added": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/Label"
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "aliases_removed": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/Label"
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "external_refs_added": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/ExternalRef"
+          }
+        },
+        "external_refs_removed": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/ExternalRef"
+          }
+        },
+        "definition_claims_added": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(person|organisation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|organisation)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "subject": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(person|dla|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla|community)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "contact_channels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "is_principal": {
+          "type": "boolean"
+        },
+        "consent_ref": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        }
+      }
+    },
+    "reason": {
+      "enum": [
+        "usage-shift",
+        "rectification",
+        "correction",
+        "identity-pin",
+        "consent-linked",
+        "merge-alias"
+      ]
+    },
+    "cause": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "cause",
+    "changes",
+    "element",
+    "reason",
+    "revision"
+  ]
+}

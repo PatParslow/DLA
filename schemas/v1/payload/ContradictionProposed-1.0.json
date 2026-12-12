@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ContradictionProposed-1.0",
+  "title": "ContradictionProposed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "members": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(claim|stance))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim|stance)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          {
+            "$ref": "https://dla.example/schema/v1/PendingRef"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "conflict_type": {
+      "enum": [
+        "direct",
+        "exclusive",
+        "inferential",
+        "stance-claim",
+        "stance-stance",
+        "prediction-outcome",
+        "temporal"
+      ]
+    },
+    "basis": {
+      "enum": [
+        "rule",
+        "model-judgement",
+        "testimony"
+      ]
+    },
+    "rule": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "basis",
+    "conflict_type",
+    "members"
+  ]
+}

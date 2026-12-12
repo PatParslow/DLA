@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ReviewCompleted-1.0",
+  "title": "ReviewCompleted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "review_kind": {
+      "enum": [
+        "claim-review",
+        "trust-review",
+        "goal-review",
+        "identity-review",
+        "reflection-sweep",
+        "community-window",
+        "policy-review",
+        "retention-review"
+      ]
+    },
+    "item": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "scope": {
+      "type": "string"
+    },
+    "elements_reviewed": {
+      "type": "integer"
+    },
+    "state_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "element": {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "element",
+          "from",
+          "rule",
+          "to"
+        ]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding_kind": {
+            "enum": [
+              "contradictions-found",
+              "stale-claims",
+              "consolidation-candidates",
+              "trust-anomaly",
+              "goal-conflict",
+              "concentration",
+              "uncheckable-predictions",
+              "self-model-static",
+              "quiet-period-violation",
+              "other"
+            ]
+          },
+          "about": {
+            "type": "array",
+            "items": {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            "uniqueItems": true,
+            "x-set": true
+          },
+          "note": {
+            "type": "string"
+          },
+          "statistics": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "about",
+          "finding_kind",
+          "note"
+        ]
+      }
+    },
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "elements_reviewed",
+    "review_kind",
+    "scope"
+  ]
+}

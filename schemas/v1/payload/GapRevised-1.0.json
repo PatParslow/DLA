@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/GapRevised-1.0",
+  "title": "GapRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "gap": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(gap))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(gap)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "salience": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "previous_salience": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "state": {
+      "enum": [
+        "open",
+        "investigating",
+        "resolved",
+        "accepted"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "inputs-changed",
+        "reopened-resolution-weakened",
+        "reopened-salience-rose",
+        "sweep-rescore"
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "explanation",
+    "gap",
+    "previous_salience",
+    "reason",
+    "salience",
+    "state"
+  ]
+}

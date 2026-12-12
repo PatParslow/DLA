@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/LearnerModelContested-1.0",
+  "title": "LearnerModelContested",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "learner": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "element": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim|stance|goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim|stance|goal)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "contest_kind": {
+      "enum": [
+        "disagree",
+        "correct-fact",
+        "withdraw-stance",
+        "explain-more"
+      ]
+    },
+    "statement": {
+      "type": "string"
+    },
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "activity",
+    "contest_kind",
+    "element",
+    "learner",
+    "statement"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/ElementRef",
+  "type": "string",
+  "pattern": "^(@self(:[a-z]+)?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim|stance|evidence|trust|goal|question|gap|method|investigation|contradiction|person|dla|community|concept|resource|organisation|role|relationship|participation|activity|event|explanation)/[0-9]{10}(#[a-z_]+)?)$"
+}

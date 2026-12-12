@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/LearnerModelRevised-1.0",
+  "title": "LearnerModelRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "learner": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "reason": {
+      "enum": [
+        "monthly-review",
+        "contest",
+        "rectification",
+        "incremental",
+        "consent-change"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "added": {
+            "type": "array",
+            "items": {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            "uniqueItems": true,
+            "x-set": true
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            "uniqueItems": true,
+            "x-set": true
+          }
+        },
+        "required": [
+          "component"
+        ]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strengths": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "to_work_on": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(gap|claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(gap|claim)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "open_misconceptions": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(contradiction))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(contradiction)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "strands_changed": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(relationship))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(relationship)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        }
+      }
+    },
+    "stale_inferences": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(stance))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(stance)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "cause": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "cause",
+    "components",
+    "learner",
+    "reason",
+    "summary"
+  ]
+}

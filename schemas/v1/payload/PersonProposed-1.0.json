@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/PersonProposed-1.0",
+  "title": "PersonProposed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "display_name": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "external_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ExternalRef"
+      }
+    },
+    "mention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "event": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "event",
+        "text"
+      ]
+    },
+    "principal_candidate": {
+      "type": "boolean"
+    },
+    "same_as_candidates": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    }
+  },
+  "required": [
+    "display_name"
+  ]
+}

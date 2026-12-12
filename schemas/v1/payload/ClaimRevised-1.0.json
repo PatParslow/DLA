@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ClaimRevised-1.0",
+  "title": "ClaimRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "claim": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "reason": {
+      "enum": [
+        "structured-form-added",
+        "wording-sharpened",
+        "scope-qualified",
+        "validity-closed",
+        "contested",
+        "uncontested",
+        "destabilised",
+        "disclosure-raised"
+      ]
+    },
+    "proposition": {
+      "$ref": "https://dla.example/schema/v1/Proposition"
+    },
+    "validity": {
+      "$ref": "https://dla.example/schema/v1/ValidityInterval"
+    },
+    "state": {
+      "enum": [
+        "active",
+        "contested",
+        "stable"
+      ]
+    },
+    "element_disclosure": {
+      "$ref": "https://dla.example/schema/v1/DisclosureClass"
+    },
+    "cause": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "content_hash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cause",
+    "claim",
+    "reason",
+    "revision"
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/MethodRegistered-1.0",
+  "title": "MethodRegistered",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "method": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(method))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(method)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "method_family": {
+      "enum": [
+        "empirical",
+        "analytical",
+        "documentary",
+        "social",
+        "reflective"
+      ]
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/Condition"
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/Condition"
+      }
+    },
+    "evidence_kind": {
+      "enum": [
+        "observation",
+        "measurement",
+        "experiment",
+        "document",
+        "conversation",
+        "testimony",
+        "benchmark",
+        "inference",
+        "simulation",
+        "self-prediction-check"
+      ]
+    },
+    "expected_weight": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "cost": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "requires_human": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "ethics_constraints": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "binding": {
+      "type": "string"
+    },
+    "approval": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "binding",
+    "cost",
+    "effects",
+    "evidence_kind",
+    "expected_weight",
+    "method",
+    "method_family",
+    "name",
+    "preconditions"
+  ]
+}

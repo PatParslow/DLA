@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ClaimClassified-1.0",
+  "title": "ClaimClassified",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "claim": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "from": {
+      "enum": [
+        "foundational",
+        "operational",
+        "ephemeral"
+      ]
+    },
+    "to": {
+      "enum": [
+        "foundational",
+        "operational",
+        "ephemeral"
+      ]
+    },
+    "migration": {
+      "enum": [
+        "promotion",
+        "consolidation",
+        "demotion"
+      ]
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gating": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "g": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        },
+        "threshold": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        },
+        "requested": {
+          "enum": [
+            "foundational",
+            "operational",
+            "ephemeral"
+          ]
+        }
+      },
+      "required": [
+        "g",
+        "requested",
+        "threshold"
+      ]
+    },
+    "proposal": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "approval": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "claim",
+    "expires_at",
+    "explanation",
+    "from",
+    "migration",
+    "to"
+  ]
+}

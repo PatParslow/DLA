@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/DisclosureGranted-1.0",
+  "title": "DisclosureGranted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "grant": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "grantor": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|community|organisation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|community|organisation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "subject": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "dla",
+            "person",
+            "community"
+          ]
+        },
+        "pin": {
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "scope": {
+      "type": "object"
+    },
+    "granularity": {
+      "enum": [
+        "claim",
+        "summary",
+        "statistic"
+      ]
+    },
+    "purpose": {
+      "enum": [
+        "peer-matching",
+        "participation",
+        "community-statistics",
+        "credential-verification",
+        "mentoring-support",
+        "identity-linking",
+        "research"
+      ]
+    },
+    "onward": {
+      "type": "boolean"
+    },
+    "retention": {
+      "type": "string"
+    },
+    "expires_at": {
+      "type": "integer"
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "expires_at",
+    "grant",
+    "grantor",
+    "granularity",
+    "onward",
+    "purpose",
+    "recipient",
+    "request",
+    "retention",
+    "scope",
+    "subject"
+  ]
+}

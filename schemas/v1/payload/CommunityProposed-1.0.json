@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/CommunityProposed-1.0",
+  "title": "CommunityProposed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "principals": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(person|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "pseudonymous_count": {
+      "type": "integer"
+    },
+    "domain": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(concept))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "windows": {
+      "type": "integer"
+    },
+    "signals": {
+      "type": "object"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "predecessor": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "channel_consent": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "channel_consent",
+    "domain",
+    "pseudonymous_count",
+    "signals",
+    "windows"
+  ]
+}

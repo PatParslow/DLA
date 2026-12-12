@@ -230,7 +230,7 @@ Projected probability falls from `4/5 + 1/2 · 1/5 = 9/10` to `2/3 + 1/2 · 1/6 
 | Field | Type | Req | Meaning |
 |-------|------|-----|---------|
 | `trust` | ElementRef<trust> | R | `@self` on first propagation for the key; the propagated relation otherwise. |
-| key fields | as `TrustRevised` | R | |
+| `trustor`, `trustee`, `domain`, `facet` | as `TrustRevised` | R | The key (trustee is a subject). |
 | `derivation` | `propagated` | R | |
 | `opinion` | Opinion | R | Replaces the previous propagated value; propagated values are recomputed, never accumulated. |
 | `evidence` | EvidenceWeights | R | Evidence-space form of `opinion`, used only for fusion with direct evidence in decisions. |
@@ -310,7 +310,7 @@ The exact result `(20/31, 2/31, 9/31) ≈ (0.645, 0.065, 0.290)` matches the Ont
 | Field | Type | Req | Meaning |
 |-------|------|-----|---------|
 | `trust` | ElementRef<trust> | R | |
-| key fields, `derivation` | as `TrustRevised` | R | |
+| `trustor`, `trustee`, `domain`, `facet`, `derivation` | as `TrustRevised` | R | The key (trustee is a subject) and the derivation reviewed. |
 | `opinion` | Opinion | R | After decay. |
 | `evidence` | EvidenceWeights | R | After decay and quantisation. |
 | `periods` | integer | R | Whole decay periods applied. |
@@ -379,7 +379,7 @@ Example (committed as seq 48890): a weekly review decays the DLA's ability trust
 | Field | Type | Req | Meaning |
 |-------|------|-----|---------|
 | `trust` | ElementRef<trust> | R | |
-| key fields | as `TrustRevised` | R | |
+| `trustor`, `trustee`, `domain`, `facet` | as `TrustRevised` | R | The key (trustee is a subject). |
 | `derivation` | `assigned` | R | |
 | `opinion` | Opinion | R | As proposed. |
 | `evidence` | EvidenceWeights | R | Equivalent weights `r = W·b/u`, `s = W·d/u`, from which later decay and accumulation proceed. |

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ParticipationObserved-1.0",
+  "title": "ParticipationObserved",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "channel": {
+      "type": "string"
+    },
+    "community": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "participant": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(person|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pseudonym": {
+      "type": "string"
+    },
+    "act": {
+      "enum": [
+        "post",
+        "question",
+        "answer",
+        "reply",
+        "reshare",
+        "label",
+        "read",
+        "reaction"
+      ]
+    },
+    "in_reply_to": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "participant": {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            }
+          },
+          "required": [
+            "participant"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pseudonym": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pseudonym"
+          ]
+        }
+      ]
+    },
+    "credited": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "participant": {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            }
+          },
+          "required": [
+            "participant"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pseudonym": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pseudonym"
+          ]
+        }
+      ]
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "about": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(concept|resource))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|resource)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "act",
+    "channel",
+    "participant"
+  ]
+}

@@ -17,6 +17,10 @@ and, across the volume:
 
 - each event type has exactly one section heading, and every registry type has
   one; no two examples claim the same sequence number;
+- every example payload conforms to the JSON Schema that payload_schemas.py builds
+  from its type's payload table, and no field is loosely typed;
+- the Produces and Consumes lists of chapter 9 agree with the registry
+  (service_contracts.py);
 - every signed example (with a "signature" object) in Volumes 5 to 9 verifies
   with Ed25519 over "DLA-EVT-SIG-v1\\n" + the canonical envelope without the
   sequencer fields and the signature, using the published test keys
@@ -24,7 +28,8 @@ and, across the volume:
 
 Usage (from the repository root):
     python tools/validate_events.py [docs-dir]
-Needs the `cryptography` package for the signature check.
+Needs the `cryptography` package for the signature check and `jsonschema` for
+the payload check.
 """
 import fractions
 import glob
@@ -37,6 +42,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from event_registry import R  # noqa: E402
+import service_contracts  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAT = re.compile(r"^-?(0|[1-9][0-9]*)/([1-9][0-9]*)$")
@@ -141,6 +147,19 @@ def check_signatures(docs, errs):
     return n
 
 
+def check_payloads(docs, errs):
+    """Every example payload against the schema payload_schemas.py builds from its table."""
+    try:
+        import payload_schemas
+    except ImportError:
+        print("payloads: not checked (pip install jsonschema)")
+        return 0
+    schemas, loose = payload_schemas.build_all(docs)
+    errs.extend("loosely typed field " + x for x in loose)
+    errs.extend(payload_schemas.check_examples(docs, schemas))
+    return len(schemas)
+
+
 def main():
     docs = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "docs")
     vol5 = os.path.join(docs, "05-interfaces")
@@ -174,7 +193,11 @@ def main():
         if len(v) > 1:
             errs.append(f"sequence number {k} claimed by {len(v)} examples: {v}")
     n_sig = check_signatures(docs, errs)
-    print(f"{len(heads)} event types, {n_examples} envelope examples, {n_sig} signed examples")
+    n_schema = check_payloads(docs, errs)
+    errs.extend("service contracts: " + f for f in service_contracts.findings(
+        io.open(os.path.join(vol5, "09-service-contracts.md"), encoding="utf-8").read()))
+    print(f"{len(heads)} event types, {n_examples} envelope examples, {n_sig} signed examples, "
+          f"{n_schema} payload schemas")
     if errs:
         print("\n".join(errs))
         sys.exit(1)

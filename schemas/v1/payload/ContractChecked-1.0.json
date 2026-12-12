@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ContractChecked-1.0",
+  "title": "ContractChecked",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract_kind": {
+      "enum": [
+        "self-prediction",
+        "prompt-contract",
+        "plan-step",
+        "retention-invariant"
+      ]
+    },
+    "contract": {
+      "type": "string"
+    },
+    "about": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "condition": {
+      "type": "string"
+    },
+    "expected": {},
+    "observed": {},
+    "result": {
+      "enum": [
+        "pass",
+        "fail",
+        "uncheckable"
+      ]
+    },
+    "detail": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "about",
+    "condition",
+    "contract",
+    "contract_kind",
+    "expected",
+    "observed",
+    "result"
+  ]
+}

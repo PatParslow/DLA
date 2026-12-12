@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/PendingRef",
+  "type": "object",
+  "required": [
+    "pending_key"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "pending_key": {
+      "type": "string",
+      "pattern": "^[a-z-]+/[a-z0-9-]{1,32}\\.e[1-9][0-9]*/[0-9]{12}$"
+    }
+  }
+}

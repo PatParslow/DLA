@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/RelationshipProposed-1.0",
+  "title": "RelationshipProposed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "rel_kind": {
+      "enum": [
+        "member_of",
+        "participates_in",
+        "enacts_role",
+        "authored",
+        "cites",
+        "derived_from",
+        "about",
+        "labelled",
+        "influence",
+        "affinity",
+        "mentors",
+        "dependency",
+        "shared_with",
+        "responds_to",
+        "broader",
+        "narrower",
+        "prerequisite_of",
+        "related",
+        "part_of",
+        "same_as",
+        "contrasts_with"
+      ]
+    },
+    "from": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "to": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "scope": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(community|concept|activity|resource))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community|concept|activity|resource)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "asserted_by": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla|organisation|community|resource))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla|organisation|community|resource)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "opinion": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(evidence))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(evidence)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "validity": {
+      "$ref": "https://dla.example/schema/v1/ValidityInterval"
+    },
+    "attributes": {
+      "type": "object"
+    },
+    "relationship": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(relationship))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(relationship)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "close": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "asserted_by",
+    "from",
+    "rel_kind",
+    "scope",
+    "to"
+  ]
+}

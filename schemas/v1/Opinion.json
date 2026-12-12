@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/Opinion",
+  "type": "object",
+  "required": [
+    "a",
+    "b",
+    "d",
+    "u"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "a": {
+      "$ref": "Rational"
+    },
+    "b": {
+      "$ref": "Rational"
+    },
+    "d": {
+      "$ref": "Rational"
+    },
+    "u": {
+      "$ref": "Rational"
+    }
+  }
+}

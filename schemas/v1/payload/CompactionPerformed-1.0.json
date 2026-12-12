@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/CompactionPerformed-1.0",
+  "title": "CompactionPerformed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "compaction_point": {
+      "type": "integer"
+    },
+    "snapshot": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "rule": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "job": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "events_compacted": {
+      "type": "integer"
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "segment_first_seq": {
+            "type": "integer"
+          },
+          "original_file_sha256": {
+            "type": "string"
+          },
+          "replacement_file_sha256": {
+            "type": "string"
+          },
+          "records_rewritten": {
+            "type": "integer"
+          },
+          "record_hashes": {
+            "$ref": "https://dla.example/schema/v1/ContentRef"
+          }
+        },
+        "required": [
+          "original_file_sha256",
+          "record_hashes",
+          "records_rewritten",
+          "replacement_file_sha256",
+          "segment_first_seq"
+        ]
+      }
+    }
+  },
+  "required": [
+    "compaction_point",
+    "events_compacted",
+    "job",
+    "rule",
+    "segments",
+    "snapshot"
+  ]
+}

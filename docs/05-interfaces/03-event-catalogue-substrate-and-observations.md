@@ -184,7 +184,7 @@ One event type serves four registries, because all four have the same shape: a n
     "name": {"type": "string", "pattern": "^([A-Z][A-Za-z]+|[a-z][a-z0-9_.-]{0,63})$"},
     "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.(0|[1-9][0-9]*))?$"},
     "status": {"enum": ["current", "deprecated"]},
-    "schema": {"$ref": "ContentRef"},
+    "schema": {"$ref": "../ContentRef"},
     "schema_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "category": {"enum": ["observation", "proposal", "state"]},
     "producers": {"type": "array", "items": {"type": "string"}, "uniqueItems": true, "minItems": 1},
@@ -1202,7 +1202,7 @@ The record of what the DLA said, to whom, and which plan it realised (ADD chapte
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dla.example/schema/v1/payload/ResponseDelivered-1.0#/$defs/ResponsePlan",
+  "title": "ResponsePlan",
   "type": "object",
   "required": ["moves"],
   "additionalProperties": false,
@@ -1213,11 +1213,11 @@ The record of what the DLA said, to whom, and which plan it realised (ADD chapte
         "type": "object", "required": ["confidence", "move"], "additionalProperties": false,
         "properties": {
           "move": {"enum": ["answer", "explain", "ask", "suggest-peer", "offer-exercise", "decline", "qualify", "refer"]},
-          "claims": {"type": "array", "items": {"$ref": "ElementRef"}, "uniqueItems": true, "minItems": 1},
-          "explanations": {"type": "array", "items": {"$ref": "ElementRef"}, "uniqueItems": true, "minItems": 1},
-          "resources": {"type": "array", "items": {"$ref": "ElementRef"}, "uniqueItems": true, "minItems": 1},
+          "claims": {"type": "array", "items": {"$ref": "../ElementRef"}, "uniqueItems": true, "minItems": 1},
+          "explanations": {"type": "array", "items": {"$ref": "../ElementRef"}, "uniqueItems": true, "minItems": 1},
+          "resources": {"type": "array", "items": {"$ref": "../ElementRef"}, "uniqueItems": true, "minItems": 1},
           "confidence": {"enum": ["strong", "some", "mixed", "none", "not-applicable"]},
-          "attribution": {"type": "array", "items": {"$ref": "ElementRef"}, "uniqueItems": true, "minItems": 1}
+          "attribution": {"type": "array", "items": {"$ref": "../ElementRef"}, "uniqueItems": true, "minItems": 1}
         }
       }
     },
@@ -1226,7 +1226,7 @@ The record of what the DLA said, to whom, and which plan it realised (ADD chapte
       "properties": {
         "reading_level": {"enum": ["introductory", "intermediate", "advanced"]},
         "max_words": {"type": "integer", "minimum": 1},
-        "preferences": {"type": "array", "items": {"$ref": "ElementRef"}, "uniqueItems": true, "minItems": 1}
+        "preferences": {"type": "array", "items": {"$ref": "../ElementRef"}, "uniqueItems": true, "minItems": 1}
       }
     }
   }
@@ -1359,7 +1359,7 @@ What came of an interaction: an exercise answered, a request declined, a commitm
 | `person` | ElementRef<person\|dla\|community> | R | (subject) Whose act the outcome is. |
 | `activity` | ElementRef<activity> | N | The Activity, if any. |
 | `outcome_kind` | `answered` \| `declined` \| `no-response` \| `accepted` \| `completed` \| `failed` \| `commitment-honoured` \| `commitment-broken` \| `credited-reshare` \| `uncredited-reshare` \| `feedback` | R | What happened. `no-response` is recorded only when the request's own deadline passes, never inferred from silence before it. |
-| `result` | object | O | Kind-specific detail: for an exercise, `{"exercise": string, "correct": boolean, "answer_turn": event ref}`; for feedback, `{"rating": "helpful" \| "unhelpful"}`. |
+| `result` | object | O | Kind-specific detail: for an exercise, `{"exercise": string, "correct": boolean, "answer_turn": ElementRef<event>}`; for feedback, `{"rating": "helpful" \| "unhelpful"}`. |
 | `content` | ContentRef | O | The response itself, as a turn or measurement. |
 
 **Preconditions.** `about` exists. For `no-response`, the deadline of the request has passed.

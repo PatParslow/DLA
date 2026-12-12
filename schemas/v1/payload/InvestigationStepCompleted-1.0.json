@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/InvestigationStepCompleted-1.0",
+  "title": "InvestigationStepCompleted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "investigation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(investigation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(investigation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "step": {
+      "type": "integer"
+    },
+    "method": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(method))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(method)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "declined",
+        "timed-out",
+        "no-decisive-evidence"
+      ]
+    },
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "evidence_proposals": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "cost": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "spent": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "next": {
+      "enum": [
+        "continue",
+        "replan",
+        "complete",
+        "fail"
+      ]
+    }
+  },
+  "required": [
+    "cost",
+    "investigation",
+    "method",
+    "next",
+    "outcome",
+    "spent",
+    "step"
+  ]
+}

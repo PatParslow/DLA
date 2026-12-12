@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/RoleInferred-1.0",
+  "title": "RoleInferred",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "role": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(role))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(role)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "new_role": {
+      "type": "object"
+    },
+    "strand": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(relationship))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(relationship)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "holder": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "context": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(community|activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community|activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "opinion": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "recognised_by": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "self_identified": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "validity": {
+      "$ref": "https://dla.example/schema/v1/ValidityInterval"
+    },
+    "proposal": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "context",
+    "evidence",
+    "explanation",
+    "holder",
+    "opinion",
+    "role",
+    "self_identified",
+    "strand",
+    "validity"
+  ]
+}

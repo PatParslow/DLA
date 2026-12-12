@@ -231,7 +231,7 @@ The Claim cannot yet appear in `subjects`, because it has no identifier; the ide
 
 | Field | Type | Req | Meaning |
 |-------|------|-----|---------|
-| `rel_kind` | Relationship kind | R | Ontology chapter 2, Table 2.1, except `participates_in` (Participation has its own events). |
+| `rel_kind` | Relationship `rel_kind` | R | Ontology chapter 2, Table 2.1, except `participates_in` (Participation has its own events). |
 | `from` | ElementRef | R | Source end (subject if a person). |
 | `to` | ElementRef (foreign allowed for `same_as`) | R | Target end (subject if a person). |
 | `scope` | ElementRef<community\|concept\|activity\|resource> | N | Context. |
@@ -456,7 +456,7 @@ Example (committed as seq 20770): the reflection-service asked the broker whethe
 | `proposal` | ElementRef<event> | R | The rejected proposal; also the `causation_id`. |
 | `proposal_type` | string | R | Its event type. |
 | `proposer` | string | R | Its producer service; determines routing. |
-| `reason` | reason code | R | One of the codes of chapter 8, section 8.11: `schema_invalid`, `reference_unresolved`, `invalid_state`, `stale_revision`, `attribution_missing`, `consent_absent`, `disclosure_refused`, `kind_rule_failed`, `gating_refused`, `duplicate`, `dependency_rejected`, `not_authorised`, `reviewer_declined`, `subject_erased`, `misrouted`, `superseded`. |
+| `reason` | Rejection `reason` | R | One of the codes of chapter 8, section 8.11: `schema_invalid`, `reference_unresolved`, `invalid_state`, `stale_revision`, `attribution_missing`, `consent_absent`, `disclosure_refused`, `kind_rule_failed`, `gating_refused`, `duplicate`, `dependency_rejected`, `not_authorised`, `reviewer_declined`, `subject_erased`, `misrouted`, `superseded`. |
 | `check` | integer | R | The validation step that failed (1 to 6, ADD chapter 6, section 6.7.1), or 0 for reasons outside the steps (`dependency_rejected`, `superseded`, `misrouted`). |
 | `detail` | string | R | Human-readable detail, at most 1,024 characters, without personal content beyond what the proposal held. |
 | `existing` | ElementRef | O | For `duplicate`: the element that already records the content. |
@@ -531,10 +531,12 @@ Example (committed as seq 20335): a second extraction from the handbook's summar
 | `expires_at` | integer | O | Required when `classification` is `ephemeral`. |
 | `labels` | [LabelAssignment] | O | |
 | `initial_evidence` | EvidenceRecord | O | The Evidence created with the Claim, with `evidence` `@self:evidence` and the fields of `EvidenceAttached`. |
-| `gating` | Gating | O | `{"g": Rational, "threshold": Rational, "requested": classification}` for proposals from open input (ADD chapter 7, section 7.6). |
+| `gating` | Gating | O | `{"g": Rational, "threshold": Rational, "requested": Claim `classification`}` for proposals from open input (ADD chapter 7, section 7.6). |
 | `purpose` | as in `ClaimProposed` | O | |
 | `proposal` | ElementRef<event> | N | The accepted proposal; `null` for Claims the model-service records on its own authority (inference). |
 | `explanation` | ExplanationRecord | R | Domain assignment, gating decision and initial confidence. |
+
+**EvidenceRecord** has the fields of `EvidenceAttached` except `bears` and `proposal`, which the enclosing `ClaimRecorded` implies.
 
 **EVT-EPI-08.** A Claim recorded from open input whose claimant's gating weight is below the threshold for the requested classification MUST be recorded as `ephemeral`, never rejected for low trust: gating limits what the DLA learns, not what it records (ADD chapter 7, section 7.6).
 
@@ -1043,7 +1045,7 @@ Example (committed as seq 20744):
 |-------|------|-----|---------|
 | `relationship` | ElementRef<relationship> | R | `@self` when created; the existing element otherwise. |
 | `change` | `created` \| `revised` \| `closed` | R | |
-| `rel_kind` | Relationship kind | R | |
+| `rel_kind` | Relationship `rel_kind` | R | |
 | `from`, `to` | ElementRef | R | (subject where a person) |
 | `scope` | ElementRef | N | |
 | `asserted_by` | ElementRef | R | (subject) |
@@ -1111,9 +1113,11 @@ The canonical catalogue has creating events for entities but no general revision
 |-------|------|-----|---------|
 | `element` | ElementRef<concept\|resource\|activity\|person\|organisation\|role\|dla> | R | (subject if a person) The element. |
 | `revision` | integer | R | New revision number. |
-| `changes` | Changes | R | The fields changed, each present only if changed: `display_name`, `preferred_label`, `scope_note`, `aliases_added`, `aliases_removed`, `external_refs_added` ([ExternalRef]), `external_refs_removed`, `definition_claims_added`, `authors` (Resource), `subject` (Activity correction), `contact_channels` (Person), `is_principal` (Person), `consent_ref` (Person, an ElementRef<event> to a `ConsentRecorded`). |
+| `changes` | Changes | R | The fields changed, each present only if changed (below). |
 | `reason` | `usage-shift` \| `rectification` \| `correction` \| `identity-pin` \| `consent-linked` \| `merge-alias` | R | Why. |
 | `cause` | ElementRef<event> | R | The proposal, request or event behind it. |
+
+**Changes:** `display_name` (string, O); `preferred_label` (Label, O); `scope_note` (string, O); `aliases_added` ({Label}, O); `aliases_removed` ({Label}, O); `external_refs_added` ([ExternalRef], O); `external_refs_removed` ([ExternalRef], O); `definition_claims_added` ({ElementRef<claim>}, O); `authors` ({ElementRef<person\|organisation>}, O), for a Resource; `subject` ({ElementRef<person\|dla\|community>}, O), an Activity correction; `contact_channels` ([string], O), for a Person; `is_principal` (boolean, O), for a Person; `consent_ref` (ElementRef<event>, O), for a Person, the `ConsentRecorded`.
 
 **Preconditions.** The producer owns `element`; `changes` is non-empty; `is_principal` becomes `true` only with a `consent_ref`.
 
@@ -1158,7 +1162,19 @@ Example (committed as seq 20820): usage in the forum has settled on "sealed inte
 | Disclosure default | `personal` (`community` for Community holders) |
 | Creates / changes | creates a Stance (`@self`) in state `held` |
 
-The payload is the one shown in chapter 1, section 1.12.3: `stance` (`@self`), `claim`, `holder` (subject), `position`, `opinion`, `rationale`, `inferred`, `since`, and `proposal` (N). The DLA's own Stances are recorded by `BeliefCreated`, never by this type.
+| Field | Type | Req | Meaning |
+|-------|------|-----|---------|
+| `stance` | ElementRef<stance> | R | `@self`. |
+| `claim` | ElementRef<claim> | R | The Claim, resolved. |
+| `holder` | ElementRef<person\|community> | R | (subject) Whose position. |
+| `position` | Stance `position` | R | As accepted. |
+| `opinion` | Opinion | R | As accepted. |
+| `rationale` | {ElementRef} | R | As accepted. |
+| `inferred` | boolean | R | As accepted. |
+| `since` | integer | R | As accepted. |
+| `proposal` | ElementRef<event> | N | The accepted `StanceProposed`; `null` when the owner records the Stance on its own authority. |
+
+Chapter 1, section 1.12.3 shows a complete example. The DLA's own Stances are recorded by `BeliefCreated`, never by this type.
 
 **EVT-EPI-12.** The sequencer MUST reject a `StanceRecorded` or `StanceRevised` whose holder is the self element (reason `not_owner`), or whose holder's kind does not match the producer (person → identity-service; community → community-service).
 

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ResourceIngested-1.0",
+  "title": "ResourceIngested",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "resource": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(resource))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(resource)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "resource_type": {
+      "enum": [
+        "document",
+        "web-page",
+        "book",
+        "paper",
+        "video",
+        "dataset",
+        "code",
+        "specification",
+        "assessment",
+        "conversation-transcript",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "locator": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "content": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "ingest_channel": {
+      "enum": [
+        "folder",
+        "fetch",
+        "upload",
+        "channel"
+      ]
+    },
+    "uploaded_by": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(person|organisation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|organisation)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "author_mentions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "published_at": {
+      "type": "integer"
+    },
+    "editorial_control": {
+      "enum": [
+        "peer-reviewed",
+        "edited",
+        "none",
+        "unknown"
+      ]
+    },
+    "licence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quotation": {
+          "enum": [
+            "permitted",
+            "restricted",
+            "unknown"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "quotation"
+      ]
+    },
+    "previous_hash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "content",
+    "content_hash",
+    "ingest_channel",
+    "licence",
+    "locator",
+    "resource",
+    "resource_type",
+    "title"
+  ]
+}

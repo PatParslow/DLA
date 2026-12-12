@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/InvestigationPlanned-1.0",
+  "title": "InvestigationPlanned",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "investigation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(investigation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(investigation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(gap|goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(gap|goal)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "plan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "step": {
+            "type": "integer"
+          },
+          "method": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(method))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(method)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "bindings": {
+            "type": "object"
+          },
+          "expected_cost": {
+            "$ref": "https://dla.example/schema/v1/Cost"
+          },
+          "evidence_kind": {
+            "type": "string"
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "https://dla.example/schema/v1/ElementRef"
+                },
+                {
+                  "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+                }
+              ]
+            },
+            "uniqueItems": true,
+            "x-set": true
+          }
+        },
+        "required": [
+          "bindings",
+          "evidence_kind",
+          "expected_cost",
+          "method",
+          "step"
+        ]
+      }
+    },
+    "budget": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "requested_by": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "planner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "goal_state": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/Condition"
+          }
+        },
+        "actions_considered": {
+          "type": "integer"
+        },
+        "cost_weighting": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "actions_considered",
+        "cost_weighting",
+        "goal_state"
+      ]
+    },
+    "approvals_needed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "replan_of": {
+      "type": "integer"
+    },
+    "state": {
+      "enum": [
+        "planned",
+        "running",
+        "paused"
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "budget",
+    "explanation",
+    "investigation",
+    "plan",
+    "planner",
+    "requested_by",
+    "state",
+    "targets"
+  ]
+}

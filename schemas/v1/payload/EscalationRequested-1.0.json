@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/EscalationRequested-1.0",
+  "title": "EscalationRequested",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "contract": {
+      "type": "object"
+    },
+    "reason": {
+      "enum": [
+        "task-class",
+        "local-failed-twice",
+        "low-self-trust"
+      ]
+    },
+    "inputs_disclosure": {
+      "$ref": "https://dla.example/schema/v1/DisclosureClass"
+    },
+    "pseudonymised": {
+      "type": "boolean"
+    },
+    "consents": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "estimated_cost": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "approval_mode": {
+      "enum": [
+        "policy",
+        "reviewer-each-time"
+      ]
+    }
+  },
+  "required": [
+    "approval_mode",
+    "contract",
+    "estimated_cost",
+    "inputs_disclosure",
+    "pseudonymised",
+    "reason",
+    "request"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/QuestionProposed-1.0",
+  "title": "QuestionProposed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "asked_by": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla|community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "about": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "form": {
+      "enum": [
+        "what",
+        "whether",
+        "why",
+        "how",
+        "which",
+        "open"
+      ]
+    },
+    "target_proposition": {
+      "$ref": "https://dla.example/schema/v1/Proposition"
+    },
+    "motivated_by": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(goal)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "required": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_b": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        },
+        "max_u": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        }
+      },
+      "required": [
+        "max_u",
+        "min_b"
+      ]
+    },
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "about",
+    "asked_by",
+    "form",
+    "text"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ErasureRequested-1.0",
+  "title": "ErasureRequested",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "erasure": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "person": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "scope": {
+      "enum": [
+        "all",
+        "purposes"
+      ]
+    },
+    "purposes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "reason": {
+      "enum": [
+        "subject-request",
+        "consent-withdrawn",
+        "retention-expired"
+      ]
+    },
+    "deadline": {
+      "type": "integer"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "deadline",
+    "erasure",
+    "person",
+    "reason",
+    "scope"
+  ]
+}

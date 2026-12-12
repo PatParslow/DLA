@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/SubscriptionChanged-1.0",
+  "title": "SubscriptionChanged",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "subscriber": {
+      "type": "string"
+    },
+    "added": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    "reason": {
+      "enum": [
+        "deployment",
+        "phase-enabled",
+        "service-retired",
+        "correction"
+      ]
+    },
+    "effective_from": {
+      "type": "integer"
+    },
+    "config_digest": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "config_digest",
+    "effective_from",
+    "reason",
+    "subscriber"
+  ]
+}

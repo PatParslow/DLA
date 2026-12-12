@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/IdentityRevised-1.0",
+  "title": "IdentityRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "component": {
+      "anyOf": [
+        {
+          "enum": [
+            "capability",
+            "limitation",
+            "interest",
+            "value",
+            "operating-state",
+            "identity-strand",
+            "preference",
+            "narrative",
+            "reasoning-access",
+            "rectification"
+          ]
+        },
+        {
+          "const": "identity"
+        }
+      ]
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "element": {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          "field": {
+            "type": "string"
+          },
+          "from": {},
+          "to": {}
+        },
+        "required": [
+          "element",
+          "field",
+          "from",
+          "to"
+        ]
+      }
+    },
+    "reasoning_access": {
+      "type": "object"
+    },
+    "reason": {
+      "enum": [
+        "proposal",
+        "quarterly-review",
+        "operating-state",
+        "federation-identity"
+      ]
+    },
+    "proposal": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "changes",
+    "component",
+    "reason"
+  ]
+}

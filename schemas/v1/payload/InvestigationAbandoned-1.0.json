@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/InvestigationAbandoned-1.0",
+  "title": "InvestigationAbandoned",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "investigation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(investigation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(investigation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "reason": {
+      "enum": [
+        "salience-lost",
+        "budget-exhausted",
+        "reviewer-stopped",
+        "targets-resolved-elsewhere",
+        "erasure"
+      ]
+    },
+    "spent": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "partial_findings": {
+      "type": "string"
+    },
+    "state": {
+      "const": "abandoned"
+    }
+  },
+  "required": [
+    "investigation",
+    "reason",
+    "spent",
+    "state"
+  ]
+}

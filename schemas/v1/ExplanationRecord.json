@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/ExplanationRecord",
+  "type": "object",
+  "required": [
+    "id",
+    "inputs",
+    "operator",
+    "parameters",
+    "result",
+    "value_of"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "ElementRef"
+    },
+    "value_of": {
+      "$ref": "ElementRef"
+    },
+    "operator": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "parameters": {
+      "type": "object",
+      "required": [
+        "policy_version"
+      ]
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "name",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {},
+          "from": {
+            "$ref": "ElementRef"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "op",
+          "result"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "result": {},
+          "note": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "result": {},
+    "notes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "rule": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

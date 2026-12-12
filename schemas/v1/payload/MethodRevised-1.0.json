@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/MethodRevised-1.0",
+  "title": "MethodRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "method": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(method))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(method)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "changes": {
+      "type": "object"
+    },
+    "reason": {
+      "enum": [
+        "cost-recalibrated",
+        "precondition-added",
+        "binding-updated",
+        "ethics",
+        "exploration-bonus"
+      ]
+    },
+    "cause": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "cause",
+    "changes",
+    "method",
+    "reason",
+    "revision"
+  ]
+}

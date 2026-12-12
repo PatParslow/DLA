@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ReviewerDecisionRecorded-1.0",
+  "title": "ReviewerDecisionRecorded",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "decision_kind": {
+      "enum": [
+        "investigation-approval",
+        "consolidation",
+        "person-merge",
+        "bootstrap-signoff",
+        "trust-assignment",
+        "escalation-class",
+        "retention-exception",
+        "alert-dismissal",
+        "phase-enable"
+      ]
+    },
+    "target": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "outcome": {
+      "enum": [
+        "approved",
+        "declined",
+        "approved-with-conditions"
+      ]
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "type": "string"
+    },
+    "applies_to": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    }
+  },
+  "required": [
+    "applies_to",
+    "decision",
+    "decision_kind",
+    "outcome",
+    "target"
+  ]
+}

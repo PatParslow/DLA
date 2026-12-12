@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/FederatedMessageSent-1.0",
+  "title": "FederatedMessageSent",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "msg_id": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "msg_type": {
+      "type": "string"
+    },
+    "peer": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "to": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dla_id": {
+          "type": "string"
+        },
+        "pin": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dla_id",
+        "pin"
+      ]
+    },
+    "fed": {
+      "type": "string"
+    },
+    "agreement": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "peer_seq": {
+      "type": "integer"
+    },
+    "in_reply_to": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conversation": {
+      "type": "string"
+    },
+    "body": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "body_hash": {
+      "type": "string"
+    },
+    "body_enc": {
+      "enum": [
+        "none",
+        "x25519-chacha20poly1305"
+      ]
+    },
+    "expires_at": {
+      "type": "integer"
+    },
+    "disclosure_explanation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(explanation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(explanation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "dp": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "agreement",
+    "body",
+    "body_enc",
+    "body_hash",
+    "conversation",
+    "expires_at",
+    "fed",
+    "in_reply_to",
+    "msg_id",
+    "msg_type",
+    "peer",
+    "peer_seq",
+    "to"
+  ]
+}

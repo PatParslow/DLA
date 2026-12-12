@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ConsentRecorded-1.0",
+  "title": "ConsentRecorded",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "consent": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "person": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "given",
+        "declined"
+      ]
+    },
+    "purposes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "sources_included": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "sources_excluded": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "external_processing": {
+      "type": "boolean"
+    },
+    "lawful_basis": {
+      "enum": [
+        "consent",
+        "public-task",
+        "legitimate-interests",
+        "contract"
+      ]
+    },
+    "terms": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "expires_at": {
+      "type": "integer"
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "consent",
+    "external_processing",
+    "lawful_basis",
+    "outcome",
+    "person",
+    "purposes",
+    "request",
+    "terms"
+  ]
+}

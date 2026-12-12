@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/DisclosureClassRaised-1.0",
+  "title": "DisclosureClassRaised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "element": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "from": {
+      "$ref": "https://dla.example/schema/v1/DisclosureClass"
+    },
+    "to": {
+      "$ref": "https://dla.example/schema/v1/DisclosureClass"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(dla)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    }
+  },
+  "required": [
+    "element",
+    "from",
+    "owner",
+    "reason",
+    "to"
+  ]
+}

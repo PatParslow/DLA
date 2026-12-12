@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/InvestigationStarted-1.0",
+  "title": "InvestigationStarted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "investigation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(investigation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(investigation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "transition": {
+      "enum": [
+        "start",
+        "resume"
+      ]
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "gaps_investigating": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(gap))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(gap)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "state": {
+      "const": "running"
+    }
+  },
+  "required": [
+    "gaps_investigating",
+    "investigation",
+    "state",
+    "transition"
+  ]
+}

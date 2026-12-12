@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/SchemaVersionRegistered-1.0",
+  "title": "SchemaVersionRegistered",
+  "type": "object",
+  "required": [
+    "name",
+    "registry",
+    "schema",
+    "schema_sha256",
+    "status",
+    "version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "registry": {
+      "enum": [
+        "event-type",
+        "predicate",
+        "prompt-contract",
+        "federation-message"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^([A-Z][A-Za-z]+|[a-z][a-z0-9_.-]{0,63})$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.(0|[1-9][0-9]*))?$"
+    },
+    "status": {
+      "enum": [
+        "current",
+        "deprecated"
+      ]
+    },
+    "schema": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "schema_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "category": {
+      "enum": [
+        "observation",
+        "proposal",
+        "state"
+      ]
+    },
+    "producers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "upcaster": {
+      "type": "object",
+      "required": [
+        "code_sha256",
+        "fixture_sha256",
+        "from_major"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from_major": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "code_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "fixture_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "supersedes": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 1024
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "registry": {
+            "const": "event-type"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "category",
+          "producers"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "producers"
+              ]
+            },
+            {
+              "required": [
+                "upcaster"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

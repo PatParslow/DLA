@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/QuestionReopened-1.0",
+  "title": "QuestionReopened",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "question": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(question))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(question)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "asked_by": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "answer": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "answer_confidence": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "reason": {
+      "enum": [
+        "answer-weakened",
+        "answer-retired"
+      ]
+    },
+    "state": {
+      "const": "open"
+    }
+  },
+  "required": [
+    "answer",
+    "answer_confidence",
+    "asked_by",
+    "question",
+    "reason",
+    "state"
+  ]
+}

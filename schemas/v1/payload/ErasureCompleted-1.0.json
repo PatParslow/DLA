@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ErasureCompleted-1.0",
+  "title": "ErasureCompleted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "erasure": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "elements": {
+          "type": "integer"
+        },
+        "events": {
+          "type": "integer"
+        },
+        "snapshots_regenerated": {
+          "type": "integer"
+        },
+        "blobs_deleted": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blobs_deleted",
+        "elements",
+        "events",
+        "snapshots_regenerated"
+      ]
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "segment_first_seq": {
+            "type": "integer"
+          },
+          "original_file_sha256": {
+            "type": "string"
+          },
+          "replacement_file_sha256": {
+            "type": "string"
+          },
+          "records_rewritten": {
+            "type": "integer"
+          },
+          "record_hashes": {
+            "$ref": "https://dla.example/schema/v1/ContentRef"
+          }
+        },
+        "required": [
+          "original_file_sha256",
+          "record_hashes",
+          "records_rewritten",
+          "replacement_file_sha256",
+          "segment_first_seq"
+        ]
+      }
+    },
+    "services_confirmed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "register_entry": {
+      "type": "string"
+    },
+    "mechanism": {
+      "enum": [
+        "segment-rewrite",
+        "key-destroyed"
+      ]
+    }
+  },
+  "required": [
+    "counts",
+    "erasure",
+    "register_entry",
+    "segments",
+    "services_confirmed"
+  ]
+}

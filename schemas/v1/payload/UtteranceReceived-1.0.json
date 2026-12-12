@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/UtteranceReceived-1.0",
+  "title": "UtteranceReceived",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "speaker": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "addressed_to": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(person|dla|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla|community)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "channel": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "text_blob": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "lang": {
+      "type": "string"
+    },
+    "turn_index": {
+      "type": "integer"
+    },
+    "in_reply_to": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ContentRef"
+      }
+    }
+  },
+  "required": [
+    "activity",
+    "addressed_to",
+    "channel",
+    "lang",
+    "speaker",
+    "text",
+    "turn_index"
+  ]
+}

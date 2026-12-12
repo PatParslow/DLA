@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/Cost",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "elapsed": {
+      "$ref": "Rational"
+    },
+    "compute": {
+      "$ref": "Rational"
+    },
+    "money": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "$ref": "Rational"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "attention": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "ElementRef"
+      },
+      "additionalProperties": {
+        "$ref": "Rational"
+      }
+    },
+    "intrusion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    }
+  }
+}

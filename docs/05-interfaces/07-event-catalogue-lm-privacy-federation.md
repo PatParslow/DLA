@@ -851,7 +851,15 @@ Example (committed as seq 20937): the coordination signature that preceded Sam's
 | Disclosure default | `internal` (`personal` for person scope) |
 | Creates / changes | creates a freeze (`@self:event`) in force from the next sequence number |
 
-The payload is that of chapter 1, section 1.12.4 with two optional additions: `reason` (string, R), `requested_by` (ElementRef<person\|dla>, R, subject), `scope` (FreezeScope, R), `request` (ElementRef<event>, O: the `FreezeRequested`), `automatic` (boolean, O: `true` when applied under policy, signed by the instance key with signer the self element).
+| Field | Type | Req | Meaning |
+|-------|------|-----|---------|
+| `reason` | string | R | Why learning is frozen. |
+| `requested_by` | ElementRef<person\|dla> | R | (subject) The reviewer, or the self element for an automatic restriction. |
+| `scope` | FreezeScope | R | What is frozen (`FreezeRequested`). |
+| `request` | ElementRef<event> | O | The `FreezeRequested`, when there was one. |
+| `automatic` | boolean | O | `true` when applied under policy, signed by the instance key with signer the self element. Default `false`. |
+
+Chapter 1, section 1.12.4 shows the reviewer-commanded form.
 
 **EVT-LPF-07.** While a freeze is in force, the event-service MUST divert every proposal in scope from the owner's inbox to `dla.<owner>.held` (chapter 8, section 8.5), and MUST NOT divert observations or state changes. A person-scoped freeze additionally makes every owner treat the person's data as restricted: retained, not used in reasoning, not disclosed (ADD chapter 11, section 11.4.3).
 
@@ -975,7 +983,13 @@ Example (committed as seq 20994):
 | Disclosure default | `internal` |
 | Creates / changes | records the fate of listed held proposals as discarded |
 
-The payload has the same fields as `HeldProposalsReleased`, plus `producers` ({string}, R), the producers of the listed proposals.
+| Field | Type | Req | Meaning |
+|-------|------|-----|---------|
+| `freeze` | ElementRef<event> | R | |
+| `proposals` | [integer] | R | Sequence numbers discarded, ascending, at most 4,096; larger sets use several events. |
+| `owners` | {string} | R | Owner services of the listed proposals; determines routing. |
+| `producers` | {string} | R | Producers of the listed proposals; they learn the fate of their PendingRefs. |
+| `selection` | string | R | The reviewer's selection rule, as text. |
 
 **EVT-LPF-09.** A proposal listed in `HeldProposalsDiscarded` has the fate "rejected with reason `held_discarded`" for every purpose, including PendingRef resolution (EVT-ENV-15) and contract reliability statistics. No owner publishes a `ProposalRejected` for it.
 

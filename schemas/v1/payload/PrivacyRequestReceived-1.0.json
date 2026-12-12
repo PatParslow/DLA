@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/PrivacyRequestReceived-1.0",
+  "title": "PrivacyRequestReceived",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "person": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "request_kind": {
+      "enum": [
+        "consent",
+        "consent-withdrawal",
+        "grant",
+        "grant-revocation",
+        "access",
+        "rectification",
+        "erasure",
+        "restriction",
+        "objection",
+        "portability"
+      ]
+    },
+    "details": {
+      "type": "object"
+    },
+    "authenticated_principal": {
+      "type": "string"
+    },
+    "on_behalf_of": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "authenticated_principal",
+    "details",
+    "person",
+    "request_kind"
+  ]
+}

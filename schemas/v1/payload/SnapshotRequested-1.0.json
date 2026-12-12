@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/SnapshotRequested-1.0",
+  "title": "SnapshotRequested",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reason": {
+      "enum": [
+        "schedule",
+        "pre-compaction",
+        "pre-erasure",
+        "pre-rollback",
+        "reviewer"
+      ]
+    },
+    "expected_parts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "item": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "pinned": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "expected_parts",
+    "reason"
+  ]
+}

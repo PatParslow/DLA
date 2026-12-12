@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/AgendaItemCancelled-1.0",
+  "title": "AgendaItemCancelled",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "item": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "owner_service": {
+      "type": "string"
+    },
+    "reason": {
+      "enum": [
+        "target-retired",
+        "goal-satisfied",
+        "gap-resolved",
+        "superseded",
+        "requester-withdrew",
+        "erasure",
+        "rollback",
+        "reviewer"
+      ]
+    },
+    "cause": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "cause",
+    "item",
+    "owner_service",
+    "reason"
+  ]
+}

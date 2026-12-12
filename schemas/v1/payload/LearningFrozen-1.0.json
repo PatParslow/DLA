@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/LearningFrozen-1.0",
+  "title": "LearningFrozen",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reason": {
+      "type": "string"
+    },
+    "requested_by": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_kind": {
+          "enum": [
+            "global",
+            "domain",
+            "source",
+            "kind",
+            "person"
+          ]
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "persons": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        }
+      },
+      "required": [
+        "scope_kind"
+      ]
+    },
+    "request": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "automatic": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "reason",
+    "requested_by",
+    "scope"
+  ]
+}

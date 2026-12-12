@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/RollbackPerformed-1.0",
+  "title": "RollbackPerformed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "snapshot": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "snapshot_seq": {
+      "type": "integer"
+    },
+    "replay_to": {
+      "type": "integer"
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "enum": [
+              "source",
+              "producer",
+              "correlation",
+              "seq-range",
+              "event"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "from_seq": {
+            "type": "integer"
+          },
+          "to_seq": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "observation",
+                "proposal",
+                "state"
+              ]
+            },
+            "uniqueItems": true,
+            "x-set": true
+          }
+        },
+        "required": [
+          "by"
+        ]
+      }
+    },
+    "excluded_count": {
+      "type": "integer"
+    },
+    "excluded_list": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    }
+  },
+  "required": [
+    "excluded_count",
+    "replay_to",
+    "request",
+    "snapshot",
+    "snapshot_seq"
+  ]
+}

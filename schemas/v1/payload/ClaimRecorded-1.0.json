@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ClaimRecorded-1.0",
+  "title": "ClaimRecorded",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "claim": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "proposition": {
+      "$ref": "https://dla.example/schema/v1/Proposition"
+    },
+    "claimant": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "claim_subjects": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "domain": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept|role))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|role)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "modality": {
+      "enum": [
+        "assertion",
+        "hypothesis",
+        "prediction",
+        "definition",
+        "norm",
+        "report"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "foundational",
+        "operational",
+        "ephemeral"
+      ]
+    },
+    "decay_class": {
+      "enum": [
+        "standard",
+        "volatile"
+      ]
+    },
+    "confidence": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "evidence_weights": {
+      "$ref": "https://dla.example/schema/v1/EvidenceWeights"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "element_disclosure": {
+      "$ref": "https://dla.example/schema/v1/DisclosureClass"
+    },
+    "validity": {
+      "$ref": "https://dla.example/schema/v1/ValidityInterval"
+    },
+    "supersedes": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "expires_at": {
+      "type": "integer"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/LabelAssignment"
+      }
+    },
+    "initial_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(evidence))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(evidence)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        "direction": {
+          "enum": [
+            "supports",
+            "refutes",
+            "qualifies"
+          ]
+        },
+        "evidence_kind": {
+          "enum": [
+            "observation",
+            "measurement",
+            "experiment",
+            "document",
+            "conversation",
+            "testimony",
+            "benchmark",
+            "inference",
+            "simulation",
+            "self-prediction-check"
+          ]
+        },
+        "source": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(person|dla|organisation|community|resource|method))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla|organisation|community|resource|method)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        "method": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(method))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(method)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        "activity": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "https://dla.example/schema/v1/ContentRef"
+        },
+        "raw_weight": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        },
+        "adjusted_weight": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        },
+        "modifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rule": {
+                "type": "string"
+              },
+              "factor": {
+                "$ref": "https://dla.example/schema/v1/Rational"
+              }
+            },
+            "required": [
+              "factor",
+              "rule"
+            ]
+          }
+        },
+        "independence_group": {
+          "type": "string"
+        },
+        "echo": {
+          "type": "boolean"
+        },
+        "supersedes": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(evidence))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(evidence)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "activity",
+        "adjusted_weight",
+        "content",
+        "direction",
+        "evidence",
+        "evidence_kind",
+        "independence_group",
+        "method",
+        "raw_weight",
+        "source"
+      ]
+    },
+    "gating": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "g": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        },
+        "threshold": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        },
+        "requested": {
+          "enum": [
+            "foundational",
+            "operational",
+            "ephemeral"
+          ]
+        }
+      },
+      "required": [
+        "g",
+        "requested",
+        "threshold"
+      ]
+    },
+    "purpose": {
+      "enum": [
+        "knowledge",
+        "policy-parameter",
+        "self-model",
+        "norm"
+      ]
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "claim",
+    "claim_subjects",
+    "claimant",
+    "classification",
+    "confidence",
+    "content_hash",
+    "domain",
+    "element_disclosure",
+    "evidence_weights",
+    "explanation",
+    "modality",
+    "proposal",
+    "proposition"
+  ]
+}

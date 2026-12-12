@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/GapAccepted-1.0",
+  "title": "GapAccepted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "gap": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(gap))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(gap)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "reason": {
+      "enum": [
+        "cost-exceeds-value",
+        "no-method",
+        "no-consent",
+        "low-salience",
+        "reviewer"
+      ]
+    },
+    "detail": {
+      "type": "string"
+    },
+    "reconsider_above": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "state": {
+      "const": "accepted"
+    }
+  },
+  "required": [
+    "detail",
+    "gap",
+    "reason",
+    "state"
+  ]
+}

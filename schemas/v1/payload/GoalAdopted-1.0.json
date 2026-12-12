@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/GoalAdopted-1.0",
+  "title": "GoalAdopted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "goal": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(goal)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "owner": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla|community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "statement": {
+      "type": "string"
+    },
+    "desired_state": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/Condition"
+      }
+    },
+    "success_criteria": {
+      "type": "object"
+    },
+    "priority": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "origin": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "parent": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(goal)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "horizon": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "adopted_by_dla": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "adopted",
+        "modelled"
+      ]
+    },
+    "values_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "capability_note": {
+          "type": "string"
+        }
+      }
+    },
+    "effective_priority": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "progress": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "review_at": {
+      "type": "integer"
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "adopted_by_dla",
+    "desired_state",
+    "effective_priority",
+    "explanation",
+    "goal",
+    "horizon",
+    "origin",
+    "owner",
+    "parent",
+    "priority",
+    "progress",
+    "proposal",
+    "review_at",
+    "state",
+    "statement",
+    "success_criteria",
+    "values_check"
+  ]
+}

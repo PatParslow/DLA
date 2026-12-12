@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/AgendaItemDispatched-1.0",
+  "title": "AgendaItemDispatched",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "item": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "item_type": {
+      "type": "string"
+    },
+    "owner_service": {
+      "type": "string"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attempt": {
+      "type": "integer"
+    },
+    "priority": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "expected_duration_ms": {
+      "type": "integer"
+    },
+    "budget_reserved": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "attempt",
+    "expected_duration_ms",
+    "explanation",
+    "item",
+    "item_type",
+    "owner_service",
+    "priority",
+    "target"
+  ]
+}

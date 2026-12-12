@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ConfidenceUpdated-1.0",
+  "title": "ConfidenceUpdated",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "claim": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "confidence": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "previous": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "evidence_weights": {
+      "$ref": "https://dla.example/schema/v1/EvidenceWeights"
+    },
+    "trigger": {
+      "enum": [
+        "evidence-attached",
+        "evidence-rejected",
+        "trust-change",
+        "review",
+        "decay",
+        "cascade",
+        "rollback"
+      ]
+    },
+    "state": {
+      "enum": [
+        "active",
+        "contested"
+      ]
+    },
+    "trust_reads": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "claim",
+    "confidence",
+    "evidence_weights",
+    "explanation",
+    "previous",
+    "trigger"
+  ]
+}

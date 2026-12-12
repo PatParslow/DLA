@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/GapResolved-1.0",
+  "title": "GapResolved",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "gap": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(gap))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(gap)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "resolution": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "investigation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(investigation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(investigation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "condition": {
+      "type": "string"
+    },
+    "state": {
+      "const": "resolved"
+    }
+  },
+  "required": [
+    "condition",
+    "gap",
+    "resolution",
+    "state"
+  ]
+}

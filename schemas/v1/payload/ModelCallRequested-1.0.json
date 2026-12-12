@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ModelCallRequested-1.0",
+  "title": "ModelCallRequested",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ]
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          "blob": {
+            "type": "string"
+          },
+          "value": {},
+          "disclosure": {
+            "$ref": "https://dla.example/schema/v1/DisclosureClass"
+          }
+        },
+        "required": [
+          "disclosure",
+          "name"
+        ]
+      }
+    },
+    "requester": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "priority": {
+      "enum": [
+        "interactive",
+        "background"
+      ]
+    },
+    "escalation_allowed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "contract",
+    "escalation_allowed",
+    "inputs",
+    "priority",
+    "purpose",
+    "requester"
+  ]
+}

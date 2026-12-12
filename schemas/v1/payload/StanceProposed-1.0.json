@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/StanceProposed-1.0",
+  "title": "StanceProposed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "claim": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "$ref": "https://dla.example/schema/v1/PendingRef"
+        }
+      ]
+    },
+    "holder": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla|community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "position": {
+      "enum": [
+        "accept",
+        "reject",
+        "suspend"
+      ]
+    },
+    "opinion": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "rationale": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "inferred": {
+      "type": "boolean"
+    },
+    "since": {
+      "type": "integer"
+    },
+    "stance": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(stance))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(stance)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "withdraw": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "claim",
+    "holder",
+    "inferred",
+    "opinion",
+    "position",
+    "rationale",
+    "since"
+  ]
+}

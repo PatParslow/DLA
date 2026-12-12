@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/SelfPredictionMade-1.0",
+  "title": "SelfPredictionMade",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "prediction": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "prediction_kind": {
+      "enum": [
+        "teaching-act",
+        "investigation",
+        "extraction",
+        "planning"
+      ]
+    },
+    "proposition": {
+      "$ref": "https://dla.example/schema/v1/Proposition"
+    },
+    "domain": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept|role))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|role)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "observable": {
+          "type": "string"
+        },
+        "check_at": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "check_at",
+        "condition",
+        "observable"
+      ]
+    },
+    "about": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "capability_claim": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "requested_by": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "about",
+    "check",
+    "domain",
+    "prediction",
+    "prediction_kind",
+    "proposition"
+  ]
+}

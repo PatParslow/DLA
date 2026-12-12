@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/BudgetExceeded-1.0",
+  "title": "BudgetExceeded",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "budget": {
+      "enum": [
+        "background-model-time",
+        "escalation-spend",
+        "outreach",
+        "expert-attention",
+        "sweep-cpu"
+      ]
+    },
+    "person": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "period_start": {
+      "type": "integer"
+    },
+    "period_end": {
+      "type": "integer"
+    },
+    "limit": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "used": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "deferred": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "deferred_until": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "budget",
+    "deferred",
+    "deferred_until",
+    "limit",
+    "period_end",
+    "period_start",
+    "used"
+  ]
+}

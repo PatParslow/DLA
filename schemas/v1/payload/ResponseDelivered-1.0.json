@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ResponseDelivered-1.0",
+  "title": "ResponseDelivered",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(person|community|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|community|dla)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "channel": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "in_reply_to": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "proactive": {
+      "type": "boolean"
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "moves"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "moves": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "confidence",
+              "move"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "move": {
+                "enum": [
+                  "answer",
+                  "explain",
+                  "ask",
+                  "suggest-peer",
+                  "offer-exercise",
+                  "decline",
+                  "qualify",
+                  "refer"
+                ]
+              },
+              "claims": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://dla.example/schema/v1/ElementRef"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "explanations": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://dla.example/schema/v1/ElementRef"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://dla.example/schema/v1/ElementRef"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "confidence": {
+                "enum": [
+                  "strong",
+                  "some",
+                  "mixed",
+                  "none",
+                  "not-applicable"
+                ]
+              },
+              "attribution": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://dla.example/schema/v1/ElementRef"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reading_level": {
+              "enum": [
+                "introductory",
+                "intermediate",
+                "advanced"
+              ]
+            },
+            "max_words": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "preferences": {
+              "type": "array",
+              "items": {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              "uniqueItems": true,
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "rendering": {
+      "enum": [
+        "phrased",
+        "template"
+      ]
+    },
+    "phrasing_call": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "effect_key": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "activity",
+    "channel",
+    "effect_key",
+    "plan",
+    "recipients",
+    "rendering",
+    "text"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/TrustObserved-1.0",
+  "title": "TrustObserved",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "trustor": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "trustee": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "domain": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept|role))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|role)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "facet": {
+      "enum": [
+        "ability",
+        "integrity",
+        "benevolence"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "positive",
+        "negative"
+      ]
+    },
+    "weight": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "cause": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "cause_kind": {
+      "enum": [
+        "claim-fate",
+        "evidence-integrity",
+        "evidence-reference-fidelity",
+        "attribution",
+        "commitment",
+        "method-outcome",
+        "self-prediction",
+        "attestation-outcome",
+        "grant-respect",
+        "vouched-fabrication"
+      ]
+    },
+    "activity": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "activity",
+    "cause",
+    "cause_kind",
+    "domain",
+    "facet",
+    "outcome",
+    "trustee",
+    "trustor",
+    "weight"
+  ]
+}

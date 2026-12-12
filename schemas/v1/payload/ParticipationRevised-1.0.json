@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ParticipationRevised-1.0",
+  "title": "ParticipationRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "participation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(participation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(participation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "participant": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "community": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "mode": {
+      "enum": [
+        "observer",
+        "peripheral",
+        "contributor",
+        "practitioner",
+        "recognised-expert"
+      ]
+    },
+    "previous_mode": {
+      "anyOf": [
+        {
+          "enum": [
+            "observer",
+            "peripheral",
+            "contributor",
+            "practitioner",
+            "recognised-expert"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mode_opinion": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "signals": {
+      "type": "object"
+    },
+    "self_reported": {
+      "anyOf": [
+        {
+          "enum": [
+            "observer",
+            "peripheral",
+            "contributor",
+            "practitioner",
+            "recognised-expert"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "predecessor_participation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(participation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(participation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "valid_to": {
+      "type": "integer"
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "community",
+    "explanation",
+    "mode",
+    "mode_opinion",
+    "participant",
+    "participation",
+    "previous_mode",
+    "self_reported",
+    "signals"
+  ]
+}

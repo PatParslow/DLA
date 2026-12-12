@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/EvidenceWeights",
+  "type": "object",
+  "required": [
+    "W",
+    "r",
+    "s"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "W": {
+      "$ref": "Rational"
+    },
+    "r": {
+      "$ref": "Rational"
+    },
+    "s": {
+      "$ref": "Rational"
+    }
+  }
+}

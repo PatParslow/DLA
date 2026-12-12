@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/TrustRevised-1.0",
+  "title": "TrustRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "trust": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(trust))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(trust)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "trustor": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "trustee": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "domain": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept|role))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|role)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "facet": {
+      "enum": [
+        "ability",
+        "integrity",
+        "benevolence"
+      ]
+    },
+    "derivation": {
+      "const": "direct"
+    },
+    "opinion": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/Opinion"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "$ref": "https://dla.example/schema/v1/EvidenceWeights"
+    },
+    "delta_p": {
+      "$ref": "https://dla.example/schema/v1/SignedRational"
+    },
+    "significant_drop": {
+      "type": "boolean"
+    },
+    "basis": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "last_decayed_at": {
+      "type": "integer"
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "basis",
+    "delta_p",
+    "derivation",
+    "domain",
+    "evidence",
+    "explanation",
+    "facet",
+    "last_decayed_at",
+    "opinion",
+    "policy_version",
+    "previous",
+    "trust",
+    "trustee",
+    "trustor"
+  ]
+}

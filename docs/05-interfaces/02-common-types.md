@@ -577,6 +577,19 @@ A closed interval is not retirement: "Ama is enrolled in module CS1OOP" with `va
 
 A **Label** is a free-form folksonomic tag (Ontology chapter 1, section 1.7): a string of 1 to 64 characters, NFC-normalised by the producer, with no control characters and no leading or trailing whitespace. Labels are case-preserving; comparison for counting towards Concept proposals uses case folding (Ontology chapter 2, section 2.1.4.2).
 
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/Label",
+  "type": "string",
+  "minLength": 1,
+  "maxLength": 64,
+  "pattern": "^\\S(.*\\S)?$"
+}
+```
+
+The pattern checks the whitespace rule; NFC normalisation and the absence of control characters are checked by the receiving owner, because JSON Schema patterns cannot express them.
+
 Because a label assignment is attributed, payloads that add labels carry a **LabelAssignment** rather than a bare string:
 
 | Field | Type | Req | Meaning |
@@ -672,7 +685,7 @@ For reference, the enumerations that several catalogue entries share, each taken
 | Claim `state` | `active`, `contested`, `stable`, `retired`, `expired` | Ontology 7.2 |
 | Stance `position` | `accept`, `reject`, `suspend` | Ontology 3.3 |
 | Evidence `direction` | `supports`, `refutes`, `qualifies` | Ontology 3.4 |
-| Evidence `evidence_kind` | as in section 2.13 | Ontology Table 3.1 |
+| Evidence `evidence_kind` | `observation`, `measurement`, `experiment`, `document`, `conversation`, `testimony`, `benchmark`, `inference`, `simulation`, `self-prediction-check` | Ontology Table 3.1 |
 | Contradiction `conflict_type` | `direct`, `exclusive`, `inferential`, `stance-claim`, `stance-stance`, `prediction-outcome`, `temporal` | Ontology 3.6.1 |
 | Contradiction `resolution` | `one_rejected`, `scope_split`, `both_suspended`, `reformulated`, `accepted_as_disagreement` | Ontology 3.6.4 |
 | Trust `facet` | `ability`, `integrity`, `benevolence` | Ontology 4.3 |
@@ -682,6 +695,9 @@ For reference, the enumerations that several catalogue entries share, each taken
 | Investigation `status` | `planned`, `running`, `paused`, `completed`, `failed`, `abandoned` | Ontology 5.5 |
 | Community `phase` | `emerging`, `active`, `declining`, `dissolved` | Ontology 6.6.3 |
 | Participation `mode` | `observer`, `peripheral`, `contributor`, `practitioner`, `recognised-expert` | Ontology 6.7 |
+| Relationship `rel_kind` | `member_of`, `participates_in`, `enacts_role`, `authored`, `cites`, `derived_from`, `about`, `labelled`, `influence`, `affinity`, `mentors`, `dependency`, `shared_with`, `responds_to`, `broader`, `narrower`, `prerequisite_of`, `related`, `part_of`, `same_as`, `contrasts_with` | Ontology Table 2.1 |
+| Gap `status` | `open`, `investigating`, `resolved`, `accepted` | Ontology 5.3 |
+| Rejection `reason` | `schema_invalid`, `reference_unresolved`, `invalid_state`, `stale_revision`, `attribution_missing`, `consent_absent`, `disclosure_refused`, `kind_rule_failed`, `gating_refused`, `duplicate`, `dependency_rejected`, `not_authorised`, `reviewer_declined`, `subject_erased`, `misrouted`, `superseded` | Chapter 8, Table 8.3 |
 | Activity `activity_type` | `conversation`, `tutorial`, `reading`, `assessment`, `experiment`, `simulation`, `discussion`, `review`, `reflection-cycle`, `investigation-step`, `federation-exchange`, `observation-session` | Ontology 2.3 |
 
 **EVT-TYP-18.** Enumerations are closed within a major version of an event type. Adding a value to an enumeration used in a payload is a major version change (chapter 10, section 10.2), because a consumer that switches on the enumeration cannot be assumed to handle an unknown value safely.

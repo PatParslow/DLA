@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/AttestationIssued-1.0",
+  "title": "AttestationIssued",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "attestation": {
+      "type": "string"
+    },
+    "issuer": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        "external_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/ExternalRef"
+          }
+        },
+        "pseudonym": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "domain": {
+      "type": "string"
+    },
+    "domain_ref": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept|role))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|role)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "facet": {
+      "enum": [
+        "ability",
+        "integrity",
+        "benevolence"
+      ]
+    },
+    "opinion": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "positive": {
+          "type": "integer"
+        },
+        "negative": {
+          "type": "integer"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kinds",
+        "negative",
+        "positive"
+      ]
+    },
+    "issued_at": {
+      "type": "integer"
+    },
+    "expires_at": {
+      "type": "integer"
+    },
+    "record": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "received_in": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "grant": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "attestation",
+    "basis",
+    "domain",
+    "expires_at",
+    "facet",
+    "issued_at",
+    "issuer",
+    "opinion",
+    "record",
+    "subject"
+  ]
+}

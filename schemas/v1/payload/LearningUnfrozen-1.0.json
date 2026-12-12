@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/LearningUnfrozen-1.0",
+  "title": "LearningUnfrozen",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "freeze": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "held_disposition": {
+      "enum": [
+        "released",
+        "discarded",
+        "mixed",
+        "pending"
+      ]
+    }
+  },
+  "required": [
+    "freeze",
+    "held_disposition",
+    "reason"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/ValidityInterval",
+  "type": "object",
+  "required": [
+    "valid_from"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "valid_from": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "valid_to": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

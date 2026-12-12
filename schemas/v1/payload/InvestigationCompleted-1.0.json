@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/InvestigationCompleted-1.0",
+  "title": "InvestigationCompleted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "investigation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(investigation))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(investigation)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "completed",
+        "failed"
+      ]
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "gaps_resolved": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(gap))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(gap)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        },
+        "claims_affected": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "x-set": true
+        }
+      },
+      "required": [
+        "summary"
+      ]
+    },
+    "spent": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "method_feedback": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          "domain": {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          "outcome": {
+            "enum": [
+              "positive",
+              "negative"
+            ]
+          }
+        },
+        "required": [
+          "domain",
+          "method",
+          "outcome"
+        ]
+      }
+    }
+  },
+  "required": [
+    "investigation",
+    "outcome",
+    "spent",
+    "state"
+  ]
+}

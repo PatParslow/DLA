@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/PeerDiscovered-1.0",
+  "title": "PeerDiscovered",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "peer": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "dla_id": {
+      "type": "string"
+    },
+    "pin": {
+      "type": "string"
+    },
+    "epoch": {
+      "type": "integer"
+    },
+    "view_hash": {
+      "type": "string"
+    },
+    "endpoint": {
+      "type": "string"
+    },
+    "channel": {
+      "enum": [
+        "direct",
+        "introduced",
+        "directory",
+        "well-known",
+        "first-contact"
+      ]
+    },
+    "pin_basis": {
+      "enum": [
+        "introduced",
+        "attested",
+        "directory",
+        "first-use"
+      ]
+    },
+    "introduced_by": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "public_key": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "channel",
+    "dla_id",
+    "endpoint",
+    "epoch",
+    "peer",
+    "pin",
+    "pin_basis",
+    "public_key",
+    "view_hash"
+  ]
+}

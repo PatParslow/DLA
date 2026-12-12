@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ModelCallCompleted-1.0",
+  "title": "ModelCallCompleted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "request": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "requester": {
+      "type": "string"
+    },
+    "contract": {
+      "type": "object"
+    },
+    "route": {
+      "enum": [
+        "local",
+        "escalated"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "ollama",
+            "anthropic"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "provider"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "valid",
+        "invalid",
+        "failed",
+        "denied",
+        "unavailable"
+      ]
+    },
+    "output": {},
+    "output_blob": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "prompt_blob": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stages_passed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attempts": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attempts",
+        "stages_passed"
+      ]
+    },
+    "latency_ms": {
+      "type": "integer"
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "in": {
+          "type": "integer"
+        },
+        "out": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "in",
+        "out"
+      ]
+    },
+    "cost": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "escalation": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "contract",
+    "cost",
+    "latency_ms",
+    "model",
+    "outcome",
+    "prompt_blob",
+    "request",
+    "requester",
+    "route",
+    "tokens",
+    "validation"
+  ]
+}

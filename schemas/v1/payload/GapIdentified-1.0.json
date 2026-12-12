@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/GapIdentified-1.0",
+  "title": "GapIdentified",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "gap": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(gap))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(gap)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "gap_kind": {
+      "enum": [
+        "missing-claim",
+        "low-confidence",
+        "contested",
+        "contradiction",
+        "unexplained-observation",
+        "learner-prerequisite",
+        "misconception",
+        "coverage",
+        "self-knowledge",
+        "stale"
+      ]
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "owner_model": {
+      "anyOf": [
+        {
+          "const": "knowledge"
+        },
+        {
+          "const": "self"
+        },
+        {
+          "type": "string",
+          "pattern": "^learner:dla\\.[a-z0-9][a-z0-9-]{0,61}/person/[0-9]{10}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^community:dla\\.[a-z0-9][a-z0-9-]{0,61}/community/[0-9]{10}$"
+        }
+      ]
+    },
+    "salience": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "detected_by": {
+      "type": "string"
+    },
+    "source_elements": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "state": {
+      "const": "open"
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "detected_by",
+    "explanation",
+    "gap",
+    "gap_kind",
+    "owner_model",
+    "salience",
+    "scope",
+    "source_elements",
+    "state"
+  ]
+}

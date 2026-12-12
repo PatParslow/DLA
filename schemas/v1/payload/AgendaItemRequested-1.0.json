@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/AgendaItemRequested-1.0",
+  "title": "AgendaItemRequested",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "item_type": {
+      "type": "string"
+    },
+    "owner_service": {
+      "type": "string"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scope": {
+      "type": "string"
+    },
+    "due_at": {
+      "type": "integer"
+    },
+    "deadline": {
+      "type": "integer"
+    },
+    "budget": {
+      "$ref": "https://dla.example/schema/v1/Cost"
+    },
+    "attention_of": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "origin": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "due_at",
+    "item_type",
+    "origin",
+    "owner_service",
+    "reason",
+    "target"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/SnapshotTaken-1.0",
+  "title": "SnapshotTaken",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "snapshot": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "part_event": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bytes",
+          "part_event",
+          "service",
+          "sha256"
+        ]
+      }
+    },
+    "retention_class": {
+      "enum": [
+        "daily",
+        "weekly",
+        "pinned"
+      ]
+    },
+    "manifest_sha256": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_sha256",
+    "parts",
+    "retention_class",
+    "snapshot"
+  ]
+}

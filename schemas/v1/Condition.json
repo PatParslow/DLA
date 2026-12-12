@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/Condition",
+  "type": "object",
+  "required": [
+    "args",
+    "predicate"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "predicate": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "args": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "ElementRef"
+          },
+          {
+            "type": "object",
+            "required": [
+              "lit"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "lit": {
+                "type": [
+                  "string",
+                  "integer",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "rat"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "rat": {
+                "$ref": "SignedRational"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "var"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "var": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Za-z0-9_]*$"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "min_b": {
+      "$ref": "Rational"
+    },
+    "max_u": {
+      "$ref": "Rational"
+    },
+    "evidence_kind": {
+      "enum": [
+        "observation",
+        "measurement",
+        "experiment",
+        "document",
+        "conversation",
+        "testimony",
+        "benchmark",
+        "inference",
+        "simulation",
+        "self-prediction-check"
+      ]
+    },
+    "confirmed_by": {
+      "$ref": "ElementRef"
+    }
+  }
+}

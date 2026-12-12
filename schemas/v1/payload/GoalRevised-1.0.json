@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/GoalRevised-1.0",
+  "title": "GoalRevised",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "goal": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(goal)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "owner": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "reason": {
+      "enum": [
+        "horizon-changed",
+        "priority-recomputed",
+        "progress",
+        "stalled",
+        "resumed",
+        "regressed",
+        "revised-by-owner",
+        "work-scheduled"
+      ]
+    },
+    "changes": {
+      "type": "object"
+    },
+    "state": {
+      "enum": [
+        "adopted",
+        "active",
+        "suspended",
+        "satisfied"
+      ]
+    },
+    "effective_priority": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "progress": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    },
+    "cause": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "cause",
+    "effective_priority",
+    "explanation",
+    "goal",
+    "owner",
+    "progress",
+    "reason",
+    "state"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ConceptProposed-1.0",
+  "title": "ConceptProposed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "preferred_label": {
+      "$ref": "https://dla.example/schema/v1/Label"
+    },
+    "concept_type": {
+      "enum": [
+        "topic",
+        "skill",
+        "practice",
+        "value",
+        "misconception-pattern"
+      ]
+    },
+    "scope_note": {
+      "type": "string"
+    },
+    "broader": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(concept))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "label_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "occurrences": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/LabelAssignment"
+          }
+        },
+        "distinct_labellers": {
+          "type": "integer"
+        },
+        "distinct_elements": {
+          "type": "integer"
+        },
+        "gated_count": {
+          "$ref": "https://dla.example/schema/v1/Rational"
+        }
+      },
+      "required": [
+        "distinct_elements",
+        "distinct_labellers",
+        "gated_count",
+        "occurrences"
+      ]
+    },
+    "originating_community": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "definition_claims": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    }
+  },
+  "required": [
+    "concept_type",
+    "preferred_label"
+  ]
+}

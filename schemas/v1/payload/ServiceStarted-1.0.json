@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ServiceStarted-1.0",
+  "title": "ServiceStarted",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "service": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string"
+    },
+    "code_sha256": {
+      "type": "string"
+    },
+    "build": {
+      "type": "string"
+    },
+    "snapshot_seq": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "live_from_seq": {
+      "type": "integer"
+    },
+    "previous_stop": {
+      "enum": [
+        "clean",
+        "unclean",
+        "none"
+      ]
+    },
+    "degraded": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    }
+  },
+  "required": [
+    "build",
+    "code_sha256",
+    "instance",
+    "live_from_seq",
+    "previous_stop",
+    "service",
+    "snapshot_seq"
+  ]
+}

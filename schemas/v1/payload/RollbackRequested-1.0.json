@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/RollbackRequested-1.0",
+  "title": "RollbackRequested",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "snapshot": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "snapshot_seq": {
+      "type": "integer"
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "enum": [
+              "source",
+              "producer",
+              "correlation",
+              "seq-range",
+              "event"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "from_seq": {
+            "type": "integer"
+          },
+          "to_seq": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "observation",
+                "proposal",
+                "state"
+              ]
+            },
+            "uniqueItems": true,
+            "x-set": true
+          }
+        },
+        "required": [
+          "by"
+        ]
+      }
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "reason",
+    "snapshot",
+    "snapshot_seq"
+  ]
+}

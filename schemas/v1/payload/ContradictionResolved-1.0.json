@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/ContradictionResolved-1.0",
+  "title": "ContradictionResolved",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contradiction": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(contradiction))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(contradiction)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "resolution": {
+      "enum": [
+        "one_rejected",
+        "scope_split",
+        "both_suspended",
+        "reformulated",
+        "accepted_as_disagreement"
+      ]
+    },
+    "rationale": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "kept": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(claim|stance))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim|stance)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(claim|stance))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim|stance)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "reviewer_decision": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "contradiction",
+    "rationale",
+    "resolution"
+  ]
+}

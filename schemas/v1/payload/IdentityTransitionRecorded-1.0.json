@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/IdentityTransitionRecorded-1.0",
+  "title": "IdentityTransitionRecorded",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "dla": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "record_kind": {
+      "enum": [
+        "genesis",
+        "rotation",
+        "exclusion"
+      ]
+    },
+    "epoch": {
+      "type": "integer"
+    },
+    "pin": {
+      "type": "string"
+    },
+    "record": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "record_sha256": {
+      "type": "string"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "revoke_from": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dla",
+    "epoch",
+    "pin",
+    "record",
+    "record_kind",
+    "record_sha256",
+    "verified"
+  ]
+}

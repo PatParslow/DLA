@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/FederatedMessageReceived-1.0",
+  "title": "FederatedMessageReceived",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "peer": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(dla)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "from": {
+      "type": "object"
+    },
+    "msg_id": {
+      "type": "string"
+    },
+    "msg_type": {
+      "type": "string"
+    },
+    "fed": {
+      "type": "string"
+    },
+    "peer_seq": {
+      "type": "integer"
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "failed_step": {
+      "type": "integer"
+    },
+    "body_hash": {
+      "type": "string"
+    },
+    "body": {
+      "$ref": "https://dla.example/schema/v1/ContentRef"
+    },
+    "sig": {
+      "type": "object"
+    },
+    "sender_confidence": {
+      "type": "object"
+    },
+    "transport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "via": {
+          "enum": [
+            "bridge",
+            "relay",
+            "direct"
+          ]
+        },
+        "received_at": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "received_at",
+        "via"
+      ]
+    },
+    "activity": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(activity))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(activity)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    }
+  },
+  "required": [
+    "accepted",
+    "body_hash",
+    "fed",
+    "from",
+    "msg_id",
+    "msg_type",
+    "peer",
+    "transport"
+  ]
+}

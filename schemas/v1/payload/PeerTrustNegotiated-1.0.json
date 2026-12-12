@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/PeerTrustNegotiated-1.0",
+  "title": "PeerTrustNegotiated",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "peer": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(dla))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(dla)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "agreement_hash": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "in-force",
+        "suspended",
+        "ended"
+      ]
+    },
+    "terms": {
+      "type": "object"
+    },
+    "protocol_version": {
+      "type": "string"
+    },
+    "initial_trust": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://dla.example/schema/v1/ElementRef"
+          },
+          {
+            "pattern": "^(@self(:(event))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(event)/[0-9]{10}(#[a-z_]+)?)$"
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "x-set": true
+    }
+  },
+  "required": [
+    "agreement_hash",
+    "messages",
+    "peer",
+    "protocol_version",
+    "status",
+    "terms"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/LabelAssignment",
+  "type": "object",
+  "required": [
+    "element",
+    "label",
+    "labeller"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "labeller": {
+      "$ref": "ElementRef"
+    },
+    "element": {
+      "$ref": "ElementRef"
+    },
+    "role_context": {
+      "$ref": "ElementRef"
+    }
+  }
+}

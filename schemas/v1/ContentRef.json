@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/ContentRef",
+  "type": "object",
+  "required": [
+    "ref_kind"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "ref_kind": {
+          "const": "excerpt"
+        },
+        "excerpt": {
+          "$ref": "#/$defs/ExcerptRef"
+        }
+      },
+      "required": [
+        "excerpt"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "ref_kind": {
+          "const": "event"
+        },
+        "event": {
+          "$ref": "ElementRef"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "ref_kind": {
+          "const": "measurement"
+        },
+        "instrument": {
+          "$ref": "ElementRef"
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "$ref": "SignedRational"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "of": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "instrument",
+        "unit",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "ref_kind": {
+          "const": "turn"
+        },
+        "event": {
+          "$ref": "ElementRef"
+        },
+        "span": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "event"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "ref_kind": {
+          "const": "blob"
+        },
+        "blob": {
+          "type": "string",
+          "pattern": "^blob:sha256:[0-9a-f]{64}$"
+        },
+        "media_type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "blob",
+        "media_type"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "ExcerptRef": {
+      "type": "object",
+      "required": [
+        "excerpt_hash",
+        "locator",
+        "resource"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "resource": {
+          "$ref": "ElementRef"
+        },
+        "excerpt_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "locator": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "section": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "char_start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "char_end": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "time_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "line_start": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "line_end": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "dependentRequired": {
+            "char_start": [
+              "char_end"
+            ],
+            "char_end": [
+              "char_start"
+            ],
+            "line_start": [
+              "line_end"
+            ],
+            "line_end": [
+              "line_start"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

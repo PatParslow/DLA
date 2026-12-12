@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/GoalProposed-1.0",
+  "title": "GoalProposed",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "owner": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(person|dla|community))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person|dla|community)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "statement": {
+      "type": "string"
+    },
+    "desired_state": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/Condition"
+      }
+    },
+    "success_criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://dla.example/schema/v1/Condition"
+          }
+        },
+        "confirmation_by": {
+          "allOf": [
+            {
+              "$ref": "https://dla.example/schema/v1/ElementRef"
+            },
+            {
+              "pattern": "^(@self(:(person))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(person)/[0-9]{10}(#[a-z_]+)?)$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "parent": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(goal)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "priority": {
+      "$ref": "https://dla.example/schema/v1/Rational"
+    },
+    "horizon": {
+      "type": "integer"
+    },
+    "origin": {
+      "type": "array",
+      "items": {
+        "$ref": "https://dla.example/schema/v1/ElementRef"
+      },
+      "uniqueItems": true,
+      "x-set": true
+    },
+    "goal": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(goal)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "change": {
+      "enum": [
+        "revise",
+        "suspend",
+        "resume",
+        "abandon"
+      ]
+    }
+  },
+  "required": [
+    "desired_state",
+    "origin",
+    "owner",
+    "priority",
+    "statement",
+    "success_criteria"
+  ]
+}

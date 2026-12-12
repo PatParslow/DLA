@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/TrustPropagated-1.0",
+  "title": "TrustPropagated",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "trust": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(trust))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(trust)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "trustor": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "trustee": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "domain": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(concept|role))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(concept|role)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "facet": {
+      "enum": [
+        "ability",
+        "integrity",
+        "benevolence"
+      ]
+    },
+    "derivation": {
+      "const": "propagated"
+    },
+    "opinion": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "evidence": {
+      "$ref": "https://dla.example/schema/v1/EvidenceWeights"
+    },
+    "paths": {
+      "type": "integer"
+    },
+    "pruned": {
+      "type": "boolean"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "derivation",
+    "domain",
+    "evidence",
+    "explanation",
+    "facet",
+    "opinion",
+    "paths",
+    "purpose",
+    "trust",
+    "trustee",
+    "trustor"
+  ]
+}

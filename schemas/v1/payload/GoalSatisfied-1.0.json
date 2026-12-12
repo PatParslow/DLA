@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dla.example/schema/v1/payload/GoalSatisfied-1.0",
+  "title": "GoalSatisfied",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "goal": {
+      "allOf": [
+        {
+          "$ref": "https://dla.example/schema/v1/ElementRef"
+        },
+        {
+          "pattern": "^(@self(:(goal))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(goal)/[0-9]{10}(#[a-z_]+)?)$"
+        }
+      ]
+    },
+    "owner": {
+      "$ref": "https://dla.example/schema/v1/ElementRef"
+    },
+    "conditions_met": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "claim": {
+            "allOf": [
+              {
+                "$ref": "https://dla.example/schema/v1/ElementRef"
+              },
+              {
+                "pattern": "^(@self(:(claim))?|dla\\.[a-z0-9][a-z0-9-]{0,61}/(claim)/[0-9]{10}(#[a-z_]+)?)$"
+              }
+            ]
+          },
+          "confidence": {
+            "$ref": "https://dla.example/schema/v1/Opinion"
+          }
+        },
+        "required": [
+          "claim",
+          "confidence",
+          "index"
+        ]
+      }
+    },
+    "progress": {
+      "$ref": "https://dla.example/schema/v1/Opinion"
+    },
+    "state": {
+      "const": "satisfied"
+    },
+    "explanation": {
+      "$ref": "https://dla.example/schema/v1/ExplanationRecord"
+    }
+  },
+  "required": [
+    "conditions_met",
+    "explanation",
+    "goal",
+    "owner",
+    "progress",
+    "state"
+  ]
+}
